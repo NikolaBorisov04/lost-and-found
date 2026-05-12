@@ -1,0 +1,29 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://bitbucket.org/dcikicelfak/si.26.5.los#readme",
+  "bugs": {
+    "url": "https://bitbucket.org/dcikicelfak/si.26.5.los/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://nikola1231-admin@bitbucket.org/dcikicelfak/si.26.5.los.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongodb": "^7.2.0",
+    "mongoose": "^9.6.2",
+    "nodemon": "^3.1.14",
+    "path": "^0.12.7"
+  }
+}
