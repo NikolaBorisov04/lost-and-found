@@ -19,6 +19,7 @@ const userSchema = new mongoose.Schema(
     unique: true,
     trim: true,
     lowercase: true,
+    minlength: 1,
     validate: {
       validator: validator.isEmail,
       message: 'Email nije validan.'
@@ -31,6 +32,20 @@ const userSchema = new mongoose.Schema(
     maxlength: 128,
     select: false
   },
+  rank: {
+    type: String,
+    enum: ['user', 'moderator', 'admin'],
+    default: 'user'
+  },
+  // Ovo jos nisam smislio kako da izvedem
+  profilePicture: {
+    type: String,
+    default: 'https://example.com/default-profile.png'
+  },
+  loggedIn: {
+    type: Boolean,
+    default: false
+  },
   facultyID: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Faculty'
@@ -39,11 +54,14 @@ const userSchema = new mongoose.Schema(
 { timestamps: true }
 );
 
-// Middleware koji se pokreće pre nego što se User sačuva
+// Middlewear
+
+// Validacija email domena i povezivanje sa fakultetom
+
 userSchema.pre('save', async function(next) {
   if (!this.isModified('email')) return next();
 
-  const domain = this.email.split('@')[1];
+  const domain = this.email.split('@')[1].toLowerCase();
   
   try {
     const foundFaculty = await Faculty.findOne({ allowedDomains: domain });
@@ -58,6 +76,8 @@ userSchema.pre('save', async function(next) {
     next(error);
   }
 });
+
+// Heisranje sifri
 
 userSchema.pre('save', async function(next) {
   if (!this.isModified('password')) return next();
