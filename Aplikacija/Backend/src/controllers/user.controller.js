@@ -24,3 +24,5 @@ const registerUser = async (req, res) => {
         res.status(500).json({ message: 'Greška prilikom registracije korisnika.', error });
     }
 }
+
+export {registerUser};
