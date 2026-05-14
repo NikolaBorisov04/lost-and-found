@@ -21,8 +21,68 @@ const registerUser = async (req, res) => {
         });
         res.status(201).json({ message: 'Korisnik uspešno registrovan.' });
     } catch (error) {
-        res.status(500).json({ message: 'Greška prilikom registracije korisnika.', error });
+        res.status(500).json({ message: 'Greška prilikom registracije korisnika.', error: error.message });
     }
 }
 
-export {registerUser};
+// Jedino ovde ako treba da dodamo proveru dal je vec logovan korisnik, kao da moze s vise uredjaja ili samo sa jednog, vrv je overkill
+// Ako da onda mora da se izmene i login i logout
+
+const loginUser = async(req, res) => {
+    try {
+        const {email, password} = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Oba polja su neophodna.'});
+        }
+
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(400).json({ message: 'Korisnik sa datim email-om nije pronadjen.'});
+        }
+
+        const matching = await user.comparePassword(password);
+        if (!matching) {
+            return res.status(400).json({ message: 'Pogresna sifra.'});
+        }
+
+        user.loggedIn = true;
+
+        res.status(200).json({
+            message: 'Korisnik upsesno ulogovan.',
+            user: {
+                username: user.username,
+                email: user.email
+            }
+        });
+    }
+    catch(error) {
+        res.status(500).json({ message: 'Greska prilikom logovanja korisnika.', error: error.message });
+    }
+}
+
+const logoutUser = async(req, res) => {
+    try {
+        const email = req.body;
+
+        if (!email) {
+            return res.status(400).json({ message: 'Email nije prosledjen.'});
+        }
+
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(400).json({ message: 'Korisnik sa datim email-om nije pronadjen.'});
+        }
+
+        user.loggedIn = false;
+
+        res.status(200).json({ message: 'Korisnik upsesno izlogovan.'});
+    }
+    catch(error) {
+        res.status(500).json({ message: 'Greska prilikom logoutovanja korisnika.', error: error.message });
+    }
+}
+
+export {registerUser, loginUser, logoutUser};
