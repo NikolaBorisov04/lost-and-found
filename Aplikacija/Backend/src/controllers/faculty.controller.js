@@ -78,7 +78,7 @@ const getAllFaculties = async (req, res) => {
         const faculties = await Faculty.find();
 
         if (!faculties) {
-            res.status(400).json({ message: 'Nije pronadjen ni jedan fakultet.'});
+            return res.status(400).json({ message: 'Nije pronadjen ni jedan fakultet.'});
         }
 
         res.status(200).json({ faculties: faculties });

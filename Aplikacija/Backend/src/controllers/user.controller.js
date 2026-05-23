@@ -104,4 +104,19 @@ const getUserByEmail = async (req, res) => {
     }
 }
 
-export {registerUser, loginUser, logoutUser, getUserByEmail};
+const getAllUsers = async (req, res) => {
+    try {
+        const users = await User.find();
+
+        if (!users) {
+            return res.status(400).json({ message: 'Nije pronadjen ni jedan korisnik.' });
+        }
+
+        res.status(200).json({ users: users });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri dobavljanju korisnika.', error: error.message });
+    }
+}
+
+export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers};
