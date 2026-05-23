@@ -56,10 +56,13 @@ const userSchema = new mongoose.Schema(
 
 // Middlewear
 
+// Mongoose se promenio vise se ne prosledjuje next kao parametar
+// https://mongoosejs.com/docs/middleware.html#pre
+
 // Validacija email domena i povezivanje sa fakultetom
 
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('email')) return next();
+userSchema.pre('save', async function() {
+  if (!this.isModified('email')) return;
 
   const domain = this.email.split('@')[1].toLowerCase();
   
@@ -71,22 +74,20 @@ userSchema.pre('save', async function(next) {
     }
 
     this.facultyID = foundFaculty._id;
-    next();
   } catch (error) {
-    next(error);
+    throw error;
   }
 });
 
 // Heisranje sifri
 
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function() {
+  if (!this.isModified('password')) return;
 
   try {
     this.password = await bcrypt.hash(this.password, 10);
-    next();
   } catch (error) {
-    next(error);
+    throw error;
   }
 });
 

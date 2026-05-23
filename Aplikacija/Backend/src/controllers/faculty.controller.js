@@ -60,7 +60,7 @@ const getFacultyByName = async (req, res) => {
             return res.status(400).json({ message: 'Ime fakulteta nije navedeno.' });
         }
 
-        const faculties = await Faculty.find({ name })
+        const faculties = await Faculty.find({ name });
 
         if (!faculties) {
             return res.status(400).json({ message: 'Fakultet nije pronadjen.' });

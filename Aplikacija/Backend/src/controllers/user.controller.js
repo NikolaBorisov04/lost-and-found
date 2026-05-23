@@ -36,7 +36,7 @@ const loginUser = async(req, res) => {
             return res.status(400).json({ message: 'Oba polja su neophodna.'});
         }
 
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email }).select('+password');
 
         if (!user) {
             return res.status(400).json({ message: 'Korisnik sa datim email-om nije pronadjen.'});
@@ -48,13 +48,11 @@ const loginUser = async(req, res) => {
         }
 
         user.loggedIn = true;
+        user.save();
 
         res.status(200).json({
             message: 'Korisnik upsesno ulogovan.',
-            user: {
-                username: user.username,
-                email: user.email
-            }
+            user: user
         });
     }
     catch(error) {
@@ -64,7 +62,7 @@ const loginUser = async(req, res) => {
 
 const logoutUser = async(req, res) => {
     try {
-        const email = req.body;
+        const {email} = req.body;
 
         if (!email) {
             return res.status(400).json({ message: 'Email nije prosledjen.'});
@@ -85,4 +83,25 @@ const logoutUser = async(req, res) => {
     }
 }
 
-export {registerUser, loginUser, logoutUser};
+const getUserByEmail = async (req, res) => {
+    try {
+        const {email} = req.body;
+
+        if (!email) {
+            return res.status(400).json({ message: 'Email nije naveden.' });
+        }
+
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(400).json({ message: 'Korisnik nije pronadjen.' });
+        }
+
+        res.status(200).json({ user: user });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom dobavnjanja korisnika. ', error: error.message });
+    }
+}
+
+export {registerUser, loginUser, logoutUser, getUserByEmail};
