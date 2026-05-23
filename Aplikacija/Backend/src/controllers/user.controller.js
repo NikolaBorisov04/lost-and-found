@@ -75,6 +75,7 @@ const logoutUser = async(req, res) => {
         }
 
         user.loggedIn = false;
+        user.save();
 
         res.status(200).json({ message: 'Korisnik upsesno izlogovan.'});
     }
@@ -119,4 +120,35 @@ const getAllUsers = async (req, res) => {
     }
 }
 
-export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers};
+const setUserRank = async (req, res) => {
+    try {
+        const {email, newRank} = req.body;
+
+        if (!email || !newRank) {
+            return res.status(400).json({ message: 'Sva polja su neophodna.' });
+        }
+
+        if (newRank === 'admin') {
+            const admin = await User.findOne({ rank: 'admin' });
+            if (admin) {
+                return res.status(400).json({ message: 'Dozvoljen je samo jedan admin.' });
+            }
+        }
+
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(400).json({ message: `Korisnik ${email} nije pronadjen` });
+        }
+
+        user.rank = newRank;
+        user.save();
+
+        res.status(200).json({ message: `Korisnik ${user.username} je sada ${newRank}.`, user: user });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri postavljanju ranka.', error: error.message });
+    }
+}
+
+export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank};
