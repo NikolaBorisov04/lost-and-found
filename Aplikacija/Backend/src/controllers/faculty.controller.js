@@ -73,4 +73,19 @@ const getFacultyByName = async (req, res) => {
     }
 }
 
-export {registerFaculty, addFacultyDomain, getFacultyByName}
+const getAllFaculties = async (req, res) => {
+    try {
+        const faculties = await Faculty.find();
+
+        if (!faculties) {
+            res.status(400).json({ message: 'Nije pronadjen ni jedan fakultet.'});
+        }
+
+        res.status(200).json({ faculties: faculties });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri dobavljanju fakulteta.', error: error.message });
+    }
+}
+
+export {registerFaculty, addFacultyDomain, getFacultyByName, getAllFaculties}
