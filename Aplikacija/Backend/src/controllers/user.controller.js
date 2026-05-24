@@ -230,4 +230,36 @@ const changeUsername = async (req, res) => {
     }
 }
 
-export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword, changeUsername};
+const deleteUser = async (req, res) => {
+    try {
+        const {email, password} = req.body;
+
+        if (!email, !password) {
+            return res.status(400).json({ message: 'Sva polja su neophodna.' });
+        }
+
+        const user = await User.findOne({ email }).select('+password');
+
+        if (!user) {
+            return res.status(400).json({ message: 'Korisnik nije pronadjen.' });
+        }
+
+        const matching = await user.comparePassword(password);
+        if (!matching) {
+            return res.status(400).json({ message: 'Pogresna sifra.'});
+        }
+
+        const query = await User.deleteOne({ email });
+
+        if (!query.acknowledged) {
+            return res.status(500).json({ message: 'Neuspesno brisanje korisnika.', query: query });
+        }
+
+        res.status(200).json({ message: 'Korisnik uspesno obrisan.' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pro brisanju korisnika.', error: error.message });
+    }
+}
+
+export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser};
