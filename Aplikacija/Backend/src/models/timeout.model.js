@@ -51,7 +51,7 @@ timeoutSchema.pre('save', async function() {
         throw new Error(`Korisnik ${email} nije pronadjen.`);
     }
 
-    this.timeout.user = foundUser._id;
+    this.user = foundUser._id;
   }
   catch (error) {
     throw error;

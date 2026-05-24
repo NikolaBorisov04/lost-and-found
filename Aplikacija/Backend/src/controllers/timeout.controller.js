@@ -11,6 +11,10 @@ const createTimeout = async (req, res) => {
 
         const user = await User.findOne({ email });
 
+        if (!user) {
+            res.status(400).json({ message: 'Korisnik nije pronadjen.' });
+        }
+
         const timeout = await Timeout.create({
             email: email
         });
@@ -70,6 +74,8 @@ const resetTimeout = async (req, res) => {
     }
 }
 
+// mozda ovde da se doda provera admina, ako se poziva sa frontenda, a ne iz funkcije deleteUser (ako uopste moze iz deleteUser)
+
 const deleteTimeout = async (req, res) => {
     try {
         const {email} = req.body;
@@ -91,4 +97,40 @@ const deleteTimeout = async (req, res) => {
     }
 }
 
-export {createTimeout, setTimeout, resetTimeout, deleteTimeout};
+const getAllTimeouts = async (req, res) => {
+    try {    
+        const timeouts = await Timeout.find();
+
+        if (!timeouts) {
+            return res.status(400).json({ message: 'Rezultati nisu pronadjeni.' });
+        }
+
+        res.status(200).json({ message: 'Pronadjene stavke.', timeouts: timeouts });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri dobavljanju stavki.', error: error.message });
+    }
+}
+
+const getTimeout = async (req, res) => {
+    try {
+        const {email} = req.body;
+
+        if (!email) {
+            return res.status(400).json({ message: 'Neophodan email.' });
+        }
+
+        const timeout = await Timeout.findOne({ email });
+
+        if (!timeout) {
+            return res.status(400).json({ message: 'Stavka nije pronadjena.' });
+        }
+
+        res.status(200).json({ message: 'Stavka pronadjena.', timeout: timeout });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri dobavljanju stavke.', error: error.message });
+    }
+}
+
+export {createTimeout, setTimeout, resetTimeout, deleteTimeout, getAllTimeouts, getTimeout};
