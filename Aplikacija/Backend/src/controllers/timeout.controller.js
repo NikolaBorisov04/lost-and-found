@@ -46,4 +46,28 @@ const setTimeout = async (req, res) => {
     }
 }
 
-export {createTimeout, setTimeout};
+const resetTimeout = async (req, res) => {
+    try {
+        const {email} = req.body;
+
+        if (!email) {
+            res.status(400).json({ message: 'Neophodan email.' });
+        }
+
+        const timeout = await Timeout.findOne({ email });
+
+        if (!timeout) {
+            res.status(400).json({ message: 'Stavka nije pronadjena.' });
+        }
+
+        timeout.span = 0;
+        timeout.save();
+
+        res.status(200).json({ message: `Timeout resetovan na ${timeout.span}.` });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri resetovanju timeout-a.', error: error.message });
+    }
+}
+
+export {createTimeout, setTimeout, resetTimeout};
