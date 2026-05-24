@@ -177,4 +177,37 @@ const setUserRank = async (req, res) => {
 //     }
 // }
 
-export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank};
+//  changeUserPassword
+
+const changeUserPassword = async (req, res) => {
+    try {
+        const {email, password, newPassword} = req.body;
+
+        if (!email || !password || !newPassword) {
+            return res.status(400).json({ message: 'Sva polja su neophodna.' });
+        }
+
+        const user = await User.findOne({ email }).select('+password');
+
+        if (!user) {
+            return res.status(400).json({ message: 'Korisnik nije pronadjen.' });
+        }
+
+        const matching = await user.comparePassword(password);
+        if (!matching) {
+            return res.status(400).json({ message: 'Pogresna sifra.'});
+        }
+
+        user.password = newPassword;
+        user.save();
+
+        res.status(200).json({ message: 'Sifra uspesno promenjena.' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri promeni sifre.', error: error.message });
+    }
+}
+
+//  changeUsername
+
+export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword};
