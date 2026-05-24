@@ -1,4 +1,5 @@
 import { Faculty } from "../models/faculty.model.js";
+import { User } from "../models/user.model.js";
 
 const registerFaculty = async (req, res) => {
     try {
@@ -88,4 +89,43 @@ const getAllFaculties = async (req, res) => {
     }
 }
 
-export {registerFaculty, addFacultyDomain, getFacultyByName, getAllFaculties}
+// Da li da se obrisu svi korisnici sa tog fakulteta kad se obrise fakultet ???
+
+const deleteFaculty = async (req, res) => {
+    try {
+        const {email, password, name, city} = req.body;
+
+        if (!email || !password || !name || !city) {
+            return res.status(400).json({ message: 'Sva polja su obavezna. '});
+        }
+
+        const admin = await User.findOne({ email }).select('+password');
+
+        if (admin.rank !== 'admin') {
+            return res.status(400).json({ message: 'Korisnik nije admin (nema datu privilegiju).' });
+        }
+
+        const matching = await admin.comparePassword(password);
+        if (!matching) {
+            return res.status(400).json({ message: 'Pogresna sifra.' });
+        }
+
+        const faculty = await Faculty.findOne({ name, city });
+        
+        if (!faculty) {
+            return res.status(400).json({ message: `Fakultet ${name}, ${city} nije pronadjen.` });
+        }
+
+        const query = await Faculty.deleteOne({ name, city });
+        if (!query.acknowledged) {
+            return res.status(500).json({ message: 'Greska pri brisanju fakulteta.', query: query });
+        }
+
+        res.status(200).json({ message: 'Brisanje fakulteta uspesno.' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri brisanju fakulteta.', error: error.message });
+    }
+}
+
+export {registerFaculty, addFacultyDomain, getFacultyByName, getAllFaculties, deleteFaculty};
