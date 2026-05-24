@@ -51,13 +51,13 @@ const resetTimeout = async (req, res) => {
         const {email} = req.body;
 
         if (!email) {
-            res.status(400).json({ message: 'Neophodan email.' });
+            return res.status(400).json({ message: 'Neophodan email.' });
         }
 
         const timeout = await Timeout.findOne({ email });
 
         if (!timeout) {
-            res.status(400).json({ message: 'Stavka nije pronadjena.' });
+            return res.status(400).json({ message: 'Stavka nije pronadjena.' });
         }
 
         timeout.span = 0;
@@ -70,4 +70,25 @@ const resetTimeout = async (req, res) => {
     }
 }
 
-export {createTimeout, setTimeout, resetTimeout};
+const deleteTimeout = async (req, res) => {
+    try {
+        const {email} = req.body;
+
+        if (!email) {
+            return res.status(400).json({ message: 'Neophodan email.' });
+        }
+
+        const query = await Timeout.deleteOne({ email });
+    
+        if (!query.acknowledged) {
+            return res.status(500).json({ message: 'Greska pri brisanju.' });
+        }
+
+        res.status(200).json({ message: 'Uspesno obrisana stavka.' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri brisanju stavke.', error: error.message });
+    }
+}
+
+export {createTimeout, setTimeout, resetTimeout, deleteTimeout};
