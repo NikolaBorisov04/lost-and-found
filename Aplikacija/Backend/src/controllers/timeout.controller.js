@@ -22,4 +22,28 @@ const createTimeout = async (req, res) => {
     }
 }
 
-export {createTimeout};
+const setTimeout = async (req, res) => {
+    try {
+        const {email, span} = req.body;
+
+        if (!email || !span) {
+            return res.status(400).json({ message: 'Sva poslja su neophodna.' });
+        }
+
+        const timeout = await Timeout.findOne({ email });
+
+        if (!timeout) {
+            return res.status(400).json({ message: `Stavka za korisnika ${email} nije pronadjena.` });
+        }
+
+        timeout.span += span;
+        timeout.save();
+
+        res.status(200).json({ message: `Timeout uspesno postavljen, sada na vrednost: ${timeout.span}.` });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri postavljanju timeout-a.', error: error.message });
+    }
+}
+
+export {createTimeout, setTimeout};

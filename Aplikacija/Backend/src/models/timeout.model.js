@@ -21,8 +21,8 @@ const timeoutSchema = new mongoose.Schema(
         message: 'Email nije validan.'
     }
   },
-  timeout: {
-    type: Date,
+  span: {
+    type: Number,
     default: 0
   },
   banned: {
