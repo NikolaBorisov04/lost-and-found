@@ -177,8 +177,6 @@ const setUserRank = async (req, res) => {
 //     }
 // }
 
-//  changeUserPassword
-
 const changeUserPassword = async (req, res) => {
     try {
         const {email, password, newPassword} = req.body;
@@ -208,6 +206,28 @@ const changeUserPassword = async (req, res) => {
     }
 }
 
-//  changeUsername
+const changeUsername = async (req, res) => {
+    try {
+        const {email, newUsername} = req.body;
 
-export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword};
+        if (!email, !newUsername) {
+            return res.status(400).json({ message: 'Sva polja su neophodna.' });
+        }
+
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(400).json({ message: 'Korisnik nije pronadjen.' });
+        }
+
+        user.username = newUsername;
+        user.save();
+
+        res.status(200).json({ message: 'Username uspesno promenjen.' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri promeni username-a.' });
+    }
+}
+
+export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword, changeUsername};
