@@ -133,4 +133,60 @@ const getTimeout = async (req, res) => {
     }
 }
 
-export {createTimeout, setTimeout, resetTimeout, deleteTimeout, getAllTimeouts, getTimeout};
+const banUser = async (req, res) => {
+    try {
+        const {email} = req.body;
+
+        if (!email) {
+            return res.status(400).json({ message: 'Neophodan email.' });
+        }
+
+        const timeout = await Timeout.findOne({ email });
+
+        if (!timeout) {
+            return res.status(400).json({ message: 'Stavka nije pronadjena.' });
+        }
+
+        if (timeout.banned) {
+            return res.status(200).json({ message: 'Korisnik je vec banovan.' });
+        }
+
+        timeout.banned = true;
+        timeout.save();
+
+        res.status(200).json({ message: 'Korisnik uspesno banovan.' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri banovanju korisnika.', error: error.message });
+    }
+}
+
+const unbanUser = async (req, res) => {
+    try {
+        const {email} = req.body;
+
+        if (!email) {
+            return res.status(400).json({ message: 'Neophodan email.' });
+        }
+
+        const timeout = await Timeout.findOne({ email });
+
+        if (!timeout) {
+            return res.status(400).json({ message: 'Stavka nije pronadjena.' });
+        }
+
+        if (!timeout.banned) {
+            return res.status(200).json({ message: 'Korisnik nije banovan.' });
+        }
+
+        timeout.banned = false;
+        timeout.save();
+
+        res.status(200).json({ message: 'Uspesno uklonjen ban.' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska pri uklanjanju bana.', error: error.message });
+    }
+}
+
+export {createTimeout, setTimeout, resetTimeout, deleteTimeout, getAllTimeouts, getTimeout, banUser, unbanUser};
