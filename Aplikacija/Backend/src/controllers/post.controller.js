@@ -26,3 +26,31 @@ const createPost = async (req, res) => {
         res.status(500).json({ message: 'Greska prilikom kreiranja objave. ', error: error.message });
     }
 }
+
+const deletePost = async (req, res) => {
+    try {
+        const {title, userID, newDescription} = req.body;
+
+        if (!title || !userID || newDescription) {
+            return res.status(400).json({ message: 'Sva polja su obavezna. '});
+        }
+
+        const existingPost = await Post.findOne({ title, userID });
+
+        if (!existingPost) {
+            return res.status(400).json({ message: `Objava ${title} ne postoji.` });
+        }
+
+        existingPost.description = newDescription;
+        existingPost.save();
+
+        res.status(201).json({ message: 'Uspesno promenjena deskripcija.', post: existingPost});
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom brisanja objave. ', error: error.message });
+    }
+}
+
+
+
+export {createPost, deletePost}
