@@ -1,4 +1,5 @@
 import { Post } from '../models/post.model.js';
+import { User } from '../models/user.model.js';
 
 const createPost = async (req, res) => {
     try {
@@ -26,6 +27,8 @@ const createPost = async (req, res) => {
         res.status(500).json({ message: 'Greska prilikom kreiranja objave. ', error: error.message });
     }
 }
+
+// ova realno da se promeni samo u editPost da bude jedna fja za title description i imageUrl, umesto da ima tri zasebne fje
 
 const changeDescription = async (req, res) => {
     try {
@@ -78,4 +81,43 @@ const deletePost = async (req, res) => {
     }
 }
 
-export {createPost, changeDescription, deletePost};
+const getAllPosts = async (req, res) => {
+    try {
+        const posts = await Post.find();
+
+        if (!posts) {
+            return res.status(400).json({ message: 'Nema postova.' });
+        }
+
+        res.status(200).json({ message: 'Postovi:', posts: posts });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom dobavljanja postova. ', error: error.message });
+    }
+}
+
+const setAsFound = async (req, res) => {
+    try {
+        const {title, userID} = req.body;
+
+        if (!title || !userID) {
+            return res.status(400).json({ message: 'Sva polja su nepohodna.' });
+        }
+
+        const post = await Post.findOne({ title, userID });
+
+        if (!post) {
+            return res.status(400).json({ message: `Post ${title} ne postoji.` });
+        }
+        
+        post.itemFound = true;
+        post.save();
+
+        res.status(200).json({ message: 'Postavljena vrednost "found".', post: post });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom postavljanja vrednosti "found". ', error: error.message });
+    }
+}
+
+export {createPost, changeDescription, deletePost, getAllPosts, setAsFound};
