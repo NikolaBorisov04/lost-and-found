@@ -27,11 +27,11 @@ const createPost = async (req, res) => {
     }
 }
 
-const deletePost = async (req, res) => {
+const changeDescription = async (req, res) => {
     try {
         const {title, userID, newDescription} = req.body;
 
-        if (!title || !userID || newDescription) {
+        if (!title || !userID || !newDescription) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
@@ -47,10 +47,35 @@ const deletePost = async (req, res) => {
         res.status(201).json({ message: 'Uspesno promenjena deskripcija.', post: existingPost});
     }
     catch (error) {
+        res.status(500).json({ message: 'Greska prilikom menjanja deskripcije. ', error: error.message });
+    }
+}
+
+const deletePost = async (req, res) => {
+    try {
+        const {title, userID} = req.body;
+
+        if (!title || !userID) {
+            return res.status(400).json({ message: 'Sva polja su obavezna. '});
+        }
+
+        const existingPost = await Post.findOne({ title, userID });
+
+        if (!existingPost) {
+            return res.status(400).json({ message: `Objava ${title} ne postoji.` });
+        }
+
+        const query = await Post.deleteOne({ title, userID });
+
+        if (!query.acknowledged) {
+            return res.status(400).json({ message: 'Neuspesno brisanje posta.' });
+        }
+
+        res.status(200).json({ message: 'Post uspesno obrisan.' });
+    }
+    catch (error) {
         res.status(500).json({ message: 'Greska prilikom brisanja objave. ', error: error.message });
     }
 }
 
-
-
-export {createPost, deletePost}
+export {createPost, changeDescription, deletePost};
