@@ -109,5 +109,58 @@ const getUserComments = async (req, res) => {
     }
 }
 
+const deletePostComments = async (req, res) => {
+    try {
+        const {postID} = req.body;
 
-export {createComment, getAllComments, deleteComment, getPostComments, getUserComments};
+        if (!postID) {
+            return res.status(400).json({ message: 'Nije specificiran postID.' });
+        }
+
+        const comments = await Comment.find({ postID });
+
+        if (!comments) {
+            return res.status(400).json({ message: 'Nema komentara za trazeni post.' });
+        }
+
+        const query = await Comment.deleteMany({ postID });
+
+        if (!query.acknowledged) {
+            return res.status(500).json({ message: 'Greska prilikom brisanja komentara.' });
+        }
+
+        res.status(200).json({ message: 'Uspesno brisanje svih komentara' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom brisanja komentara. ', error: error.message });
+    }
+}
+
+const deleteUserComments = async (req, res) => {
+    try {
+        const {userID} = req.body;
+
+        if (!userID) {
+            return res.status(400).json({ message: 'Nije specificiran postID.' });
+        }
+
+        const comments = await Comment.find({ userID });
+
+        if (!comments) {
+            return res.status(400).json({ message: 'Nema komentara za trazenog korisnika.' });
+        }
+
+        const query = await Comment.deleteMany({ userID });
+
+        if (!query.acknowledged) {
+            return res.status(500).json({ message: 'Greska prilikom brisanja komentara.' });
+        }
+
+        res.status(200).json({ message: 'Uspesno brisanje svih komentara' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom brisanja komentara. ', error: error.message });
+    }
+}
+
+export {createComment, getAllComments, deleteComment, getPostComments, getUserComments, deletePostComments, deleteUserComments};
