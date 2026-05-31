@@ -88,4 +88,26 @@ const getPostComments = async (req, res) => {
     }
 }
 
-export {createComment, getAllComments, deleteComment, getPostComments};
+const getUserComments = async (req, res) => {
+    try {
+        const {userID} = req.body;
+
+        if (!userID) {
+            return res.status(400).json({ message: 'Nije specificiran userID.' });
+        }
+
+        const comments = await Comment.find({ userID });
+
+        if (!comments) {
+            return res.status(400).json({ message: 'Nema komentara za trazeni post.' });
+        }
+
+        res.status(200).json({ message: 'Komentari', comments: comments });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom dobavljanja komentara. ', error: error.message });
+    }
+}
+
+
+export {createComment, getAllComments, deleteComment, getPostComments, getUserComments};

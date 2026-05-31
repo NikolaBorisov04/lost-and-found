@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createComment, deleteComment, getAllComments, getPostComments } from "../controllers/comment.controller.js";
+import { createComment, deleteComment, getAllComments, getPostComments, getUserComments } from "../controllers/comment.controller.js";
 
 const router = Router();
 
@@ -7,5 +7,6 @@ router.post('/create', createComment);
 router.get('/getall', getAllComments);
 router.delete('/delete', deleteComment);
 router.get('/getpostcomms', getPostComments);
+router.get('/getusercomms', getUserComments);
 
 export default router;
