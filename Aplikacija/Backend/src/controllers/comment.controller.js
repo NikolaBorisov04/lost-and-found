@@ -8,11 +8,8 @@ const createComment = async (req, res) => {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
-        const existingComment = await Comment.findOne({ content, userID, postID }); //ovo nije bas najbolje, mora da se smisli kako da se identifikuju komentari
-
-        if (existingComment) {
-            return res.status(400).json({ message: `Komentar vec postoji.` }); //ne treba da budu zabranjena dva ista komentara realno
-        }
+        //ne proveravamo dal vec postoji takav jer realno ne treba da bude zabranjeno da se postavi dva puta isti komentar
+        //svakako se razlikuju po commentID
 
         const newComment = await Comment.create({
             content,
@@ -41,4 +38,54 @@ const getAllComments = async (req, res) => {
     }
 }
 
-export {createComment, getAllComments};
+const deleteComment = async (req, res) => {
+    try {
+        const {commentID} = req.body;
+    
+        if (!commentID) {
+            return res.status(400).json({ message: 'Nije specificiran commentID.' });
+        }
+
+        const comment = await Comment.findOne({ _id: commentID }); 
+        //trazimo po ID zato sto u front uvek treba da se uzme lista komentara (i za post i za usera) i onda uvek imamo commentID
+        //a po svemu ostalo mogu da se poklapaju komentari
+
+        if (!comment) {
+            return res.status(400).json({ message: `Komentar ne postoji.` });
+        }
+
+        const query = await Comment.deleteOne({ _id: commentID });
+
+        if (!query.acknowledged) {
+            return res.status(500).json({ message: 'Greska prilikom brisanja komentara.' });
+        }
+
+        res.status(200).json({ message: 'Uspesno obrisan komentar.' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom brisanja komentara. ', error: error.message });
+    }
+}
+
+const getPostComments = async (req, res) => {
+    try {
+        const {postID} = req.body;
+
+        if (!postID) {
+            return res.status(400).json({ message: 'Nije specificiran postID.' });
+        }
+
+        const comments = await Comment.find({ postID });
+
+        if (!comments) {
+            return res.status(400).json({ message: 'Nema komentara za trazeni post.' });
+        }
+
+        res.status(200).json({ message: 'Komentari', comments: comments });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom dobavljanja komentara. ', error: error.message });
+    }
+}
+
+export {createComment, getAllComments, deleteComment, getPostComments};
