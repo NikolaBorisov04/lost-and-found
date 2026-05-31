@@ -163,4 +163,28 @@ const deleteUserComments = async (req, res) => {
     }
 }
 
-export {createComment, getAllComments, deleteComment, getPostComments, getUserComments, deletePostComments, deleteUserComments};
+const editComment = async (req, res) => {
+    try {
+        const {commentID, newContent} = req.body;
+    
+        if (!commentID || !newContent) {
+            return res.status(400).json({ message: 'Sva polja su obavezna.' });
+        }
+
+        const comment = await Comment.findOne({ _id: commentID }); 
+        
+        if (!comment) {
+            return res.status(400).json({ message: `Komentar ne postoji.` });
+        }
+
+        comment.content = newContent;
+        comment.save();
+
+        res.status(200).json({ message: 'Uspesno izmenjen komentar.', comment: comment });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom izmene komentara. ', error: error.message });
+    }
+}
+
+export {createComment, getAllComments, deleteComment, getPostComments, getUserComments, deletePostComments, deleteUserComments, editComment};
