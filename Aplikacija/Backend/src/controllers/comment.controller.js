@@ -2,14 +2,16 @@ import { Comment } from "../models/comment.model.js";
 
 const createComment = async (req, res) => {
     try {
-        const {content, userID, postID} = req.body;
+        const {content, postID} = req.body;
+        const userID = req.user._id;
 
-        if (!content || !userID || !postID) {
+        if (!content || !postID) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
         //ne proveravamo dal vec postoji takav jer realno ne treba da bude zabranjeno da se postavi dva puta isti komentar
         //svakako se razlikuju po commentID
+        // tako je 👍
 
         const newComment = await Comment.create({
             content,
@@ -41,7 +43,8 @@ const getAllComments = async (req, res) => {
 const deleteComment = async (req, res) => {
     try {
         const {commentID} = req.body;
-    
+        const userID = req.user._id;
+
         if (!commentID) {
             return res.status(400).json({ message: 'Nije specificiran commentID.' });
         }
@@ -49,9 +52,14 @@ const deleteComment = async (req, res) => {
         const comment = await Comment.findOne({ _id: commentID }); 
         //trazimo po ID zato sto u front uvek treba da se uzme lista komentara (i za post i za usera) i onda uvek imamo commentID
         //a po svemu ostalo mogu da se poklapaju komentari
+        // bravo be 👍
 
         if (!comment) {
             return res.status(400).json({ message: `Komentar ne postoji.` });
+        }
+
+        if (comment.userID.toString() !== userID.toString()) {
+            return res.status(403).json({ message: 'Možeš samo brisati svoje komentare.' });
         }
 
         const query = await Comment.deleteOne({ _id: commentID });
@@ -140,14 +148,10 @@ const deleteUserComments = async (req, res) => {
     try {
         const {userID} = req.body;
 
-        if (!userID) {
-            return res.status(400).json({ message: 'Nije specificiran postID.' });
-        }
-
         const comments = await Comment.find({ userID });
 
-        if (!comments) {
-            return res.status(400).json({ message: 'Nema komentara za trazenog korisnika.' });
+        if (!comments || comments.length === 0) {
+            return res.status(400).json({ message: 'Nema komentara za brisanje.' });
         }
 
         const query = await Comment.deleteMany({ userID });
@@ -166,15 +170,20 @@ const deleteUserComments = async (req, res) => {
 const editComment = async (req, res) => {
     try {
         const {commentID, newContent} = req.body;
-    
+        const userID = req.user._id;
+
         if (!commentID || !newContent) {
             return res.status(400).json({ message: 'Sva polja su obavezna.' });
         }
 
-        const comment = await Comment.findOne({ _id: commentID }); 
-        
+        const comment = await Comment.findOne({ _id: commentID });
+
         if (!comment) {
             return res.status(400).json({ message: `Komentar ne postoji.` });
+        }
+
+        if (comment.userID.toString() !== userID.toString()) {
+            return res.status(403).json({ message: 'Možeš samo menjati svoje komentare.' });
         }
 
         comment.content = newContent;

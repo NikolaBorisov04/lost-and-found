@@ -19,7 +19,36 @@ const registerUser = async (req, res) => {
             email,
             password
         });
-        res.status(201).json({ message: 'Korisnik uspešno registrovan.' });
+
+        const accessToken = newUser.generateAccessToken();
+        const refreshToken = newUser.generateRefreshToken();
+
+        newUser.refreshToken = refreshToken;
+        await newUser.save();
+
+        res.cookie('accessToken', accessToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production', // stavi kod sebe u .env da je NODE_ENV = development npr, da bi bio http a ne https nece radi na localhost ako je secure true
+            sameSite: 'strict',
+            maxAge: 15 * 60 * 1000
+        });
+
+        res.cookie('refreshToken', refreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+
+        res.status(201).json({
+            message: 'Korisnik uspešno registrovan.',
+            user: {
+                _id: newUser._id,
+                username: newUser.username,
+                email: newUser.email,
+                rank: newUser.rank
+            }
+        });
     } catch (error) {
         res.status(500).json({ message: 'Greška prilikom registracije korisnika.', error: error.message });
     }
@@ -47,12 +76,35 @@ const loginUser = async(req, res) => {
             return res.status(400).json({ message: 'Pogresna sifra.'});
         }
 
+        const accessToken = user.generateAccessToken();
+        const refreshToken = user.generateRefreshToken();
+
+        user.refreshToken = refreshToken;
         user.loggedIn = true;
-        user.save();
+        await user.save();
+
+        res.cookie('accessToken', accessToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 15 * 60 * 1000
+        });
+
+        res.cookie('refreshToken', refreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
 
         res.status(200).json({
             message: 'Korisnik upsesno ulogovan.',
-            user: user
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email,
+                rank: user.rank
+            }
         });
     }
     catch(error) {
@@ -62,20 +114,20 @@ const loginUser = async(req, res) => {
 
 const logoutUser = async(req, res) => {
     try {
-        const {email} = req.body;
+        const userID = req.user._id;
 
-        if (!email) {
-            return res.status(400).json({ message: 'Email nije prosledjen.'});
-        }
-
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ _id: userID });
 
         if (!user) {
-            return res.status(400).json({ message: 'Korisnik sa datim email-om nije pronadjen.'});
+            return res.status(400).json({ message: 'Korisnik nije pronadjen.'});
         }
 
         user.loggedIn = false;
-        user.save();
+        user.refreshToken = null;
+        await user.save();
+
+        res.clearCookie('accessToken');
+        res.clearCookie('refreshToken');
 
         res.status(200).json({ message: 'Korisnik upsesno izlogovan.'});
     }
@@ -128,13 +180,14 @@ const setUserRank = async (req, res) => {
             return res.status(400).json({ message: 'Sva polja su neophodna.' });
         }
 
-        if (newRank === 'admin') {
+        /*if (newRank === 'admin') {
             const admin = await User.findOne({ rank: 'admin' });
             if (admin) {
                 return res.status(400).json({ message: 'Dozvoljen je samo jedan admin.' });
             }
-        }
+        }*/
 
+        // Stavio sam ti ovo pod komentar ovo mzd i nije lose da ipak ima vise admina
         const user = await User.findOne({ email });
 
         if (!user) {
@@ -304,4 +357,36 @@ const deleteUserAsAdmin = async (req, res) => {
     }
 }
 
-export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin};
+const refreshUserToken = async (req, res) => {
+    try {
+        const refreshToken = req.cookies.refreshToken;
+
+        if (!refreshToken) {
+            return res.status(400).json({ message: 'Refresh token nije pronađen.' });
+        }
+
+        const user = await User.findOne({ refreshToken }).select('+refreshToken');
+
+        if (!user) {
+            return res.status(401).json({ message: 'Refresh token nije validan.' });
+        }
+
+        const newAccessToken = user.generateAccessToken();
+
+        res.cookie('accessToken', newAccessToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 15 * 60 * 1000
+        });
+
+        res.status(200).json({
+            message: 'Token uspešno osvežen.'
+        });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greška pri osvežavanju tokena.', error: error.message });
+    }
+}
+
+export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin, refreshUserToken};

@@ -1,18 +1,20 @@
 import {Router} from 'express';
-import {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin} from '../controllers/user.controller.js';
+import {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin, refreshUserToken} from '../controllers/user.controller.js';
 import { getAllFaculties } from '../controllers/faculty.controller.js';
+import { verifyToken, verifyAdmin } from '../middleware/auth.middleware.js';
 
 const router = Router();
 
 router.post('/register', registerUser);
 router.post('/login', loginUser);
-router.post('/logout', logoutUser);
-router.get('/getuser', getUserByEmail);
-router.get('/getall', getAllUsers);
-router.post('/setrank', setUserRank);
-router.post('/changepassword', changeUserPassword);
-router.post('/changeusername', changeUsername);
-router.delete('/deleteuser', deleteUser);
-router.delete('/deleteuserasadmin', deleteUserAsAdmin);
+router.post('/refresh-token', refreshUserToken);
+router.post('/logout', verifyToken, logoutUser);
+router.get('/getuser', verifyToken, getUserByEmail);
+router.get('/getall', verifyAdmin, getAllUsers);
+router.post('/setrank', verifyAdmin, setUserRank);
+router.post('/changepassword', verifyToken, changeUserPassword);
+router.post('/changeusername', verifyToken, changeUsername);
+router.delete('/deleteuser', verifyToken, deleteUser);
+router.delete('/deleteuserasadmin', verifyAdmin, deleteUserAsAdmin);
 
 export default router;

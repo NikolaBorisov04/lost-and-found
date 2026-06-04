@@ -1,15 +1,16 @@
 import { Router } from "express";
 import { createComment, deleteComment, deletePostComments, deleteUserComments, editComment, getAllComments, getPostComments, getUserComments } from "../controllers/comment.controller.js";
+import { verifyToken, verifyAdmin } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
-router.post('/create', createComment);
+router.post('/create', verifyToken, createComment);
 router.get('/getall', getAllComments);
-router.delete('/delete', deleteComment);
+router.delete('/delete', verifyToken, deleteComment);
 router.get('/getpostcomms', getPostComments);
 router.get('/getusercomms', getUserComments);
-router.delete('/deletepostcomms', deletePostComments);
-router.delete('/deleteusercomms', deleteUserComments);
-router.post('/edit', editComment);
+router.delete('/deletepostcomms', verifyAdmin, deletePostComments);
+router.delete('/deleteusercomms', verifyAdmin, deleteUserComments);
+router.post('/edit', verifyToken, editComment);
 
 export default router;

@@ -1,7 +1,9 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
 import validator from 'validator';
+import jwt from 'jsonwebtoken';
 import { Faculty } from './faculty.model.js';
+import { JWT_SECRET, JWT_REFRESH_SECRET, JWT_EXPIRY, JWT_REFRESH_EXPIRY } from '../config/constants.js';
 
 const userSchema = new mongoose.Schema(
 {
@@ -42,13 +44,14 @@ const userSchema = new mongoose.Schema(
     type: String,
     default: 'https://example.com/default-profile.png'
   },
-  loggedIn: {
-    type: Boolean,
-    default: false
-  },
+  // LoggedIn nam ne treba vise, imamo tokene
   facultyID: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Faculty'
+  },
+  refreshToken: {
+    type: String,
+    select: false
   }
 },
 { timestamps: true }
@@ -93,6 +96,24 @@ userSchema.pre('save', async function() {
 
 userSchema.methods.comparePassword = function(password) {
   return bcrypt.compare(password, this.password);
+};
+
+// Generisanje tokena
+
+userSchema.methods.generateAccessToken = function() {
+  return jwt.sign(
+    { _id: this._id, email: this.email, username: this.username, rank: this.rank },
+    JWT_SECRET,
+    { expiresIn: JWT_EXPIRY }
+  );
+};
+
+userSchema.methods.generateRefreshToken = function() {
+  return jwt.sign(
+    { _id: this._id },
+    JWT_REFRESH_SECRET,
+    { expiresIn: JWT_REFRESH_EXPIRY }
+  );
 };
 
 export const User = mongoose.model("User", userSchema);

@@ -3,10 +3,10 @@ import { User } from '../models/user.model.js';
 
 const createPost = async (req, res) => {
     try {
-        const {title, description, userID} = req.body;
-// Ovo treba da promenima kada odradimo user sa tokenom i onda ce userID da se uzima iz tokena umesto da se salje kroz body, ovako moze da se desi da drugi user stavi tudji ID u body i da kreira objavu u tudje ime
+        const {title, description} = req.body;
+        const userID = req.user._id;
 
-        if (!title || !description || !userID) {
+        if (!title || !description) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
@@ -32,13 +32,15 @@ const createPost = async (req, res) => {
 
 const changeDescription = async (req, res) => {
     try {
-        const {title, userID, newDescription} = req.body;
+        const {title, newDescription} = req.body;
+        const userID = req.user._id;
 
-        if (!title || !userID || !newDescription) {
+        if (!title || !newDescription) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
         const existingPost = await Post.findOne({ title, userID });
+        // jel ima neki razlog zasto tazis post preko title umesto preko _id?
 
         if (!existingPost) {
             return res.status(400).json({ message: `Objava ${title} ne postoji.` });
@@ -56,19 +58,30 @@ const changeDescription = async (req, res) => {
 
 const deletePost = async (req, res) => {
     try {
-        const {title, userID} = req.body;
+        const {title, targetUserID} = req.body;
+        const userID = req.user._id;
+        const userRank = req.user.rank;
 
-        if (!title || !userID) {
+        if (!title) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
-        const existingPost = await Post.findOne({ title, userID });
+        let searchQuery = { title, userID };
+        if (targetUserID && userRank === 'admin') {
+            searchQuery = { title, userID: targetUserID };
+        }
+
+        const existingPost = await Post.findOne(searchQuery);
 
         if (!existingPost) {
             return res.status(400).json({ message: `Objava ${title} ne postoji.` });
         }
 
-        const query = await Post.deleteOne({ title, userID });
+        if (existingPost.userID.toString() !== userID.toString() && userRank !== 'admin') {
+            return res.status(403).json({ message: 'Možeš samo brisati svoje postove.' });
+        }
+
+        const query = await Post.deleteOne(searchQuery);
 
         if (!query.acknowledged) {
             return res.status(400).json({ message: 'Neuspesno brisanje posta.' });
@@ -98,20 +111,31 @@ const getAllPosts = async (req, res) => {
 
 const setAsFound = async (req, res) => {
     try {
-        const {title, userID} = req.body;
+        const {title, targetUserID} = req.body;
+        const userID = req.user._id;
+        const userRank = req.user.rank;
 
-        if (!title || !userID) {
+        if (!title) {
             return res.status(400).json({ message: 'Sva polja su nepohodna.' });
         }
 
-        const post = await Post.findOne({ title, userID });
+        let searchQuery = { title, userID };
+        if (targetUserID && userRank === 'admin') {
+            searchQuery = { title, userID: targetUserID };
+        }
+
+        const post = await Post.findOne(searchQuery);
 
         if (!post) {
             return res.status(400).json({ message: `Post ${title} ne postoji.` });
         }
-        
+
+        if (post.userID.toString() !== userID.toString() && userRank !== 'admin') {
+            return res.status(403).json({ message: 'Možeš samo označiti svoje postove kao pronađene.' });
+        }
+
         post.itemFound = true;
-        post.save();
+        await post.save();
 
         res.status(200).json({ message: 'Postavljena vrednost "found".', post: post });
     }

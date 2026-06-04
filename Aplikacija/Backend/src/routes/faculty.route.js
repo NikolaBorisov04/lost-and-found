@@ -1,12 +1,13 @@
 import {Router} from 'express';
 import { registerFaculty, addFacultyDomain, getFacultyByName, getAllFaculties, deleteFaculty } from '../controllers/faculty.controller.js';
+import { verifyAdmin } from '../middleware/auth.middleware.js';
 
 const router = Router();
 
-router.post('/register', registerFaculty);
-router.post('/adddomain', addFacultyDomain);
-router.get('/getbyname', getFacultyByName);
-router.get('/getall', getAllFaculties);
-router.delete('/deletefaculty', deleteFaculty);
+router.post('/register', verifyAdmin, registerFaculty);
+router.post('/adddomain', verifyAdmin, addFacultyDomain);
+router.get('/getbyname', verifyAdmin, getFacultyByName);
+router.get('/getall', verifyAdmin, getAllFaculties);
+router.delete('/deletefaculty', verifyAdmin, deleteFaculty);
 
 export default router;
