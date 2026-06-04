@@ -80,7 +80,6 @@ const loginUser = async(req, res) => {
         const refreshToken = user.generateRefreshToken();
 
         user.refreshToken = refreshToken;
-        user.loggedIn = true;
         await user.save();
 
         res.cookie('accessToken', accessToken, {
@@ -122,7 +121,6 @@ const logoutUser = async(req, res) => {
             return res.status(400).json({ message: 'Korisnik nije pronadjen.'});
         }
 
-        user.loggedIn = false;
         user.refreshToken = null;
         await user.save();
 
