@@ -1,0 +1,47 @@
+
+html {
+    margin: 0px;
+    padding: 0;
+    height: 100%;
+}
+body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0px;
+    align-self: center;
+    align-items: center;
+    background-color: gray;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+h1 {
+    margin: 5px;
+
+}
+
+h3 {
+    margin: 5px;
+}
+
+.container {
+    margin: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+label {
+    margin: 10px;
+    padding: 10px;
+    text-align: center;
+    border-style: solid;
+    border-width: 2px;
+    border-color: white;
+    border-radius: 20px;
+}
+
+.register {
+    background-color: white;
+}
