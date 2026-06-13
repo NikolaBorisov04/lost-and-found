@@ -95,4 +95,32 @@
       </form>
     </div>
   </div>
+
+  <!-- Modal za Dodavanje Domena -->
+  <div class="modal-backdrop" *ngIf="showDomainModal">
+    <div class="modal-content">
+      <h2>Dodaj novi domen</h2>
+      <p>Dodajete novi dozvoljeni domen za fakultet: <strong>{{ facultyForDomain?.name }}</strong></p>
+      
+      <form [formGroup]="domainForm" (ngSubmit)="confirmAddDomain()">
+        <div class="form-group">
+          <label for="newDomain">Novi domen (npr. fakultet.rs):</label>
+          <input id="newDomain" type="text" formControlName="newDomain" placeholder="unesite.domen.rs" autofocus />
+          
+          <div *ngIf="domainForm.get('newDomain')?.touched && domainForm.get('newDomain')?.invalid">
+            <span class="error-text" *ngIf="domainForm.get('newDomain')?.errors?.['required']">Domen je obavezan.</span>
+            <span class="error-text" *ngIf="domainForm.get('newDomain')?.errors?.['pattern']">
+              Domen nije validan (dozvoljena su samo mala slova, brojevi, tačke i crtice).
+            </span>
+          </div>
+          <span class="error-text" *ngIf="domainError">{{ domainError }}</span>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="submit" [disabled]="domainForm.invalid" class="btn-save">Sačuvaj domen</button>
+          <button type="button" (click)="closeDomainModal()" class="btn-cancel-form">Otkaži</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>

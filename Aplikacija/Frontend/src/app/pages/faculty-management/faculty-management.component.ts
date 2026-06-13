@@ -33,6 +33,12 @@ export class FacultyManagementComponent implements OnInit {
   deleteConfirmForm: FormGroup;
   deleteError = '';
 
+  // Dodavanje domena modal
+  showDomainModal = false;
+  facultyForDomain: Faculty | null = null;
+  domainForm: FormGroup;
+  domainError = '';
+
   constructor() {
     this.currentUser = this.authService.getCurrentUser();
     
@@ -45,6 +51,10 @@ export class FacultyManagementComponent implements OnInit {
 
     this.deleteConfirmForm = this.fb.group({
       password: ['', Validators.required]
+    });
+
+    this.domainForm = this.fb.group({
+      newDomain: ['', [Validators.required, Validators.pattern(/^[a-z0-9.-]+\.[a-z]{2,}$/)]]
     });
   }
 
@@ -93,19 +103,48 @@ export class FacultyManagementComponent implements OnInit {
     });
   }
 
-  // Vraceno na window.prompt po zahtevu
   onAddDomain(faculty: Faculty): void {
-    const domain = prompt(`Unesite novi domen za ${faculty.name}:`);
-    if (domain) {
-      this.facultyService.addDomain(faculty.name, faculty.city, [domain.trim()]).subscribe({
-        next: () => {
-          this.loadFaculties();
-        },
-        error: (err) => {
-          alert(err.error?.message || 'Greška pri dodavanju domena.');
+    this.facultyForDomain = faculty;
+    this.showDomainModal = true;
+    this.domainError = '';
+    this.domainForm.reset();
+    this.cdr.detectChanges();
+  }
+
+  closeDomainModal(): void {
+    this.showDomainModal = false;
+    this.facultyForDomain = null;
+    this.domainForm.reset();
+    this.cdr.detectChanges();
+  }
+
+  confirmAddDomain(): void {
+    if (this.domainForm.invalid || !this.facultyForDomain) return;
+
+    const newDomain = this.domainForm.value.newDomain.trim();
+    const facultyToUpdate = this.facultyForDomain;
+    
+    this.facultyService.addDomain(facultyToUpdate.name, facultyToUpdate.city, [newDomain]).subscribe({
+      next: (response) => {
+        // Lokalno ažuriramo listu fakulteta kako bi se promena odmah videla
+        const index = this.faculties.findIndex(f => f.name === facultyToUpdate.name && f.city === facultyToUpdate.city);
+        if (index !== -1 && response.faculty) {
+          this.faculties[index] = response.faculty;
+        } else if (index !== -1) {
+          // Fallback ako response.faculty nije dostupan
+          if (!this.faculties[index].allowedDomains.includes(newDomain)) {
+            this.faculties[index].allowedDomains.push(newDomain);
+          }
         }
-      });
-    }
+        
+        this.closeDomainModal();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.domainError = err.error?.message || 'Greška pri dodavanju domena.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   openDeleteModal(faculty: Faculty): void {

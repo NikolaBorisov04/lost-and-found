@@ -44,7 +44,7 @@ const addFacultyDomain = async (req, res) => {
 
         faculty.allowedDomains = faculty.allowedDomains.concat(newDomains);
 
-        faculty.save();
+        await faculty.save();
 
         res.status(201).json({ message: 'Domen(i) uspesno dadat(i).' , faculty: faculty });
     }
