@@ -1,60 +1,64 @@
-import { Injectable } from '@angular/core';
-import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError, filter, take, switchMap } from 'rxjs/operators';
+import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
+import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
+import { BehaviorSubject, throwError, Observable } from 'rxjs';
+import { catchError, filter, take, switchMap } from 'rxjs/operators';
 
-@Injectable()
-export class JwtInterceptor implements HttpInterceptor {
-  private isRefreshing = false;
-  private refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
+let isRefreshing = false;
+const refreshTokenSubject: BehaviorSubject<boolean | null> = new BehaviorSubject<boolean | null>(null);
 
-  constructor(private authService: AuthService) {}
+export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
+  const authService = inject(AuthService);
 
-  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    request = request.clone({
-      withCredentials: true
-    });
+  // Dodajemo credentials za svaki zahtev
+  const clonedRequest = req.clone({
+    withCredentials: true
+  });
 
-    return next.handle(request).pipe(
-      catchError(error => {
-        if (error instanceof HttpErrorResponse && error.status === 401 && !this.isAuthEndpoint(request.url)) {
-          return this.handle401Error(request, next);
-        }
+  return next(clonedRequest).pipe(
+    catchError((error) => {
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 401 &&
+        !isAuthEndpoint(req.url)
+      ) {
+        return handle401Error(clonedRequest, next, authService);
+      }
+      return throwError(() => error);
+    })
+  );
+};
+
+function isAuthEndpoint(url: string): boolean {
+  return url.includes('/login') || url.includes('/register') || url.includes('/refresh-token') || url.includes('/logout');
+}
+
+function handle401Error(
+  request: HttpRequest<any>,
+  next: HttpHandlerFn,
+  authService: AuthService
+): Observable<any> {
+  if (!isRefreshing) {
+    isRefreshing = true;
+    refreshTokenSubject.next(null);
+
+    return authService.refreshAccessToken().pipe(
+      switchMap(() => {
+        isRefreshing = false;
+        refreshTokenSubject.next(true);
+        return next(request);
+      }),
+      catchError((error) => {
+        isRefreshing = false;
+        authService.logout();
         return throwError(() => error);
       })
     );
-  }
-
-  private handle401Error(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    if (!this.isRefreshing) {
-      this.isRefreshing = true;
-      this.refreshTokenSubject.next(null);
-
-      return this.authService.refreshAccessToken().pipe(
-        switchMap(() => {
-          this.isRefreshing = false;
-          this.refreshTokenSubject.next(true);
-          return next.handle(request);
-        }),
-        catchError((error) => {
-          this.isRefreshing = false;
-          this.authService.logout();
-          return throwError(() => error);
-        })
-      );
-    } else {
-      return this.refreshTokenSubject.pipe(
-        filter(success => success != null),
-        take(1),
-        switchMap(() => {
-          return next.handle(request);
-        })
-      );
-    }
-  }
-
-  private isAuthEndpoint(url: string): boolean {
-    return url.includes('/login') || url.includes('/register') || url.includes('/refresh-token');
+  } else {
+    return refreshTokenSubject.pipe(
+      filter((success) => success !== null),
+      take(1),
+      switchMap(() => next(request))
+    );
   }
 }

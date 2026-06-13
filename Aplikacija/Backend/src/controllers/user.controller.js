@@ -1,4 +1,6 @@
 import {User} from '../models/user.model.js';
+import jwt from 'jsonwebtoken';
+import { JWT_REFRESH_SECRET } from '../config/constants.js';
 
 const registerUser = async (req, res) => {
     try {
@@ -193,7 +195,7 @@ const setUserRank = async (req, res) => {
         }
 
         user.rank = newRank;
-        user.save();
+        await user.save();
 
         res.status(200).json({ message: `Korisnik ${user.username} je sada ${newRank}.`, user: user });
     }
@@ -360,12 +362,20 @@ const refreshUserToken = async (req, res) => {
         const refreshToken = req.cookies.refreshToken;
 
         if (!refreshToken) {
-            return res.status(400).json({ message: 'Refresh token nije pronađen.' });
+            return res.status(401).json({ message: 'Refresh token nije pronađen.' });
         }
 
-        const user = await User.findOne({ refreshToken }).select('+refreshToken');
+        // Verifikacija tokena (da li je istekao ili je nevalidan)
+        let decoded;
+        try {
+            decoded = jwt.verify(refreshToken, JWT_REFRESH_SECRET);
+        } catch (err) {
+            return res.status(401).json({ message: 'Refresh token nije validan ili je istekao.' });
+        }
 
-        if (!user) {
+        const user = await User.findById(decoded._id).select('+refreshToken');
+
+        if (!user || user.refreshToken !== refreshToken) {
             return res.status(401).json({ message: 'Refresh token nije validan.' });
         }
 

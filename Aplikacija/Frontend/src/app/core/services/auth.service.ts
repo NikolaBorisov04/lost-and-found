@@ -52,6 +52,17 @@ export class AuthService {
   }
 
   logout(): void {
+    // Odmah čistimo lokalno stanje da UI reaguje bez čekanja na mrežni poziv
+    this.clearLocalAuth();
+    
+    // Šaljemo poziv bekendu da obriše i cookies, ali nas ne zanima ishod
+    this.http.post(`${this.apiUrl}/api/v1/user/logout`, {}, { withCredentials: true }).subscribe({
+      next: () => {},
+      error: (err) => console.log('Backend logout error (safe to ignore):', err)
+    });
+  }
+
+  private clearLocalAuth(): void {
     if (this.isBrowser) {
       localStorage.removeItem('user');
     }
