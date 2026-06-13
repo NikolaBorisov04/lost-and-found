@@ -9,7 +9,7 @@ const registerFaculty = async (req, res) => {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
-        const existingFaculty = await Faculty.findOne({ name, city });
+        const existingFaculty = await Faculty.findOne({ name, city, address });
         
         if (existingFaculty) {
             return res.status(400).json({ message: `Fakultet ${name}, ${city} vec postoji.` });
@@ -30,13 +30,13 @@ const registerFaculty = async (req, res) => {
 
 const addFacultyDomain = async (req, res) => {
     try {
-        const {name, city, newDomains} = req.body;
+        const {facultyId, newDomains} = req.body;
 
-        if (!name || !city || !newDomains) {
+        if (!facultyId || !newDomains) {
             return res.status(400).json({ message: 'Sva polja su obavezna.' });
         }
 
-        const faculty = await Faculty.findOne({ name, city });
+        const faculty = await Faculty.findOne({ _id: facultyId });
 
         if (!faculty) {
             return res.status(400).json({ message: 'Fakultet nije pronadjen.' });
@@ -93,9 +93,9 @@ const getAllFaculties = async (req, res) => {
 
 const deleteFaculty = async (req, res) => {
     try {
-        const {email, password, name, city} = req.body;
+        const {email, password, facultyId} = req.body;
 
-        if (!email || !password || !name || !city) {
+        if (!email || !password || !facultyId) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
@@ -110,13 +110,13 @@ const deleteFaculty = async (req, res) => {
             return res.status(400).json({ message: 'Pogresna sifra.' });
         }
 
-        const faculty = await Faculty.findOne({ name, city });
+        const faculty = await Faculty.findOne({ _id: facultyId });
         
         if (!faculty) {
-            return res.status(400).json({ message: `Fakultet ${name}, ${city} nije pronadjen.` });
+            return res.status(400).json({ message: `Fakultet nije pronadjen.` });
         }
 
-        const query = await Faculty.deleteOne({ name, city });
+        const query = await Faculty.deleteOne({ _id: facultyId });
         if (!query.acknowledged) {
             return res.status(500).json({ message: 'Greska pri brisanju fakulteta.', query: query });
         }

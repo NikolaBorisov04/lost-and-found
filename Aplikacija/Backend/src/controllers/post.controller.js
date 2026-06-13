@@ -32,18 +32,18 @@ const createPost = async (req, res) => {
 
 const changeDescription = async (req, res) => {
     try {
-        const {title, newDescription} = req.body;
+        const {postID, newDescription} = req.body;
         const userID = req.user._id;
 
-        if (!title || !newDescription) {
+        if (!postID || !newDescription) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
-        const existingPost = await Post.findOne({ title, userID });
+        const existingPost = await Post.findOne({ _id: postID, userID });
         // jel ima neki razlog zasto tazis post preko title umesto preko _id?
 
         if (!existingPost) {
-            return res.status(400).json({ message: `Objava ${title} ne postoji.` });
+            return res.status(400).json({ message: `Objava ne postoji.` });
         }
 
         existingPost.description = newDescription;
@@ -58,23 +58,23 @@ const changeDescription = async (req, res) => {
 
 const deletePost = async (req, res) => {
     try {
-        const {title, targetUserID} = req.body;
+        const {postID, targetUserID} = req.body;
         const userID = req.user._id;
         const userRank = req.user.rank;
 
-        if (!title) {
+        if (!postID) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
-        let searchQuery = { title, userID };
+        let searchQuery = { _id: postID, userID };
         if (targetUserID && userRank === 'admin') {
-            searchQuery = { title, userID: targetUserID };
+            searchQuery = { _id: postID, userID: targetUserID };
         }
 
         const existingPost = await Post.findOne(searchQuery);
 
         if (!existingPost) {
-            return res.status(400).json({ message: `Objava ${title} ne postoji.` });
+            return res.status(400).json({ message: `Objava ne postoji.` });
         }
 
         if (existingPost.userID.toString() !== userID.toString() && userRank !== 'admin') {
@@ -111,23 +111,23 @@ const getAllPosts = async (req, res) => {
 
 const setAsFound = async (req, res) => {
     try {
-        const {title, targetUserID} = req.body;
+        const {postID, targetUserID} = req.body;
         const userID = req.user._id;
         const userRank = req.user.rank;
 
-        if (!title) {
+        if (!postID) {
             return res.status(400).json({ message: 'Sva polja su nepohodna.' });
         }
 
-        let searchQuery = { title, userID };
+        let searchQuery = { _id: postID, userID };
         if (targetUserID && userRank === 'admin') {
-            searchQuery = { title, userID: targetUserID };
+            searchQuery = { _id: postID, userID: targetUserID };
         }
 
         const post = await Post.findOne(searchQuery);
 
         if (!post) {
-            return res.status(400).json({ message: `Post ${title} ne postoji.` });
+            return res.status(400).json({ message: `Post ne postoji.` });
         }
 
         if (post.userID.toString() !== userID.toString() && userRank !== 'admin') {
