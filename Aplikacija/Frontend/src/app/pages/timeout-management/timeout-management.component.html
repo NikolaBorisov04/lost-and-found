@@ -1,0 +1,66 @@
+<div class="moderator-container">
+  <app-header></app-header>
+
+  <div class="main-content">
+    <app-sidebar></app-sidebar>
+
+    <div class="content">
+      <div *ngIf="!showAddForm">
+        <div class="header-actions">
+          <h1>Upravljanje zabranama</h1>
+          <button (click)="toggleAddForm()" class="btn-add"> + Kreiraj zabranu</button>
+        </div>
+        <p>Panel za upravljanje privremenim zabranama korisnika (timeout).</p>
+        <div *ngIf="errorMessage" class="error-banner">{{ errorMessage }}</div>
+
+        <div class="timeouts-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Istek (sekundi)</th>
+                <th>Status</th>
+                <th style="text-align: center;">Akcije</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let t of timeouts">
+                <td>{{ t.email }}</td>
+                <td>{{ t.span }}</td>
+                <td>
+                  <span [class.banned]="t.banned">{{ t.banned ? 'Banovan' : 'Aktivan' }}</span>
+                </td>
+                <td class="action-cells">
+                  <button (click)="onReset(t)" class="btn-action-small">Resetuj Timeout</button>
+                  <button *ngIf="isAdmin && !t.banned" (click)="onBan(t)" class="btn-delete-small">Banuj</button>
+                  <button *ngIf="isAdmin && t.banned" (click)="onUnban(t)" class="btn-delete-small" style="background-color: #28a745;">Ukloni Ban</button>
+                </td>
+              </tr>
+              <tr *ngIf="timeouts.length === 0">
+                <td colspan="4" style="text-align: center;">Nema aktivnih zapisa o zabranama.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="showAddForm" class="add-form-container">
+        <h1>Kreiraj novu zabranu (timeout)</h1>
+        <form [formGroup]="timeoutForm" (ngSubmit)="onCreateTimeout()">
+          <div class="form-group">
+            <label for="email">Email korisnika:</label>
+            <input id="email" type="email" formControlName="email" placeholder="Npr. student@elfak.ni.ac.rs" />
+            <div *ngIf="timeoutForm.get('email')?.touched && timeoutForm.get('email')?.invalid" class="error">
+              <span *ngIf="timeoutForm.get('email')?.hasError('required')">Email je obavezan</span>
+              <span *ngIf="timeoutForm.get('email')?.hasError('email')">Neispravan format email adrese</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" [disabled]="timeoutForm.invalid" class="btn-save">Kreiraj</button>
+            <button type="button" (click)="toggleAddForm()" class="btn-cancel-form">Odustani</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<div class="register-container">
+  <div class="register-box">
+    <h2>Registracija</h2>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username">Korisničko ime:</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="Unesite vaše korisničko ime"
+        />
+        <div *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.invalid" class="error">
+          <span *ngIf="registerForm.get('username')?.hasError('required')">Korisničko ime je obavezno</span>
+          <span *ngIf="registerForm.get('username')?.hasError('minlength')">Korisničko ime mora imati barem 3 karaktera</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="Unesite vaš email"
+        />
+        <div *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid" class="error">
+          <span *ngIf="registerForm.get('email')?.hasError('required')">Email je obavezan</span>
+          <span *ngIf="registerForm.get('email')?.hasError('email')">Neispravan format email adrese</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Lozinka:</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Unesite lozinku"
+        />
+        <div *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid" class="error">
+          <span *ngIf="registerForm.get('password')?.hasError('required')">Lozinka je obavezna</span>
+          <span *ngIf="registerForm.get('password')?.hasError('minlength')">Lozinka mora imati barem 6 karaktera</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Potvrdite lozinku:</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="Potvrdite vašu lozinku"
+        />
+        <div *ngIf="registerForm.get('confirmPassword')?.touched && (registerForm.get('confirmPassword')?.invalid || registerForm.errors?.['passwordMismatch'])" class="error">
+          <span *ngIf="registerForm.get('confirmPassword')?.hasError('required')">Molimo potvrdite lozinku</span>
+          <span *ngIf="registerForm.errors?.['passwordMismatch']">Lozinke se ne podudaraju</span>
+        </div>
+      </div>
+
+      <span *ngIf="errorMessage" class="error-message">{{ errorMessage }}</span>
+
+      <button type="submit" [disabled]="!registerForm.valid || isLoading" class="btn-register">
+        {{ isLoading ? 'Registracija u toku...' : 'Registruj se' }}
+      </button>
+    </form>
+
+    <p class="login-link">
+      Već imate nalog? <a routerLink="/login">Prijavite se ovde</a>
+    </p>
+  </div>
+</div>

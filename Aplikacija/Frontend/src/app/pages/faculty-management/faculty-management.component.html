@@ -1,0 +1,98 @@
+<div class="admin-container">
+  <app-header></app-header>
+
+  <div class="main-content">
+    <app-sidebar></app-sidebar>
+
+    <div class="content">
+      <div *ngIf="!showAddForm">
+        <div class="header-actions">
+          <h1>Upravljanje fakultetima</h1>
+          <button (click)="toggleAddForm()" class="btn-add"> + Dodaj fakultet</button>
+        </div>
+        <p>Pregled i upravljanje registrovanim fakultetima u sistemu.</p>
+        
+        <div *ngIf="errorMessage" class="error-banner">{{ errorMessage }}</div>
+
+        <div class="faculties-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Naziv</th>
+                <th>Grad</th>
+                <th>Adresa</th>
+                <th>Domeni</th>
+                <th style="text-align: center;">Akcije</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let faculty of faculties">
+                <td>{{ faculty.name }}</td>
+                <td>{{ faculty.city }}</td>
+                <td>{{ faculty.address }}</td>
+                <td>
+                  <span *ngFor="let domain of faculty.allowedDomains" class="domain-tag">{{ domain }}</span>
+                </td>
+                <td class="action-cells">
+                  <button type="button" (click)="onAddDomain(faculty)" class="btn-action-small">Dodaj Domen</button>
+                  <button type="button" (click)="openDeleteModal(faculty)" class="btn-delete-small">Obriši</button>
+                </td>
+              </tr>
+              <tr *ngIf="faculties.length === 0">
+                <td colspan="5" style="text-align: center;">Nema registrovanih fakulteta u bazi.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="showAddForm" class="add-form-container">
+        <h1>Registracija novog fakulteta</h1>
+        <form [formGroup]="facultyForm" (ngSubmit)="onAddFaculty()">
+          <div class="form-group">
+            <label for="name">Puni naziv fakulteta:</label>
+            <input id="name" type="text" formControlName="name" placeholder="Unesite naziv" />
+          </div>
+          <div class="form-group">
+            <label for="city">Grad:</label>
+            <input id="city" type="text" formControlName="city" placeholder="Unesite grad" />
+          </div>
+          <div class="form-group">
+            <label for="address">Adresa:</label>
+            <input id="address" type="text" formControlName="address" placeholder="Unesite adresu" />
+          </div>
+          <div class="form-group">
+            <label for="allowedDomains">Dozvoljeni email domeni (odvojeni zarezom):</label>
+            <input id="allowedDomains" type="text" formControlName="allowedDomains" placeholder="npr. elfak.ni.ac.rs, elfak.rs" />
+          </div>
+          <div class="actions">
+            <button type="submit" [disabled]="facultyForm.invalid" class="btn-save">Registruj fakultet</button>
+            <button type="button" (click)="toggleAddForm()" class="btn-cancel-form">Odustani</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sigurnosni Modal za Brisanje -->
+  <div class="modal-backdrop" *ngIf="showDeleteModal">
+    <div class="modal-content">
+      <h2>Potvrda brisanja</h2>
+      <p>Da li ste sigurni da želite da obrišete fakultet <strong>{{ facultyToDelete?.name }}</strong>?</p>
+      <p class="warning">Ova akcija je nepovratna i zahteva vašu lozinku za potvrdu.</p>
+      
+      <form [formGroup]="deleteConfirmForm" (ngSubmit)="confirmDelete()">
+        <div class="form-group">
+          <label for="confirmPassword">Vaša lozinka:</label>
+          <input id="confirmPassword" type="password" formControlName="password" placeholder="Unesite lozinku" autofocus />
+          <span class="error-text" *ngIf="deleteError">{{ deleteError }}</span>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="submit" [disabled]="deleteConfirmForm.invalid" class="btn-delete-final">Potvrdi brisanje</button>
+          <button type="button" (click)="closeDeleteModal()" class="btn-cancel-form">Otkaži</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
