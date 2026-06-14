@@ -80,9 +80,9 @@ export class AuthService {
   private handleAuthResponse(response: AuthResponse): void {
     if (this.isBrowser && response.user) {
       localStorage.setItem('user', JSON.stringify(response.user));
+      this.currentUserSubject.next(response.user);
+      this.isAuthenticatedSubject.next(true);
     }
-    this.currentUserSubject.next(response.user);
-    this.isAuthenticatedSubject.next(!!response.user);
   }
 
   private getUserFromStorage(): any {

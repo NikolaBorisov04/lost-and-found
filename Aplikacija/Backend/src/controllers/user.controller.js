@@ -389,7 +389,13 @@ const refreshUserToken = async (req, res) => {
         });
 
         res.status(200).json({
-            message: 'Token uspešno osvežen.'
+            message: 'Token uspešno osvežen.',
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email,
+                rank: user.rank
+            }
         });
     }
     catch (error) {
