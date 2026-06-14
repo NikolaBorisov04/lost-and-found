@@ -85,3 +85,138 @@ h1 {
 .posts-container {
   margin-top: 2rem;
 }
+
+.filter-search {
+  padding: 10px;
+  display: flex;
+  flex-direction: row;
+}
+
+.search-container {
+  margin: 10px;
+  padding: 5px;
+  display: flex;
+  justify-content: center;
+  width: 80%;
+}
+
+.searchbar {
+  margin: 0;
+  border: 1px solid black;
+  border-radius: 10px;
+  width: 100%;
+  padding: 5px;
+}
+
+.filter-container {
+  margin: 10px;
+  padding: 5px;
+  display: flex;
+  justify-content: center;
+  width: 20%;
+}
+
+.dropdown-content {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  margin-top: 30px;
+  background-color: #f1f1f1;
+  min-width: 160px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  z-index: 1;
+}
+
+.hidden {
+  display: none;
+}
+
+label:hover {
+  color: rgb(165, 163, 163);
+  background-color: #717070;
+}
+
+// .filter {
+//   margin: 0;
+//   border: 1px solid black;
+//   border-radius: 10px;
+//   width: 100%;
+//   padding: 5px;
+// }
+
+.post-list-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.post-container {
+  padding: 20px;
+  border: 2px solid black;
+  border-radius: 40px;
+}
+
+.title-user-found {
+  display: flex;
+  flex-direction: row;
+  padding: 10px;
+}
+
+.post-title {
+  margin: 0;
+  font-weight: 900;
+  font-size: 140%;
+}
+
+.user {
+  margin: 0;
+}
+
+.item-found {
+  margin: 0;
+  font-size: 80%;
+  color: green;
+}
+
+.image-description-date {
+  height: 150px;
+  display: flex;
+  flex-direction: row;
+  padding: 10px;
+}
+
+.image-placeholder {
+  height: 150px;
+  width: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+img {
+  text-align: center;
+}
+
+.description-date {
+  display: flex;
+  flex-direction: column;
+}
+
+.description-div {
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 90%;
+}
+
+.date-div {
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 10%;
+}
+
+.date {
+  margin: 0;
+}

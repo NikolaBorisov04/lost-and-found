@@ -5,11 +5,12 @@ import { TimeoutService, Timeout } from '../../core/services/timeout.service';
 import { HeaderComponent } from '../../shared/components/header.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { AuthService } from '../../core/services/auth.service';
+import { FooterComponent } from "../../shared/components/footer.component";
 
 @Component({
   selector: 'app-timeout-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, HeaderComponent, SidebarComponent],
+  imports: [CommonModule, ReactiveFormsModule, HeaderComponent, SidebarComponent, FooterComponent],
   templateUrl: './timeout-management.component.html',
   styleUrl: './timeout-management.component.scss'
 })

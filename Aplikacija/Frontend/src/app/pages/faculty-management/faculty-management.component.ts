@@ -6,11 +6,12 @@ import { FacultyService, Faculty } from '../../core/services/faculty.service';
 import { HeaderComponent } from '../../shared/components/header.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { AuthService } from '../../core/services/auth.service';
+import { FooterComponent } from "../../shared/components/footer.component";
 
 @Component({
   selector: 'app-faculty-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, HeaderComponent, SidebarComponent],
+  imports: [CommonModule, ReactiveFormsModule, HeaderComponent, SidebarComponent, FooterComponent],
   templateUrl: './faculty-management.component.html',
   styleUrl: './faculty-management.component.scss'
 })

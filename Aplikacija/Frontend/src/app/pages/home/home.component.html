@@ -5,11 +5,53 @@
     <app-sidebar></app-sidebar>
 
     <div class="content">
-      <h1>Kontrolna tabla</h1>
-      <p>Dobrodošli u sistem Izgubljeno i Nađeno!</p>
+      <div class="filter-search">
+        <div class="search-container">
+          <form>    
+            <input
+              name="searchTerm"
+              [(ngModel)]="searchTerm"
+              class="searchbar"
+              placeholder="Pretrazite postove po naslovu..."
+            />
+          </form>
+        </div>
+        <div class="filter-container">
+          <button class="dropbtn" (click)="toggleFilterOptions()">{{ chosenFilter() }}</button>
+            <div [class.hidden]="!showFilterOptions()" class="dropdown-content">
+              <label (click)="setAtoZ()">A-Z</label>
+              <label (click)="setZtoA()">Z-A</label>
+              <label (click)="setNewestFirst()">datum opadajuce</label>
+              <label (click)="setOldestFirst()">datum rastuce</label>
+            </div>
+        </div>
+      </div>
 
-      <div class="posts-container">
-        <p>Oglasi će biti prikazani ovde</p>
+      <div class="post-list-container">
+        @for(post of posts() | search : searchTerm(); track post._id) {
+          <div class="post-container">
+            <div class="title-user-found">
+              <p class="post-title">{{ post.title }}</p>
+              <p class="user">{{ post.userId }}</p>
+              @if(!post.itemFound) {
+                <p class="item-found">item found</p>
+              }
+            </div>
+            <div class="image-description-date">
+              <div class="image-placeholder">
+                <img src="../../media/logo.png" alt="<img>">
+              </div>
+              <div class="description-date">
+                <div class="description-div">
+                  <p>{{ post.description }}</p>
+                </div>
+                <div class="date-div">
+                  <p class="date">{{ post.createdAt?.slice(0,10) }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
       </div>
     </div>
   </div>

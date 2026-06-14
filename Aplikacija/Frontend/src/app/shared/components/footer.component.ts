@@ -10,7 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
   <div class="footer-container">
     <div class="image-placeholder">
-      <img url="" alt="<img>">
+      <img src="../../media/logo.png" alt="<img>">
     </div>
     <div class="team-div">
       <p>©GIN, 2026</p>
