@@ -73,7 +73,19 @@ p {
   border-color: whitesmoke;
 }
 
+.btn-primary:hover {
+  color: rgb(225, 225, 225);
+  background-color: rgba(22, 22, 22, 0.1);
+  border-style: solid;
+  border-color: rgb(225, 225, 225);
+}
+
 .btn-secondary {
   background-color: whitesmoke;
-  color: black;
+  color: rgb(13, 13, 13);
+}
+
+.btn-secondary:hover {
+  color: rgb(13, 13, 13);
+  background-color: rgb(225, 225, 225);
 }
