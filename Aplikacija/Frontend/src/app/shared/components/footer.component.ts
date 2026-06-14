@@ -6,7 +6,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule, FooterComponent],
+  imports: [CommonModule],
   template: `
   <div class="footer-container">
     <div class="image-placeholder">
@@ -81,7 +81,7 @@ import { AuthService } from '../../core/services/auth.service';
       margin-top:20px;
       margin-bottom: 10px;
     }
-    
+
     .names {
       margin: 0;
       margin-right: 15px;
