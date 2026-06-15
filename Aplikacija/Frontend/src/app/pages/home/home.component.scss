@@ -153,6 +153,7 @@ label:hover {
   padding: 20px;
   border: 2px solid black;
   border-radius: 40px;
+  cursor: pointer;
 }
 
 .title-user-found {
@@ -194,6 +195,7 @@ label:hover {
 
 img {
   text-align: center;
+  background-image: url('../../media/post-img-alt.png');
 }
 
 .description-date {

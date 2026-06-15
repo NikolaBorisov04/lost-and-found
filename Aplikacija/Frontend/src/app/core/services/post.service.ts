@@ -21,6 +21,16 @@ export class PostService {
     private apiUrl = `${environment.apiUrl}/api/v1/post`;
     private http = inject(HttpClient);
 
+    private static selectedPost?: Post = undefined;
+
+    getSelectedPost(): Post {
+        return PostService.selectedPost!!;
+    }
+
+    setSelectedPost(post: Post): void {
+        PostService.selectedPost = post;
+    }
+
     createPost(title: string, description: string, userID: string): Observable<any> {
         return this.http.post(`${this.apiUrl}/create`, { title, description, userID }, { withCredentials: true });
     }

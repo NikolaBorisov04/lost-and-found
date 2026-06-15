@@ -1,0 +1,47 @@
+<div class="main-container">
+    <app-header></app-header>
+  
+    <div class="main-content">
+      <app-sidebar></app-sidebar>
+  
+        <div class="post">
+            <div class="details">
+                <h2 class="post-title">{{ post.title }}</h2>
+                <div class="author">
+                    <div class="pfp-placeholder">
+                        <img class="pfp" src="" alt="pfp"/>
+                    </div>
+                    <p class="username">{{ author?.username }}</p>
+                </div>
+                <div class="date-placeholder">
+                    <div class="created">
+                        <p class="postavljeno">Postavljeno:</p>
+                        <p class="date-created">{{ post.createdAt?.slice(0,10) }}</p>
+                        <p class="time-created">{{ post.createdAt?.slice(11,16)}}</p>
+                    </div>
+                    @if (post.updatedAt !== post.createdAt) {
+                        <div class="edited">
+                            <p class="izmenjeno">Zadnji put izmenjeno:</p>
+                            <p class="date-edited">{{ post.updatedAt?.slice(0,10) }}</p>
+                            <p class="time-edited">{{ post.updatedAt?.slice(11,16)}}</p>
+                        </div>
+                    }
+                </div>
+                <div class="image-description">
+                    <div class="description-placeholder">
+                        <p class="description">{{ post.description }}</p>
+                    </div>
+                    <div class="image-placeholder">
+                        <img class="image" src="../../media/post-img-alt.png" alt="<img>"/>
+                    </div>
+                </div>
+            </div>
+            <div class="comments">
+
+            </div>
+        </div>
+
+    </div>
+    <app-footer></app-footer>
+</div>
+  

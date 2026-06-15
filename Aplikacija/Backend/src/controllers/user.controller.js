@@ -157,6 +157,27 @@ const getUserByEmail = async (req, res) => {
     }
 }
 
+const getUserById = async (req, res) => {
+    try {
+        const {id} = req.params;
+
+        if (!id) {
+            return res.status(400).json({ message: 'ID nije naveden.' });
+        }
+
+        const user = await User.findOne({ _id: id });
+
+        if (!user) {
+            return res.status(400).json({ message: 'Korisnik nije pronadjen.' });
+        }
+
+        res.status(200).json({ user: user });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom dobavnjanja korisnika. ', error: error.message });
+    }
+}
+
 const getAllUsers = async (req, res) => {
     try {
         const users = await User.find();
@@ -403,4 +424,4 @@ const refreshUserToken = async (req, res) => {
     }
 }
 
-export {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin, refreshUserToken};
+export {registerUser, loginUser, logoutUser, getUserByEmail, getUserById, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin, refreshUserToken};

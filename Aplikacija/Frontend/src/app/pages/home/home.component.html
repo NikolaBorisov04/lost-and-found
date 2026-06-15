@@ -29,7 +29,7 @@
 
       <div class="post-list-container">
         @for(post of posts() | search : searchTerm(); track post._id) {
-          <div class="post-container">
+          <div class="post-container" routerLink="/post-details" (click)="selectPost(post)">
             <div class="title-user-found">
               <p class="post-title">{{ post.title }}</p>
               <p class="user">{{ getPostAuthor(post) }}</p>
@@ -39,7 +39,7 @@
             </div>
             <div class="image-description-date">
               <div class="image-placeholder">
-                <img src="../../media/logo.png" alt="<img>">
+                <img src="../../media/post-img-alt.png" alt="<img>">
               </div>
               <div class="description-date">
                 <div class="description-div">

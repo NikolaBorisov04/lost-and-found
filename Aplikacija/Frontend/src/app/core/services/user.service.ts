@@ -24,7 +24,11 @@ export class UserService {
     private http = inject(HttpClient);
 
     getUserByEmail(email: string): Observable<{user: User}> {
-        return this.http.get<{user: User}>(`${this.apiUrl}/getuser/${email}`, { withCredentials: true });
+        return this.http.get<{user: User}>(`${this.apiUrl}/getuserbyemail/${email}`, { withCredentials: true });
+    }
+
+    getUserById(userID: string): Observable<{user: User}> {
+        return this.http.get<{user: User}>(`${this.apiUrl}/getuserbyid/${userID}`, { withCredentials: true });
     }
 
     getAllUsers(): Observable<{users: User[]}> {

@@ -8,11 +8,12 @@ import { Post, PostService } from '../../core/services/post.service';
 import { FormsModule } from '@angular/forms';
 import { SearchPipe } from '../../pipes/search-pipe';
 import { User, UserService } from '../../core/services/user.service';
+import { RouterLink } from "@angular/router";
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, SidebarComponent, FooterComponent, FormsModule, SearchPipe],
+  imports: [CommonModule, HeaderComponent, SidebarComponent, FooterComponent, FormsModule, SearchPipe, RouterLink],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
@@ -67,9 +68,12 @@ export class HomeComponent implements OnInit {
   }
 
   getPostAuthor(post: Post): string {
-    console.log(`${post.userID} user id`);
     const user = this.users().find(user => user._id === post.userID);
     return user?.username.toString() || 'unknown';
+  }
+
+  selectPost(post: Post): void {
+    this.postService.setSelectedPost(post);
   }
 
   toggleFilterOptions(): void {

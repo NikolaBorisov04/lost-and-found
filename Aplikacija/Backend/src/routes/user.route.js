@@ -1,5 +1,5 @@
 import {Router} from 'express';
-import {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin, refreshUserToken} from '../controllers/user.controller.js';
+import {registerUser, loginUser, logoutUser, getUserByEmail, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin, refreshUserToken, getUserById} from '../controllers/user.controller.js';
 import { getAllFaculties } from '../controllers/faculty.controller.js';
 import { verifyToken, verifyAdmin } from '../middleware/auth.middleware.js';
 
@@ -9,7 +9,8 @@ router.post('/register', registerUser);
 router.post('/login', loginUser);
 router.post('/refresh-token', refreshUserToken);
 router.post('/logout', verifyToken, logoutUser);
-router.get('/getuser/:email', verifyToken, getUserByEmail);
+router.get('/getuserbyemail/:email', verifyToken, getUserByEmail);
+router.get('/getuserbyid/:id', verifyToken, getUserById);
 router.get('/getall', verifyAdmin, getAllUsers);
 router.post('/setrank', verifyAdmin, setUserRank);
 router.post('/changepassword', verifyToken, changeUserPassword);
