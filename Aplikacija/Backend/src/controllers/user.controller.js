@@ -56,9 +56,6 @@ const registerUser = async (req, res) => {
     }
 }
 
-// Jedino ovde ako treba da dodamo proveru dal je vec logovan korisnik, kao da moze s vise uredjaja ili samo sa jednog, vrv je overkill
-// Ako da onda mora da se izmene i login i logout
-
 const loginUser = async(req, res) => {
     try {
         const {email, password} = req.body;
