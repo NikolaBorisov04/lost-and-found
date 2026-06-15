@@ -9,7 +9,7 @@ export interface Post {
     description: String;
     imageUrl: String;
     itemFound: Boolean;
-    userId: String;
+    userID: String;
     createdAt?: string;
     updatedAt?: string;
 }

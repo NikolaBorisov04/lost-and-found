@@ -7,6 +7,7 @@ import { FooterComponent } from "../../shared/components/footer.component";
 import { Post, PostService } from '../../core/services/post.service';
 import { FormsModule } from '@angular/forms';
 import { SearchPipe } from '../../pipes/search-pipe';
+import { User, UserService } from '../../core/services/user.service';
 
 @Component({
   selector: 'app-home',
@@ -20,13 +21,15 @@ export class HomeComponent implements OnInit {
   currentUser: any;
 
   private postService = inject(PostService);
+  private userService = inject(UserService);
 
   posts = signal<Post[]>([]);
+  users = signal<User[]>([]);
   errorMessage = signal('');
 
   searchTerm = signal('');
   showFilterOptions = signal(false);
-  chosenFilter = signal('Filter');
+  chosenFilter = 'Sortiraj';
 
   constructor() {
     this.currentUser = this.authService.getCurrentUser();
@@ -34,6 +37,7 @@ export class HomeComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadPosts();
+    this.loadUsers();
   }
 
   loadPosts(): void {
@@ -42,11 +46,30 @@ export class HomeComponent implements OnInit {
         this.posts.set(response.posts || []);
       },
       error: (err) => {
-        this.errorMessage = err.error?.message || 'Greška pri učitavanju fakulteta.';
+        this.errorMessage = err.error?.message || 'Greška pri učitavanju postova.';
         console.log(this.errorMessage);
         throw this.errorMessage;
       }
     });
+  }
+
+  loadUsers(): void {
+    this.userService.getAllUsers().subscribe({
+      next: (response) => {
+        this.users.set(response.users);
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.message || 'Greska pri ucitavanju korisnika.';
+        console.log(this.errorMessage);
+        throw this.errorMessage;
+      }
+    })
+  }
+
+  getPostAuthor(post: Post): string {
+    console.log(`${post.userID} user id`);
+    const user = this.users().find(user => user._id === post.userID);
+    return user?.username.toString() || 'unknown';
   }
 
   toggleFilterOptions(): void {
@@ -55,14 +78,22 @@ export class HomeComponent implements OnInit {
 
   setAtoZ() {
     this.posts.set(this.posts().sort((a, b) => a.title.localeCompare(b.title.toString())));
+    this.chosenFilter = 'A-Z';
+    this.toggleFilterOptions();
   }
   setZtoA() {
     this.posts.set(this.posts().sort((a, b) => b.title.localeCompare(a.title.toString())));
+    this.chosenFilter = 'Z-A';
+    this.toggleFilterOptions();
   }
   setOldestFirst() {
     this.posts.set(this.posts().sort((a, b) => a.createdAt!!.localeCompare(b.createdAt!!.toString())));
+    this.chosenFilter = 'datum rastuce';
+    this.toggleFilterOptions();
   }
   setNewestFirst() {
     this.posts.set(this.posts().sort((a, b) => b.createdAt!!.localeCompare(a.createdAt!!.toString())));
+    this.chosenFilter = 'datum opadajuce';
+    this.toggleFilterOptions();
   }
 }

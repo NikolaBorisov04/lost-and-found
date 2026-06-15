@@ -17,7 +17,7 @@
           </form>
         </div>
         <div class="filter-container">
-          <button class="dropbtn" (click)="toggleFilterOptions()">{{ chosenFilter() }}</button>
+          <button class="dropbtn" (click)="toggleFilterOptions()">{{ chosenFilter }}</button>
             <div [class.hidden]="!showFilterOptions()" class="dropdown-content">
               <label (click)="setAtoZ()">A-Z</label>
               <label (click)="setZtoA()">Z-A</label>
@@ -32,7 +32,7 @@
           <div class="post-container">
             <div class="title-user-found">
               <p class="post-title">{{ post.title }}</p>
-              <p class="user">{{ post.userId }}</p>
+              <p class="user">{{ getPostAuthor(post) }}</p>
               @if(!post.itemFound) {
                 <p class="item-found">item found</p>
               }

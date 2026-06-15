@@ -138,7 +138,7 @@ const logoutUser = async(req, res) => {
 
 const getUserByEmail = async (req, res) => {
     try {
-        const {email} = req.body;
+        const {email} = req.params;
 
         if (!email) {
             return res.status(400).json({ message: 'Email nije naveden.' });

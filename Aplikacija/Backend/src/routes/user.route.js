@@ -9,7 +9,7 @@ router.post('/register', registerUser);
 router.post('/login', loginUser);
 router.post('/refresh-token', refreshUserToken);
 router.post('/logout', verifyToken, logoutUser);
-router.get('/getuser', verifyToken, getUserByEmail);
+router.get('/getuser/:email', verifyToken, getUserByEmail);
 router.get('/getall', verifyAdmin, getAllUsers);
 router.post('/setrank', verifyAdmin, setUserRank);
 router.post('/changepassword', verifyToken, changeUserPassword);
