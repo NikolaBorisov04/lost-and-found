@@ -50,8 +50,9 @@ const userSchema = new mongoose.Schema(
     ref: 'Faculty'
   },
   refreshToken: {
-    type: String,
-    select: false
+    type: [String],
+    select: false,
+    default: []
   }
 },
 { timestamps: true }

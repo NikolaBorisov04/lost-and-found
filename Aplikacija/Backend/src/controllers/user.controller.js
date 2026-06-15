@@ -25,7 +25,7 @@ const registerUser = async (req, res) => {
         const accessToken = newUser.generateAccessToken();
         const refreshToken = newUser.generateRefreshToken();
 
-        newUser.refreshToken = refreshToken;
+        newUser.refreshToken = [refreshToken];
         await newUser.save();
 
         res.cookie('accessToken', accessToken, {
@@ -67,7 +67,7 @@ const loginUser = async(req, res) => {
             return res.status(400).json({ message: 'Oba polja su neophodna.'});
         }
 
-        const user = await User.findOne({ email }).select('+password');
+        const user = await User.findOne({ email }).select('+password +refreshToken');
 
         if (!user) {
             return res.status(400).json({ message: 'Korisnik sa datim email-om nije pronadjen.'});
@@ -81,7 +81,7 @@ const loginUser = async(req, res) => {
         const accessToken = user.generateAccessToken();
         const refreshToken = user.generateRefreshToken();
 
-        user.refreshToken = refreshToken;
+        user.refreshToken.push(refreshToken);
         await user.save();
 
         res.cookie('accessToken', accessToken, {
@@ -116,14 +116,15 @@ const loginUser = async(req, res) => {
 const logoutUser = async(req, res) => {
     try {
         const userID = req.user._id;
+        const refreshToken = req.cookies.refreshToken;
 
-        const user = await User.findOne({ _id: userID });
+        const user = await User.findById(userID).select('+refreshToken');
 
         if (!user) {
             return res.status(400).json({ message: 'Korisnik nije pronadjen.'});
         }
 
-        user.refreshToken = null;
+        user.refreshToken = user.refreshToken.filter(token => token !== refreshToken);
         await user.save();
 
         res.clearCookie('accessToken');
@@ -396,17 +397,29 @@ const refreshUserToken = async (req, res) => {
 
         const user = await User.findById(decoded._id).select('+refreshToken');
 
-        if (!user || user.refreshToken !== refreshToken) {
+        if (!user || !user.refreshToken.includes(refreshToken)) {
             return res.status(401).json({ message: 'Refresh token nije validan.' });
         }
 
         const newAccessToken = user.generateAccessToken();
+        const newRefreshToken = user.generateRefreshToken();
+
+        // Zameni stari refresh token novim (rotacija)
+        user.refreshToken = user.refreshToken.map(token => token === refreshToken ? newRefreshToken : token);
+        await user.save();
 
         res.cookie('accessToken', newAccessToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
             maxAge: 15 * 60 * 1000
+        });
+
+        res.cookie('refreshToken', newRefreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000
         });
 
         res.status(200).json({
