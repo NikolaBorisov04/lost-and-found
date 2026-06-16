@@ -1,17 +1,18 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   template: `
     <nav class="navbar">
       <div class="navbar-brand">Lost & Found</div>
       <div class="navbar-menu">
-        <span *ngIf="currentUser" class="user-name">Dobrodošli, {{ currentUser.username }}!</span>
+        @if (currentUser()) {
+          <span class="user-name">Dobrodošli, {{ currentUser()?.username }}!</span>
+        }
         <button (click)="onLogout()" class="btn-logout">Odjavi se</button>
       </div>
     </nav>
@@ -54,7 +55,8 @@ import { AuthService } from '../../core/services/auth.service';
 export class HeaderComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
-  currentUser = this.authService.getCurrentUser();
+  
+  currentUser = this.authService.user;
 
   onLogout(): void {
     this.authService.logout();

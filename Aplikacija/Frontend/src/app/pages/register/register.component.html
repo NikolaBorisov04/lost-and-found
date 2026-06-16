@@ -11,10 +11,16 @@
           formControlName="username"
           placeholder="Unesite vaše korisničko ime"
         />
-        <div *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.invalid" class="error">
-          <span *ngIf="registerForm.get('username')?.hasError('required')">Korisničko ime je obavezno</span>
-          <span *ngIf="registerForm.get('username')?.hasError('minlength')">Korisničko ime mora imati barem 3 karaktera</span>
-        </div>
+        @if (registerForm.get('username')?.touched && registerForm.get('username')?.invalid) {
+          <div class="error">
+            @if (registerForm.get('username')?.hasError('required')) {
+              <span>Korisničko ime je obavezno</span>
+            }
+            @if (registerForm.get('username')?.hasError('minlength')) {
+              <span>Korisničko ime mora imati barem 3 karaktera</span>
+            }
+          </div>
+        }
       </div>
 
       <div class="form-group">
@@ -25,10 +31,16 @@
           formControlName="email"
           placeholder="Unesite vaš email"
         />
-        <div *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid" class="error">
-          <span *ngIf="registerForm.get('email')?.hasError('required')">Email je obavezan</span>
-          <span *ngIf="registerForm.get('email')?.hasError('email')">Neispravan format email adrese</span>
-        </div>
+        @if (registerForm.get('email')?.touched && registerForm.get('email')?.invalid) {
+          <div class="error">
+            @if (registerForm.get('email')?.hasError('required')) {
+              <span>Email je obavezan</span>
+            }
+            @if (registerForm.get('email')?.hasError('email')) {
+              <span>Neispravan format email adrese</span>
+            }
+          </div>
+        }
       </div>
 
       <div class="form-group">
@@ -39,10 +51,16 @@
           formControlName="password"
           placeholder="Unesite lozinku"
         />
-        <div *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid" class="error">
-          <span *ngIf="registerForm.get('password')?.hasError('required')">Lozinka je obavezna</span>
-          <span *ngIf="registerForm.get('password')?.hasError('minlength')">Lozinka mora imati barem 6 karaktera</span>
-        </div>
+        @if (registerForm.get('password')?.touched && registerForm.get('password')?.invalid) {
+          <div class="error">
+            @if (registerForm.get('password')?.hasError('required')) {
+              <span>Lozinka je obavezna</span>
+            }
+            @if (registerForm.get('password')?.hasError('minlength')) {
+              <span>Lozinka mora imati barem 6 karaktera</span>
+            }
+          </div>
+        }
       </div>
 
       <div class="form-group">
@@ -53,13 +71,21 @@
           formControlName="confirmPassword"
           placeholder="Potvrdite vašu lozinku"
         />
-        <div *ngIf="registerForm.get('confirmPassword')?.touched && (registerForm.get('confirmPassword')?.invalid || registerForm.errors?.['passwordMismatch'])" class="error">
-          <span *ngIf="registerForm.get('confirmPassword')?.hasError('required')">Molimo potvrdite lozinku</span>
-          <span *ngIf="registerForm.errors?.['passwordMismatch']">Lozinke se ne podudaraju</span>
-        </div>
+        @if (registerForm.get('confirmPassword')?.touched && (registerForm.get('confirmPassword')?.invalid || registerForm.errors?.['passwordMismatch'])) {
+          <div class="error">
+            @if (registerForm.get('confirmPassword')?.hasError('required')) {
+              <span>Molimo potvrdite lozinku</span>
+            }
+            @if (registerForm.errors?.['passwordMismatch']) {
+              <span>Lozinke se ne podudaraju</span>
+            }
+          </div>
+        }
       </div>
 
-      <span *ngIf="errorMessage" class="error-message">{{ errorMessage }}</span>
+      @if (errorMessage) {
+        <span class="error-message">{{ errorMessage }}</span>
+      }
 
       <button type="submit" [disabled]="!registerForm.valid || isLoading" class="btn-register">
         {{ isLoading ? 'Registracija u toku...' : 'Registruj se' }}

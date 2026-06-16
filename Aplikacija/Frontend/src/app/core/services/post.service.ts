@@ -1,15 +1,15 @@
-import { Injectable, inject } from "@angular/core";
+import { Injectable, inject, signal, computed } from "@angular/core";
 import { environment } from "../../../environments/environment";
 import { HttpClient } from "@angular/common/http";
-import { Observable } from "rxjs";
+import { Observable, tap } from "rxjs";
 
 export interface Post {
-    _id: String;
-    title: String;
-    description: String;
-    imageUrl: String;
-    itemFound: Boolean;
-    userID: String;
+    _id: string;
+    title: string;
+    description: string;
+    imageUrl: string;
+    itemFound: boolean;
+    userID: string;
     createdAt?: string;
     updatedAt?: string;
 }
@@ -21,33 +21,49 @@ export class PostService {
     private apiUrl = `${environment.apiUrl}/api/v1/post`;
     private http = inject(HttpClient);
 
-    private static selectedPost?: Post = undefined;
+    private _posts = signal<Post[]>([]);
+    readonly posts = this._posts.asReadonly();
 
-    getSelectedPost(): Post {
-        return PostService.selectedPost!!;
+    private _selectedPost = signal<Post | null>(null);
+    readonly selectedPost = this._selectedPost.asReadonly();
+
+    setSelectedPost(post: Post | null): void {
+        this._selectedPost.set(post);
     }
 
-    setSelectedPost(post: Post): void {
-        PostService.selectedPost = post;
+    getSelectedPost(): Post | null {
+        return this._selectedPost();
     }
 
     createPost(title: string, description: string, userID: string): Observable<any> {
-        return this.http.post(`${this.apiUrl}/create`, { title, description, userID }, { withCredentials: true });
+        return this.http.post(`${this.apiUrl}/create`, { title, description, userID }, { withCredentials: true }).pipe(
+            tap(() => this.refreshPosts())
+        );
     }
 
     getAllPosts(): Observable<{ message: string, posts: Post[] }> {
-        return this.http.get<{ message: string, posts: Post[] }>(`${this.apiUrl}/getall`, { withCredentials: true });
+        return this.http.get<{ message: string, posts: Post[] }>(`${this.apiUrl}/getall`, { withCredentials: true }).pipe(
+            tap(res => this._posts.set(res.posts))
+        );
+    }
+
+    private refreshPosts(): void {
+        this.getAllPosts().subscribe();
     }
 
     changeDescription(postID: string, newDescription: string): Observable<{ message: string, post: Post}> {
-        return this.http.post<{ message: string, post: Post }>(`${this.apiUrl}/changedescription`, { postID, newDescription }, { withCredentials: true });
+        return this.http.post<{ message: string, post: Post }>(`${this.apiUrl}/changedescription`, { postID, newDescription }, { withCredentials: true }).pipe(
+            tap(res => this.updatePostInList(res.post))
+        );
     }
 
     deletePost(postID: string, targetUserID: string): Observable<any> {
         return this.http.delete(`${this.apiUrl}/delete`, {
             body: { postID, targetUserID },
             withCredentials: true
-        });
+        }).pipe(
+            tap(() => this._posts.update(posts => posts.filter(p => p._id !== postID)))
+        );
     }
 
     setAsFound(postID: string, targetUserID: string): Observable<{ message: string, post: Post}> {
@@ -55,6 +71,15 @@ export class PostService {
             `${this.apiUrl}/found`,
             { postID, targetUserID },
             { withCredentials: true }
+        ).pipe(
+            tap(res => this.updatePostInList(res.post))
         );
+    }
+
+    private updatePostInList(updatedPost: Post): void {
+        this._posts.update(posts => posts.map(p => p._id === updatedPost._id ? updatedPost : p));
+        if (this._selectedPost()?._id === updatedPost._id) {
+            this._selectedPost.set(updatedPost);
+        }
     }
 }

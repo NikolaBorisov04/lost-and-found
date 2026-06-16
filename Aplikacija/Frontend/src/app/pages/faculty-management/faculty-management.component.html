@@ -5,14 +5,16 @@
     <app-sidebar></app-sidebar>
 
     <div class="content">
-      <div *ngIf="!showAddForm">
+      @if (!showAddForm()) {
         <div class="header-actions">
           <h1>Upravljanje fakultetima</h1>
           <button (click)="toggleAddForm()" class="btn-add"> + Dodaj fakultet</button>
         </div>
         <p>Pregled i upravljanje registrovanim fakultetima u sistemu.</p>
-        
-        <div *ngIf="errorMessage" class="error-banner">{{ errorMessage }}</div>
+
+        @if (errorMessage()) {
+          <div class="error-banner">{{ errorMessage() }}</div>
+        }
 
         <div class="faculties-container">
           <table class="table">
@@ -26,102 +28,121 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let faculty of faculties">
-                <td>{{ faculty.name }}</td>
-                <td>{{ faculty.city }}</td>
-                <td>{{ faculty.address }}</td>
-                <td>
-                  <span *ngFor="let domain of faculty.allowedDomains" class="domain-tag">{{ domain }}</span>
-                </td>
-                <td class="action-cells">
-                  <button type="button" (click)="onAddDomain(faculty)" class="btn-action-small">Dodaj Domen</button>
-                  <button type="button" (click)="openDeleteModal(faculty)" class="btn-delete-small">Obriši</button>
-                </td>
-              </tr>
-              <tr *ngIf="faculties.length === 0">
-                <td colspan="5" style="text-align: center;">Nema registrovanih fakulteta u bazi.</td>
-              </tr>
+              @for (faculty of faculties(); track faculty._id) {
+                <tr>
+                  <td>{{ faculty.name }}</td>
+                  <td>{{ faculty.city }}</td>
+                  <td>{{ faculty.address }}</td>
+                  <td>
+                    @for (domain of faculty.allowedDomains; track domain) {
+                      <span class="domain-tag">{{ domain }}</span>
+                    }
+                  </td>
+                  <td class="action-cells">
+                    <button type="button" (click)="onAddDomain(faculty)" class="btn-action-small">Dodaj Domen</button>
+                    <button type="button" (click)="openDeleteModal(faculty)" class="btn-delete-small">Obriši</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" style="text-align: center;">Nema registrovanih fakulteta u bazi.</td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>
-      </div>
-
-      <div *ngIf="showAddForm" class="add-form-container">
-        <h1>Registracija novog fakulteta</h1>
-        <form [formGroup]="facultyForm" (ngSubmit)="onAddFaculty()">
-          <div class="form-group">
-            <label for="name">Puni naziv fakulteta:</label>
-            <input id="name" type="text" formControlName="name" placeholder="Unesite naziv" />
-          </div>
-          <div class="form-group">
-            <label for="city">Grad:</label>
-            <input id="city" type="text" formControlName="city" placeholder="Unesite grad" />
-          </div>
-          <div class="form-group">
-            <label for="address">Adresa:</label>
-            <input id="address" type="text" formControlName="address" placeholder="Unesite adresu" />
-          </div>
-          <div class="form-group">
-            <label for="allowedDomains">Dozvoljeni email domeni (odvojeni zarezom):</label>
-            <input id="allowedDomains" type="text" formControlName="allowedDomains" placeholder="npr. elfak.ni.ac.rs, elfak.rs" />
-          </div>
-          <div class="actions">
-            <button type="submit" [disabled]="facultyForm.invalid" class="btn-save">Registruj fakultet</button>
-            <button type="button" (click)="toggleAddForm()" class="btn-cancel-form">Odustani</button>
-          </div>
-        </form>
-      </div>
+      } @else {
+        <div class="add-form-container">
+          <h1>Registracija novog fakulteta</h1>
+          <form [formGroup]="facultyForm" (ngSubmit)="onAddFaculty()">
+            <div class="form-group">
+              <label for="name">Puni naziv fakulteta:</label>
+              <input id="name" type="text" formControlName="name" placeholder="Unesite naziv" />
+            </div>
+            <div class="form-group">
+              <label for="city">Grad:</label>
+              <input id="city" type="text" formControlName="city" placeholder="Unesite grad" />
+            </div>
+            <div class="form-group">
+              <label for="address">Adresa:</label>
+              <input id="address" type="text" formControlName="address" placeholder="Unesite adresu" />
+            </div>
+            <div class="form-group">
+              <label for="allowedDomains">Dozvoljeni email domeni (odvojeni zarezom):</label>
+              <input id="allowedDomains" type="text" formControlName="allowedDomains" placeholder="npr. elfak.ni.ac.rs, elfak.rs" />
+            </div>
+            <div class="actions">
+              <button type="submit" [disabled]="facultyForm.invalid" class="btn-save">Registruj fakultet</button>
+              <button type="button" (click)="toggleAddForm()" class="btn-cancel-form">Odustani</button>
+            </div>
+          </form>
+        </div>
+      }
     </div>
   </div>
 
   <!-- Sigurnosni Modal za Brisanje -->
-  <div class="modal-backdrop" *ngIf="showDeleteModal">
-    <div class="modal-content">
-      <h2>Potvrda brisanja</h2>
-      <p>Da li ste sigurni da želite da obrišete fakultet <strong>{{ facultyToDelete?.name }}</strong>?</p>
-      <p class="warning">Ova akcija je nepovratna i zahteva vašu lozinku za potvrdu.</p>
-      
-      <form [formGroup]="deleteConfirmForm" (ngSubmit)="confirmDelete()">
-        <div class="form-group">
-          <label for="confirmPassword">Vaša lozinka:</label>
-          <input id="confirmPassword" type="password" formControlName="password" placeholder="Unesite lozinku" autofocus />
-          <span class="error-text" *ngIf="deleteError">{{ deleteError }}</span>
-        </div>
-        
-        <div class="modal-actions">
-          <button type="submit" [disabled]="deleteConfirmForm.invalid" class="btn-delete-final">Potvrdi brisanje</button>
-          <button type="button" (click)="closeDeleteModal()" class="btn-cancel-form">Otkaži</button>
-        </div>
-      </form>
+  @if (showDeleteModal() && facultyToDelete(); as faculty) {
+    <div class="modal-backdrop">
+      <div class="modal-content">
+        <h2>Potvrda brisanja</h2>
+        <p>Da li ste sigurni da želite da obrišete fakultet <strong>{{ faculty.name }}</strong>?</p>
+        <p class="warning">Ova akcija je nepovratna i zahteva vašu lozinku za potvrdu.</p>
+
+        <form [formGroup]="deleteConfirmForm" (ngSubmit)="confirmDelete()">
+          <div class="form-group">
+            <label for="confirmPassword">Vaša lozinka:</label>
+            <input id="confirmPassword" type="password" formControlName="password" placeholder="Unesite lozinku" autofocus />
+            @if (deleteError()) {
+              <span class="error-text">{{ deleteError() }}</span>
+            }
+          </div>
+
+          <div class="modal-actions">
+            <button type="submit" [disabled]="deleteConfirmForm.invalid" class="btn-delete-final">Potvrdi brisanje</button>
+            <button type="button" (click)="closeDeleteModal()" class="btn-cancel-form">Otkaži</button>
+          </div>
+        </form>
+      </div>
     </div>
-  </div>
+  }
 
   <!-- Modal za Dodavanje Domena -->
-  <div class="modal-backdrop" *ngIf="showDomainModal">
-    <div class="modal-content">
-      <h2>Dodaj novi domen</h2>
-      <p>Dodajete novi dozvoljeni domen za fakultet: <strong>{{ facultyForDomain?.name }}</strong></p>
-      
-      <form [formGroup]="domainForm" (ngSubmit)="confirmAddDomain()">
-        <div class="form-group">
-          <label for="newDomain">Novi domen (npr. fakultet.rs):</label>
-          <input id="newDomain" type="text" formControlName="newDomain" placeholder="unesite.domen.rs" autofocus />
-          
-          <div *ngIf="domainForm.get('newDomain')?.touched && domainForm.get('newDomain')?.invalid">
-            <span class="error-text" *ngIf="domainForm.get('newDomain')?.errors?.['required']">Domen je obavezan.</span>
-            <span class="error-text" *ngIf="domainForm.get('newDomain')?.errors?.['pattern']">
-              Domen nije validan (dozvoljena su samo mala slova, brojevi, tačke i crtice).
-            </span>
+  @if (showDomainModal() && facultyForDomain(); as faculty) {
+    <div class="modal-backdrop">
+      <div class="modal-content">
+        <h2>Dodaj novi domen</h2>
+        <p>Dodajete novi dozvoljeni domen za fakultet: <strong>{{ faculty.name }}</strong></p>
+
+        <form [formGroup]="domainForm" (ngSubmit)="confirmAddDomain()">
+          <div class="form-group">
+            <label for="newDomain">Novi domen (npr. fakultet.rs):</label>
+            <input id="newDomain" type="text" formControlName="newDomain" placeholder="unesite.domen.rs" autofocus />
+
+            @if (domainForm.get('newDomain')?.touched && domainForm.get('newDomain')?.invalid) {
+              <div>
+                @if (domainForm.get('newDomain')?.errors?.['required']) {
+                  <span class="error-text">Domen je obavezan.</span>
+                }
+                @if (domainForm.get('newDomain')?.errors?.['pattern']) {
+                  <span class="error-text">
+                    Domen nije validan (dozvoljena su samo mala slova, brojevi, tačke i crtice).
+                  </span>
+                }
+              </div>
+            }
+            @if (domainError()) {
+              <span class="error-text">{{ domainError() }}</span>
+            }
           </div>
-          <span class="error-text" *ngIf="domainError">{{ domainError }}</span>
-        </div>
-        
-        <div class="modal-actions">
-          <button type="submit" [disabled]="domainForm.invalid" class="btn-save">Sačuvaj domen</button>
-          <button type="button" (click)="closeDomainModal()" class="btn-cancel-form">Otkaži</button>
-        </div>
-      </form>
+
+          <div class="modal-actions">
+            <button type="submit" [disabled]="domainForm.invalid" class="btn-save">Sačuvaj domen</button>
+            <button type="button" (click)="closeDomainModal()" class="btn-cancel-form">Otkaži</button>
+          </div>
+        </form>
+      </div>
     </div>
-  </div>
+  }
   <app-footer></app-footer>
 </div>

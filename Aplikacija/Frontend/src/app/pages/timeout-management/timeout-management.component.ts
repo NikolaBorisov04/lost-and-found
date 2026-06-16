@@ -1,6 +1,5 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TimeoutService, Timeout } from '../../core/services/timeout.service';
 import { HeaderComponent } from '../../shared/components/header.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
@@ -10,7 +9,7 @@ import { FooterComponent } from "../../shared/components/footer.component";
 @Component({
   selector: 'app-timeout-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, HeaderComponent, SidebarComponent, FooterComponent],
+  imports: [ReactiveFormsModule, HeaderComponent, SidebarComponent, FooterComponent],
   templateUrl: './timeout-management.component.html',
   styleUrl: './timeout-management.component.scss'
 })
@@ -18,43 +17,37 @@ export class TimeoutManagementComponent implements OnInit {
   private timeoutService = inject(TimeoutService);
   private authService = inject(AuthService);
   private fb = inject(FormBuilder);
-  private cdr = inject(ChangeDetectorRef);
 
-  timeouts: Timeout[] = [];
-  errorMessage = '';
-  isAdmin = false;
-  showAddForm = false;
+  timeouts = signal<Timeout[]>([]);
+  errorMessage = signal('');
+  isAdmin = computed(() => this.authService.user()?.rank === 'admin');
+  showAddForm = signal(false);
   timeoutForm: FormGroup;
 
   constructor() {
     this.timeoutForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]]
     });
-    this.isAdmin = this.authService.getCurrentUser()?.rank === 'admin';
   }
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.loadTimeouts();
-    }, 0);
+    this.loadTimeouts();
   }
 
   loadTimeouts(): void {
     this.timeoutService.getAllTimeouts().subscribe({
       next: (response) => {
-        this.timeouts = response.timeouts || [];
-        this.cdr.detectChanges();
+        this.timeouts.set(response.timeouts || []);
       },
       error: (err) => {
-        this.errorMessage = err.error?.message || 'Greška pri učitavanju zabrana.';
-        this.cdr.detectChanges();
+        this.errorMessage.set(err.error?.message || 'Greška pri učitavanju zabrana.');
       }
     });
   }
 
   toggleAddForm(): void {
-    this.showAddForm = !this.showAddForm;
-    if (!this.showAddForm) {
+    this.showAddForm.update(v => !v);
+    if (!this.showAddForm()) {
       this.timeoutForm.reset();
     }
   }
@@ -81,7 +74,7 @@ export class TimeoutManagementComponent implements OnInit {
   }
 
   onBan(timeout: Timeout): void {
-    if (!this.isAdmin) return;
+    if (!this.isAdmin()) return;
     this.timeoutService.banUser(timeout.email).subscribe({
       next: () => this.loadTimeouts(),
       error: (err) => alert(err.error?.message || 'Greška pri banovanju korisnika.')
@@ -89,7 +82,7 @@ export class TimeoutManagementComponent implements OnInit {
   }
 
   onUnban(timeout: Timeout): void {
-    if (!this.isAdmin) return;
+    if (!this.isAdmin()) return;
     this.timeoutService.unbanUser(timeout.email).subscribe({
       next: () => this.loadTimeouts(),
       error: (err) => alert(err.error?.message || 'Greška pri uklanjanju bana.')

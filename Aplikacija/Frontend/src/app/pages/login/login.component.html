@@ -12,10 +12,16 @@
           formControlName="email"
           placeholder="Unesite vaš email"
         />
-        <div *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid" class="error">
-          <span *ngIf="loginForm.get('email')?.hasError('required')">Email je obavezan</span>
-          <span *ngIf="loginForm.get('email')?.hasError('email')">Neispravan format email adrese</span>
-        </div>
+        @if (loginForm.get('email')?.touched && loginForm.get('email')?.invalid) {
+          <div class="error">
+            @if (loginForm.get('email')?.hasError('required')) {
+              <span>Email je obavezan</span>
+            }
+            @if (loginForm.get('email')?.hasError('email')) {
+              <span>Neispravan format email adrese</span>
+            }
+          </div>
+        }
       </div>
 
       <div class="form-group">
@@ -26,12 +32,18 @@
           formControlName="password"
           placeholder="Unesite vašu lozinku"
         />
-        <div *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid" class="error">
-          <span *ngIf="loginForm.get('password')?.hasError('required')">Lozinka je obavezna</span>
-        </div>
+        @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
+          <div class="error">
+            @if (loginForm.get('password')?.hasError('required')) {
+              <span>Lozinka je obavezna</span>
+            }
+          </div>
+        }
       </div>
 
-      <span *ngIf="errorMessage" class="error-message">{{ errorMessage }}</span>
+      @if (errorMessage) {
+        <span class="error-message">{{ errorMessage }}</span>
+      }
 
       <button type="submit" [disabled]="!loginForm.valid || isLoading" class="btn-login">
         {{ isLoading ? 'Prijava u toku...' : 'Prijavi se' }}

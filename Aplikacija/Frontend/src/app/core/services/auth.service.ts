@@ -1,41 +1,45 @@
-import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject, signal, computed, OnDestroy } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { Observable, tap, firstValueFrom, of, Subscription } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-export interface RegisterRequest {
-  email: string;
-  password: string;
+export interface User {
+  _id: string;
   username: string;
+  email: string;
+  rank: 'user' | 'admin' | string;
+  // Add other fields as needed
 }
 
 export interface AuthResponse {
   accessToken: string;
   refreshToken: string;
-  user: any;
+  user: User;
 }
 
 @Injectable({
   providedIn: 'root'
 })
-export class AuthService {
+export class AuthService implements OnDestroy {
   private apiUrl = environment.apiUrl;
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
+  private http = inject(HttpClient);
 
-  private currentUserSubject = new BehaviorSubject<any>(this.getUserFromStorage());
-  public currentUser$ = this.currentUserSubject.asObservable();
+  private _user = signal<User | null>(this.getUserFromStorage());
+  readonly user = this._user.asReadonly();
+  readonly isAuthenticated = computed(() => !!this._user());
+  readonly isAdmin = computed(() => this._user()?.rank === 'admin');
 
-  private isAuthenticatedSubject = new BehaviorSubject<boolean>(!!this.getUserFromStorage());
-  public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
+  private refreshTimer?: any;
 
-  constructor(private http: HttpClient) {}
+  constructor() {}
+
+  ngOnDestroy(): void {
+    this.stopRefreshTimer();
+  }
 
   login(credentials: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/api/v1/user/login`, credentials, { withCredentials: true })
@@ -52,10 +56,7 @@ export class AuthService {
   }
 
   logout(): void {
-    // Odmah čistimo lokalno stanje da UI reaguje bez čekanja na mrežni poziv
     this.clearLocalAuth();
-    
-    // Šaljemo poziv bekendu da obriše i cookies, ali nas ne zanima ishod
     this.http.post(`${this.apiUrl}/api/v1/user/logout`, {}, { withCredentials: true }).subscribe({
       next: () => {},
       error: (err) => console.log('Backend logout error (safe to ignore):', err)
@@ -63,47 +64,88 @@ export class AuthService {
   }
 
   private clearLocalAuth(): void {
+    this.stopRefreshTimer();
     if (this.isBrowser) {
       localStorage.removeItem('user');
     }
-    this.currentUserSubject.next(null);
-    this.isAuthenticatedSubject.next(false);
+    this._user.set(null);
   }
 
   refreshAccessToken(): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/api/v1/user/refresh-token`, {}, { withCredentials: true })
       .pipe(
-        tap(response => this.handleAuthResponse(response))
+        tap(response => this.handleAuthResponse(response)),
+        catchError(err => {
+          this.clearLocalAuth();
+          throw err;
+        })
       );
   }
 
-  private handleAuthResponse(response: AuthResponse): void {
-    if (this.isBrowser && response.user) {
-      localStorage.setItem('user', JSON.stringify(response.user));
-      this.currentUserSubject.next(response.user);
-      this.isAuthenticatedSubject.next(true);
+  async initializeAuth(): Promise<void> {
+    try {
+      await firstValueFrom(this.refreshAccessToken());
+    } catch {
+      // Ako refresh propadne znaci vec smo se izlogovali pa ce catcherror to da uvati ne mora ovde nista
     }
   }
 
-  private getUserFromStorage(): any {
+  private handleAuthResponse(response: AuthResponse): void {
+    if (response.user) {
+      if (this.isBrowser) {
+        localStorage.setItem('user', JSON.stringify(response.user));
+      }
+      this._user.set(response.user);
+      this.startRefreshTimer();
+    }
+  }
+
+  private startRefreshTimer(): void {
+    this.stopRefreshTimer();
+    if (!this.isBrowser) return;
+
+    // Refresh na svakih 14 minuta da se izbegne isteko token
+    const FOURTEEN_MINUTES = 14 * 60 * 1000;
+    this.refreshTimer = setInterval(() => {
+      this.refreshAccessToken().subscribe({
+        error: () => this.clearLocalAuth()
+      });
+    }, FOURTEEN_MINUTES);
+  }
+
+  private stopRefreshTimer(): void {
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+      this.refreshTimer = undefined;
+    }
+  }
+
+  private getUserFromStorage(): User | null {
     if (!this.isBrowser) return null;
     const user = localStorage.getItem('user');
-    return user ? JSON.parse(user) : null;
-  }
-
-  getCurrentUser(): any {
-    return this.currentUserSubject.getValue();
-  }
-
-  isAuthenticated(): boolean {
-    return !!this.getCurrentUser();
+    try {
+      return user ? JSON.parse(user) : null;
+    } catch {
+      return null;
+    }
   }
 
   hasRole(role: string): boolean {
-    const user = this.getCurrentUser();
+    const user = this._user();
     if (!user) return false;
     if (user.rank === 'admin') return true;
     return user.rank === role;
   }
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  username: string;
 }
 

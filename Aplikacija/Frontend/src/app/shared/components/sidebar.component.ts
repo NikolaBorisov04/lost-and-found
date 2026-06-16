@@ -1,12 +1,11 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, computed } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive],
   template: `
     <div class="sidebar">
       <ul class="menu">
@@ -16,12 +15,16 @@ import { AuthService } from '../../core/services/auth.service';
         <li><a href="#" class="menu-item">Moji oglasi</a></li>
         <li><a href="#" class="menu-item">Kreiraj oglas</a></li>
         <li><a href="#" class="menu-item">Pretraži predmete</a></li>
-        <li *ngIf="isAdmin">
-          <a routerLink="/faculty-management" class="menu-item" routerLinkActive="active">Upravljanje fakultetima</a>
-        </li>
-        <li *ngIf="isModerator">
-          <a routerLink="/timeout-management" class="menu-item" routerLinkActive="active">Upravljanje zabranama</a>
-        </li>
+        @if (isAdmin()) {
+          <li>
+            <a routerLink="/faculty-management" class="menu-item" routerLinkActive="active">Upravljanje fakultetima</a>
+          </li>
+        }
+        @if (isModerator()) {
+          <li>
+            <a routerLink="/timeout-management" class="menu-item" routerLinkActive="active">Upravljanje zabranama</a>
+          </li>
+        }
       </ul>
     </div>
   `,
@@ -60,6 +63,7 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class SidebarComponent {
   private authService = inject(AuthService);
-  isAdmin = this.authService.hasRole('admin');
-  isModerator = this.authService.hasRole('moderator');
+  
+  isAdmin = computed(() => this.authService.hasRole('admin'));
+  isModerator = computed(() => this.authService.hasRole('moderator'));
 }

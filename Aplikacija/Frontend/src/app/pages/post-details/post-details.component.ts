@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
 import { Post, PostService } from '../../core/services/post.service';
 import { HeaderComponent } from '../../shared/components/header.component';
@@ -15,35 +15,31 @@ import { User, UserService } from '../../core/services/user.service';
 })
 export class PostDetailsComponent implements OnInit {
   private authService = inject(AuthService);
-  currentUser: any
-
   private postService = inject(PostService);
   private userService = inject(UserService);
-  private cdr = inject(ChangeDetectorRef);
 
-  post: Post;
-  author?: User = undefined;
-  
-  constructor() {
-    this.post = this.postService.getSelectedPost();
-  }
+  currentUser = this.authService.user;
+  post = this.postService.selectedPost;
+  author = signal<User | null>(null);
+  //Prebacio sam ga da bude signal pa sam malo izmenjao ovo
+
+  constructor() {}
 
   ngOnInit(): void {
     this.getAuthor();
   }
-
+  // Ovo ti je cistije umesto da imas detectChanges()
   getAuthor(): void {
-    this.userService.getUserById(this.post.userID.toString()).subscribe({
-      next: (response) => {
-        this.author = response.user;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.log(err);
-        this.cdr.detectChanges();
-        throw err;
-      }
-    })
+    const currentPost = this.post();
+    if (currentPost) {
+      this.userService.getUserById(currentPost.userID).subscribe({
+        next: (response) => {
+          this.author.set(response.user);
+        },
+        error: (err) => {
+          console.error('Error fetching author:', err);
+        }
+      });
+    }
   }
-  
 }

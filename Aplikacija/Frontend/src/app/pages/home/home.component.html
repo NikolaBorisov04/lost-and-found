@@ -10,25 +10,26 @@
           <form>    
             <input
               name="searchTerm"
-              [(ngModel)]="searchTerm"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="searchTerm.set($event)"
               class="searchbar"
               placeholder="Pretrazite postove po naslovu..."
             />
           </form>
         </div>
         <div class="filter-container">
-          <button class="dropbtn" (click)="toggleFilterOptions()">{{ chosenFilter }}</button>
+          <button class="dropbtn" (click)="toggleFilterOptions()">{{ chosenFilter() }}</button>
             <div [class.hidden]="!showFilterOptions()" class="dropdown-content">
-              <label (click)="setAtoZ()">A-Z</label>
-              <label (click)="setZtoA()">Z-A</label>
-              <label (click)="setNewestFirst()">datum opadajuce</label>
-              <label (click)="setOldestFirst()">datum rastuce</label>
+              <label (click)="setSort('A-Z')">A-Z</label>
+              <label (click)="setSort('Z-A')">Z-A</label>
+              <label (click)="setSort('newest')">datum opadajuce</label>
+              <label (click)="setSort('oldest')">datum rastuce</label>
             </div>
         </div>
       </div>
 
       <div class="post-list-container">
-        @for(post of posts() | search : searchTerm(); track post._id) {
+        @for(post of filteredAndSortedPosts(); track post._id) {
           <div class="post-container" routerLink="/post-details" (click)="selectPost(post)">
             <div class="title-user-found">
               <p class="post-title">{{ post.title }}</p>
@@ -51,6 +52,8 @@
               </div>
             </div>
           </div>
+        } @empty {
+          <p class="no-posts">Nema pronađenih postova.</p>
         }
       </div>
     </div>
