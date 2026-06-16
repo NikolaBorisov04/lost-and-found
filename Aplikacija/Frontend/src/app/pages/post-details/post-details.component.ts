@@ -5,11 +5,13 @@ import { HeaderComponent } from '../../shared/components/header.component';
 import { FooterComponent } from '../../shared/components/footer.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { User, UserService } from '../../core/services/user.service';
+import { Comment, CommentService } from '../../core/services/comment.service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-post-details',
   standalone: true,
-  imports: [HeaderComponent, FooterComponent, SidebarComponent],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule],
   templateUrl: './post-details.component.html',
   styleUrl: './post-details.component.scss',
 })
@@ -17,16 +19,28 @@ export class PostDetailsComponent implements OnInit {
   private authService = inject(AuthService);
   private postService = inject(PostService);
   private userService = inject(UserService);
+  private commentService = inject(CommentService);
 
   currentUser = this.authService.user;
   post = this.postService.selectedPost;
   author = signal<User | null>(null);
+  comments = signal<Comment[]>([]);
+  users = signal<User[]>([]);
   //Prebacio sam ga da bude signal pa sam malo izmenjao ovo
+
+  showEditInput = signal(false);
+  newContent = signal('');
+  newCommentContent = signal('');
+  editingComment = signal('');
 
   constructor() {}
 
   ngOnInit(): void {
     this.getAuthor();
+    this.loadComments();
+    this.loadUsers();
+    console.log(this.currentUser());
+    console.log(this.post());
   }
   // Ovo ti je cistije umesto da imas detectChanges()
   getAuthor(): void {
@@ -41,5 +55,97 @@ export class PostDetailsComponent implements OnInit {
         }
       });
     }
+  }
+
+  loadComments() : void {
+    const currentPost = this.post();
+    if (currentPost) {
+      this.commentService.getPostComments(currentPost._id).subscribe({
+        next: (response) => {
+          this.comments.set(response.comments);
+        },
+        error: (err) => {
+          console.error('Error fetching comments: ', err);
+        }
+      });
+    }
+  }
+
+  loadUsers(): void {
+    this.userService.getAllUsers().subscribe({
+      next: (response) => {
+        this.users.set(response.users);
+      },
+      error: (err) => {
+        console.error('Error fetching users: ', err);
+      }
+    });
+  }
+
+  getCommentAuthor(userID: string): string {
+    const user = this.users().find((user) => user._id === userID);
+    return user?.username || 'unknown';
+  }
+
+  getCommentAuthorPfp(userID: string): string {
+    const user = this.users().find((user) => user._id === userID);
+    return user?.profilePicture || 'https://example.com/default-profile.png';
+  }
+
+  editComment(commentID: string, newContent: string): void {
+    this.commentService.editComment(commentID, newContent).subscribe({
+      next: (response) => {
+        this.loadComments();
+      },
+      error: (err) => {
+        console.error(err);
+      }
+    });
+  }
+
+  deleteComment(commentID: string): void {
+    this.commentService.deleteComment(commentID).subscribe({
+      next: (response) => {
+        this.loadComments();
+      },
+      error: (err) => {
+        console.error(err);
+      }
+    });
+  }
+
+  postNewComment(): void {
+    var content = this.newCommentContent();
+    var uid = this.currentUser()?._id;
+    var pid = this.post()?._id;
+    console.log(content);
+    console.log(uid);
+    console.log(pid);
+    if (content !== '' && uid !== undefined && pid !== undefined) {
+      this.commentService.createComment(content, uid, pid).subscribe({
+        next: (response) => {
+          this.loadComments();
+        },
+        error: (err) => {
+          console.error(err);
+        }
+      });
+    }
+  }
+
+  resetNewCommentContent(): void {
+    this.newCommentContent.set('');
+  }
+
+  toggleEditInput(): void {
+    this.showEditInput.set(!this.showEditInput());
+  }
+
+  setEditingComment(commentID: string): void {
+    this.editingComment.set(commentID);
+  }
+
+  resetNewContent(): void {
+    this.newContent.set('');
   }
 }

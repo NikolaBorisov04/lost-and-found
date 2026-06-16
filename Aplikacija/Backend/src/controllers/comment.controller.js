@@ -77,7 +77,7 @@ const deleteComment = async (req, res) => {
 
 const getPostComments = async (req, res) => {
     try {
-        const {postID} = req.body;
+        const {postID} = req.params;
 
         if (!postID) {
             return res.status(400).json({ message: 'Nije specificiran postID.' });
@@ -98,7 +98,7 @@ const getPostComments = async (req, res) => {
 
 const getUserComments = async (req, res) => {
     try {
-        const {userID} = req.body;
+        const {userID} = req.params;
 
         if (!userID) {
             return res.status(400).json({ message: 'Nije specificiran userID.' });

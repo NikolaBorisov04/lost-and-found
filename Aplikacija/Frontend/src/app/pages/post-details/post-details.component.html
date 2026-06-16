@@ -1,50 +1,84 @@
 <div class="main-container">
     <app-header></app-header>
-  
-    <div class="main-content">
-      <app-sidebar></app-sidebar>
-  
-        @if (post()) {
-            <div class="post">
-                <div class="details">
-                    <h2 class="post-title">{{ post()?.title }}</h2>
-                    <div class="author">
-                        <div class="pfp-placeholder">
-                            <img class="pfp" src="" alt="pfp"/>
-                        </div>
-                        <p class="username">{{ author()?.username }}</p>
-                    </div>
-                    <div class="date-placeholder">
-                        <div class="created">
-                            <p class="postavljeno">Postavljeno:</p>
-                            <p class="date-created">{{ post()?.createdAt?.slice(0,10) }}</p>
-                            <p class="time-created">{{ post()?.createdAt?.slice(11,16)}}</p>
-                        </div>
-                        @if (post()?.updatedAt !== post()?.createdAt) {
-                            <div class="edited">
-                                <p class="izmenjeno">Zadnji put izmenjeno:</p>
-                                <p class="date-edited">{{ post()?.updatedAt?.slice(0,10) }}</p>
-                                <p class="time-edited">{{ post()?.updatedAt?.slice(11,16)}}</p>
-                            </div>
-                        }
-                    </div>
-                    <div class="image-description">
-                        <div class="description-placeholder">
-                            <p class="description">{{ post()?.description }}</p>
-                        </div>
-                        <div class="image-placeholder">
-                            <img class="image" src="../../media/post-img-alt.png" alt="<img>"/>
-                        </div>
-                    </div>
-                </div>
-                <div class="comments">
 
+    <div class="main-content">
+        <app-sidebar></app-sidebar>
+
+        @if (post()) {
+        <div class="post">
+            <div class="details">
+                <h2 class="post-title">{{ post()?.title }}</h2>
+                <div class="author">
+                    <div class="pfp-placeholder">
+                        <img class="pfp" src="" alt="pfp" />
+                    </div>
+                    <p class="username">{{ author()?.username }}</p>
+                </div>
+                <div class="date-placeholder">
+                    <div class="created">
+                        <p class="postavljeno">Postavljeno:</p>
+                        <p class="date-created">{{ post()?.createdAt?.slice(0,10) }}</p>
+                        <p class="time-created">{{ post()?.createdAt?.slice(11,16)}}</p>
+                    </div>
+                    @if (post()?.updatedAt !== post()?.createdAt) {
+                    <div class="edited">
+                        <p class="izmenjeno">Zadnji put izmenjeno:</p>
+                        <p class="date-edited">{{ post()?.updatedAt?.slice(0,10) }}</p>
+                        <p class="time-edited">{{ post()?.updatedAt?.slice(11,16)}}</p>
+                    </div>
+                    }
+                </div>
+                <div class="image-description">
+                    <div class="description-placeholder">
+                        <p class="description">{{ post()?.description }}</p>
+                    </div>
+                    <div class="image-placeholder">
+                        <img class="image" src="../../media/post-img-alt.png" alt="<img>" />
+                    </div>
                 </div>
             </div>
-        } @else {
-            <div class="no-post">
-                <p>Post nije pronađen.</p>
+            <div class="comments">
+                <div class="comment-list">
+                    @if(comments() === []) {
+                    <p class="no-comments">Nema komentara</p>
+                    }
+                    @for(comment of comments(); track comment._id) {
+                    <div class="comment">
+                        <div class="user">
+                            <div class="user-pfp-placeholder">
+                                <img class="user-pfp" src="" alt="pfp" />
+                            </div>
+                            <p class="user-name">{{ getCommentAuthor(comment.userID) }}</p>
+                            <p class="edited-comment">Last modified:</p>
+                            <p class="comment-date">{{ comment.updatedAt.slice(0,10) }}</p>
+                            <p class="comment-time">{{ comment.updatedAt.slice(11,16)}}</p>
+                        </div>
+                        <div class="content-placeholder">
+                            <p class="content">{{ comment.content }}</p>
+                            <div class="buttons">
+                                <button class="toggle" (click)="toggleEditInput(); setEditingComment(comment._id); resetNewContent()" [disabled]="showEditInput() && (editingComment() !== comment._id)">edit</button>
+                                <button class="delete" (click)="deleteComment(comment._id)" [disabled]="showEditInput() && (editingComment() !== comment._id)">del</button>
+                            </div>
+                        </div>
+                        @if(showEditInput() && editingComment() === comment._id) {
+                            <div class="edit">
+                                <input class="new-content" [(ngModel)]="newContent" placeholder="Novi tekst" />
+                                <button class="commit-edit" (click)="editComment(comment._id, newContent()); toggleEditInput(); resetNewContent()" [disabled]="newContent() === ''">snd</button>
+                            </div>
+                        }    
+                    </div> 
+                }
+                </div>
+                <div class="new-comment-div">
+                    <input class="new-comment" [(ngModel)]="newCommentContent"  placeholder="Napisi komentar" [disabled]="showEditInput()" />
+                    <button class="send" (click)="postNewComment(); resetNewCommentContent()" [disabled]="showEditInput()" [disabled]="newCommentContent() === ''">snd</button>
+                </div>
             </div>
+        </div>
+        } @else {
+        <div class="no-post">
+            <p>Post nije pronađen.</p>
+        </div>
         }
 
     </div>

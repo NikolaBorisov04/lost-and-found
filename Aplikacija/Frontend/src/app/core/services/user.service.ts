@@ -8,7 +8,7 @@ export interface User {
     username: string;
     email: string;
     rank: string;
-    profilePicture?: boolean;
+    profilePicture?: string;
     facultyID?: string;
     createdAt?: string;
     updatedAt?: string;
