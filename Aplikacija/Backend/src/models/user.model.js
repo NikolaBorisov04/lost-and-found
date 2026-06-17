@@ -39,12 +39,10 @@ const userSchema = new mongoose.Schema(
     enum: ['user', 'moderator', 'admin'],
     default: 'user'
   },
-  // Ovo jos nisam smislio kako da izvedem
   profilePicture: {
     type: String,
-    default: 'https://example.com/default-profile.png'
+    default: 'https://res.cloudinary.com/dduuftifj/image/upload/v1781659053/default-profile_xb2wwu.png'
   },
-  // LoggedIn nam ne treba vise, imamo tokene
   facultyID: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Faculty'

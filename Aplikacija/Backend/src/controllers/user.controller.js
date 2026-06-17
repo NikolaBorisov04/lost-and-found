@@ -1,6 +1,7 @@
 import {User} from '../models/user.model.js';
 import jwt from 'jsonwebtoken';
 import { JWT_REFRESH_SECRET } from '../config/constants.js';
+import { uploadToCloudinary } from '../middleware/upload.middleware.js';
 
 const registerUser = async (req, res) => {
     try {
@@ -48,7 +49,8 @@ const registerUser = async (req, res) => {
                 _id: newUser._id,
                 username: newUser.username,
                 email: newUser.email,
-                rank: newUser.rank
+                rank: newUser.rank,
+                profilePicture: newUser.profilePicture
             }
         });
     } catch (error) {
@@ -101,7 +103,8 @@ const loginUser = async(req, res) => {
                 _id: user._id,
                 username: user.username,
                 email: user.email,
-                rank: user.rank
+                rank: user.rank,
+                profilePicture: user.profilePicture
             }
         });
     }
@@ -425,7 +428,8 @@ const refreshUserToken = async (req, res) => {
                 _id: user._id,
                 username: user.username,
                 email: user.email,
-                rank: user.rank
+                rank: user.rank,
+                profilePicture: user.profilePicture
             }
         });
     }
@@ -434,4 +438,40 @@ const refreshUserToken = async (req, res) => {
     }
 }
 
-export {registerUser, loginUser, logoutUser, getUserByEmail, getUserById, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin, refreshUserToken};
+const updateProfilePicture = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ message: 'Molimo pošaljite sliku.' });
+        }
+
+        const userId = req.user._id;
+
+        // Koristimo fiksni public_id baziran na ID-u korisnika
+        // Cloudinary će automatski uraditi overwrite jer sam to podesio u preset-u
+        // Tako da uvek postoji samo jedna profilna za jednog user-a
+        const result = await uploadToCloudinary(req.file.buffer, {
+            public_id: `profile_${userId}`,
+            folder: 'profiles',
+            upload_preset: 'user_setup',
+            overwrite: true,
+            transformation: [
+                { width: 400, height: 400, crop: 'fill', gravity: 'face', fetch_format: 'auto', quality: 'auto' }
+            ]
+        });
+
+        const user = await User.findByIdAndUpdate(
+            userId,
+            { profilePicture: result.secure_url },
+            { new: true }
+        );
+
+        res.status(200).json({
+            message: 'Profilna slika je uspešno ažurirana.',
+            profilePicture: user.profilePicture
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Greška pri ažuriranju profilne slike.', error: error.message });
+    }
+}
+
+export {registerUser, loginUser, logoutUser, getUserByEmail, getUserById, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin, refreshUserToken, updateProfilePicture};

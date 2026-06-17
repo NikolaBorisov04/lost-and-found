@@ -10,7 +10,7 @@ export interface User {
   username: string;
   email: string;
   rank: 'user' | 'admin' | string;
-  // Add other fields as needed
+  profilePicture: string;
 }
 
 export interface AuthResponse {

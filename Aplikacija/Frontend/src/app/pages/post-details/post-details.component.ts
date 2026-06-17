@@ -89,7 +89,7 @@ export class PostDetailsComponent implements OnInit {
 
   getCommentAuthorPfp(userID: string): string {
     const user = this.users().find((user) => user._id === userID);
-    return user?.profilePicture || 'https://example.com/default-profile.png';
+    return user?.profilePicture || 'https://res.cloudinary.com/dduuftifj/image/upload/v1781659053/default-profile_xb2wwu.png';
   }
 
   editComment(commentID: string, newContent: string): void {

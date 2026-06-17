@@ -10,7 +10,7 @@
                 <h2 class="post-title">{{ post()?.title }}</h2>
                 <div class="author">
                     <div class="pfp-placeholder">
-                        <img class="pfp" src="" alt="pfp" />
+                        <img class="pfp" [src]="author()?.profilePicture" alt="pfp" />
                     </div>
                     <p class="username">{{ author()?.username }}</p>
                 </div>
@@ -46,7 +46,7 @@
                     <div class="comment">
                         <div class="user">
                             <div class="user-pfp-placeholder">
-                                <img class="user-pfp" src="" alt="pfp" />
+                                <img class="user-pfp" [src]="getCommentAuthorPfp(comment.userID)" alt="pfp" />
                             </div>
                             <p class="user-name">{{ getCommentAuthor(comment.userID) }}</p>
                             <p class="edited-comment">Last modified:</p>
