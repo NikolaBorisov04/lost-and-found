@@ -1,17 +1,19 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
-import { Post, PostService } from '../../core/services/post.service';
+import { PostService } from '../../core/services/post.service';
 import { HeaderComponent } from '../../shared/components/header.component';
 import { FooterComponent } from '../../shared/components/footer.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { User, UserService } from '../../core/services/user.service';
 import { Comment, CommentService } from '../../core/services/comment.service';
 import { FormsModule } from '@angular/forms';
+import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-post-details',
   standalone: true,
-  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, AsyncPipe],
   templateUrl: './post-details.component.html',
   styleUrl: './post-details.component.scss',
 })
@@ -33,14 +35,15 @@ export class PostDetailsComponent implements OnInit {
   newCommentContent = signal('');
   editingComment = signal('');
 
+  mapCommentUser = signal<Map<string,User>>(new Map<string,User>());
+
+  defaultPfp = 'https://res.cloudinary.com/dduuftifj/image/upload/v1781659053/default-profile_xb2wwu.png';
+
   constructor() {}
 
   ngOnInit(): void {
     this.getAuthor();
-    this.loadComments();
-    this.loadUsers();
-    console.log(this.currentUser());
-    console.log(this.post());
+    this.loadMap();
   }
   // Ovo ti je cistije umesto da imas detectChanges()
   getAuthor(): void {
@@ -57,45 +60,44 @@ export class PostDetailsComponent implements OnInit {
     }
   }
 
-  loadComments() : void {
+  loadMap(): void {
     const currentPost = this.post();
-    if (currentPost) {
-      this.commentService.getPostComments(currentPost._id).subscribe({
-        next: (response) => {
-          this.comments.set(response.comments);
-        },
-        error: (err) => {
-          console.error('Error fetching comments: ', err);
-        }
-      });
-    }
-  }
+    if (!currentPost) return;
+  
+    this.commentService.getPostComments(currentPost._id).pipe(
+      switchMap(response => {
+        this.comments.set(response.comments);
 
-  loadUsers(): void {
-    this.userService.getAllUsers().subscribe({
-      next: (response) => {
-        this.users.set(response.users);
-      },
-      error: (err) => {
-        console.error('Error fetching users: ', err);
+        if (!response.comments || response.comments.length === 0) return of ([]);
+
+        const requests = response.comments.map(comment =>
+          this.userService.getUserById(comment.userID).pipe(
+            map(response => ({commentId: comment._id, user: response.user})),
+            catchError(err => {
+              console.error('Error fetching users ' + err)
+              return of ({commentId: comment._id, user: {username: 'unknown', profilePicture: undefined}});
+            })
+          )
+        )
+        
+        return forkJoin(requests);
+      })
+    ).subscribe({
+      next: (results) => {
+        const newMap = new Map();
+        results.forEach(result => {
+          newMap.set(result.commentId, result.user);
+        })
+        this.mapCommentUser.set(newMap);
+        console.log(this.mapCommentUser());
       }
     });
   }
 
-  getCommentAuthor(userID: string): string {
-    const user = this.users().find((user) => user._id === userID);
-    return user?.username || 'unknown';
-  }
-
-  getCommentAuthorPfp(userID: string): string {
-    const user = this.users().find((user) => user._id === userID);
-    return user?.profilePicture || 'https://res.cloudinary.com/dduuftifj/image/upload/v1781659053/default-profile_xb2wwu.png';
-  }
-
   editComment(commentID: string, newContent: string): void {
     this.commentService.editComment(commentID, newContent).subscribe({
-      next: (response) => {
-        this.loadComments();
+      next: () => {
+        this.loadMap();
       },
       error: (err) => {
         console.error(err);
@@ -105,8 +107,8 @@ export class PostDetailsComponent implements OnInit {
 
   deleteComment(commentID: string): void {
     this.commentService.deleteComment(commentID).subscribe({
-      next: (response) => {
-        this.loadComments();
+      next: () => {
+        this.loadMap();
       },
       error: (err) => {
         console.error(err);
@@ -123,8 +125,8 @@ export class PostDetailsComponent implements OnInit {
     console.log(pid);
     if (content !== '' && uid !== undefined && pid !== undefined) {
       this.commentService.createComment(content, uid, pid).subscribe({
-        next: (response) => {
-          this.loadComments();
+        next: () => {
+          this.loadMap();
         },
         error: (err) => {
           console.error(err);

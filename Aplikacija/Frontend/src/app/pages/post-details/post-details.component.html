@@ -46,9 +46,9 @@
                     <div class="comment">
                         <div class="user">
                             <div class="user-pfp-placeholder">
-                                <img class="user-pfp" [src]="getCommentAuthorPfp(comment.userID)" alt="pfp" />
+                                <img class="user-pfp" [src]="mapCommentUser().get(comment._id)?.profilePicture || defaultPfp" alt="pfp" />
                             </div>
-                            <p class="user-name">{{ getCommentAuthor(comment.userID) }}</p>
+                            <p class="user-name">{{ mapCommentUser().get(comment._id)?.username }}</p>
                             <p class="edited-comment">Last modified:</p>
                             <p class="comment-date">{{ comment.updatedAt.slice(0,10) }}</p>
                             <p class="comment-time">{{ comment.updatedAt.slice(11,16)}}</p>
