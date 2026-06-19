@@ -7,6 +7,7 @@ import { Post, PostService } from '../../core/services/post.service';
 import { FormsModule } from '@angular/forms';
 import { User, UserService } from '../../core/services/user.service';
 import { RouterLink } from "@angular/router";
+import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-home',
@@ -21,6 +22,10 @@ export class HomeComponent implements OnInit {
   private userService = inject(UserService);
 
   currentUser = this.authService.user;
+
+  mapPostUser = signal<Map<string,User>>(new Map());
+
+  defaultPfp = 'https://res.cloudinary.com/dduuftifj/image/upload/v1781659053/default-profile_xb2wwu.png';
 
   posts = this.postService.posts;
   users = this.userService.users;
@@ -75,8 +80,37 @@ export class HomeComponent implements OnInit {
   constructor() {}
 
   ngOnInit(): void {
-    this.loadPosts();
-    this.loadUsers();
+    this.loadMap();
+  }
+
+  loadMap(): void {
+    this.postService.getAllPosts().pipe(
+      switchMap(response => {
+
+        if (!response.posts || response.posts.length === 0) return of ([]);
+
+        const requests = response.posts.map(post =>
+          this.userService.getUserById(post.userID).pipe(
+            map(response => ({postId: post._id, user: response.user})),
+            catchError(err => {
+              console.error('Error fetching users ' + err)
+              return of ({postId: post._id, user: {username: 'unknown', profilePicture: undefined}});
+            })
+          )
+        )
+        
+        return forkJoin(requests);
+      })
+    ).subscribe({
+      next: (results) => {
+        const newMap = new Map();
+        results.forEach(result => {
+          newMap.set(result.postId, result.user);
+        })
+        this.mapPostUser.set(newMap);
+        console.log(this.mapPostUser());
+      }
+    });
   }
 
   loadPosts(): void {

@@ -33,7 +33,10 @@
           <div class="post-container" routerLink="/post-details" (click)="selectPost(post)">
             <div class="title-user-found">
               <p class="post-title">{{ post.title }}</p>
-              <p class="user">{{ getPostAuthor(post) }}</p>
+              <div class="pfp-placeholder">
+                <img class="pfp" [src]="mapPostUser().get(post._id)?.profilePicture || defaultPfp" alt="pfp"/>
+              </div>
+              <p class="user">{{ mapPostUser().get(post._id)?.username }}</p>
               @if(!post.itemFound) {
                 <p class="item-found">item found</p>
               }

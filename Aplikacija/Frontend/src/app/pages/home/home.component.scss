@@ -168,6 +168,19 @@ label:hover {
   font-size: 140%;
 }
 
+.pfp-placeholder {
+  display: flex;
+  height: 30px;
+  width: 30px;
+  justify-content: center;
+}
+
+.pfp {
+  height: 25px;
+  width: 25px;
+  text-align: center;
+}
+
 .user {
   margin: 0;
 }

@@ -27,7 +27,6 @@ export class PostDetailsComponent implements OnInit {
   post = this.postService.selectedPost;
   author = signal<User | null>(null);
   comments = signal<Comment[]>([]);
-  users = signal<User[]>([]);
   //Prebacio sam ga da bude signal pa sam malo izmenjao ovo
 
   showEditInput = signal(false);
