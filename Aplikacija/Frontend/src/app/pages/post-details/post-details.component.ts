@@ -8,12 +8,11 @@ import { User, UserService } from '../../core/services/user.service';
 import { Comment, CommentService } from '../../core/services/comment.service';
 import { FormsModule } from '@angular/forms';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-post-details',
   standalone: true,
-  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, AsyncPipe],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule],
   templateUrl: './post-details.component.html',
   styleUrl: './post-details.component.scss',
 })
@@ -62,7 +61,7 @@ export class PostDetailsComponent implements OnInit {
   loadMap(): void {
     const currentPost = this.post();
     if (!currentPost) return;
-  
+
     this.commentService.getPostComments(currentPost._id).pipe(
       switchMap(response => {
         this.comments.set(response.comments);
@@ -78,7 +77,7 @@ export class PostDetailsComponent implements OnInit {
             })
           )
         )
-        
+
         return forkJoin(requests);
       })
     ).subscribe({
