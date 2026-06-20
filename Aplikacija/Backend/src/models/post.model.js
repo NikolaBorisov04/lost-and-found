@@ -16,8 +16,8 @@ const postSchema = new mongoose.Schema(
   },
   imageUrl: {
     type: String,
-    trim : true
-  }, // Ovo ce uradimo kasnije kad naucimo kako se radi
+    trim: true
+  },
   itemFound: {
     type: Boolean,
     default: false

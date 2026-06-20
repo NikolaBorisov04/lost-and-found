@@ -1,5 +1,6 @@
 import { Post } from '../models/post.model.js';
 import { User } from '../models/user.model.js';
+import { uploadToCloudinary } from '../middleware/upload.middleware.js';
 
 const createPost = async (req, res) => {
     try {
@@ -16,10 +17,29 @@ const createPost = async (req, res) => {
             return res.status(400).json({ message: `Objavu ${title} ste već kreirali.` });
         }
 
+        let imageUrl = '';
+        if (req.file) {
+            try {
+                const uploadResult = await uploadToCloudinary(req.file.buffer, {
+                    folder: 'posts',
+                    width: 800,
+                    height: 600,
+                    crop: 'fill',
+                    gravity: 'auto',
+                    fetch_format: 'auto',
+                    quality: 'auto'
+                });
+                imageUrl = uploadResult.secure_url;
+            } catch (uploadError) {
+                return res.status(500).json({ message: 'Greška prilikom otpremanja slike na Cloudinary.', error: uploadError.message });
+            }
+        }
+
         const newPost = await Post.create({
             title,
             description,
-            userID
+            userID,
+            imageUrl
         });
         res.status(201).json({ message: 'Objava uspešno kreirana.', post: newPost });
     }

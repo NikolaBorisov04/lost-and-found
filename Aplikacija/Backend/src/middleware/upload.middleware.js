@@ -46,3 +46,4 @@ export const deleteFromCloudinary = async (publicId) => {
 
 export const uploadSingle = upload.single('profilePicture');
 export const uploadMultiple = upload.array('images', 10);
+export const uploadPostImage = upload.single('image');
