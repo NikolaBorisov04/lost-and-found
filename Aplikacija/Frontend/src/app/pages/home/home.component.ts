@@ -146,4 +146,9 @@ export class HomeComponent implements OnInit {
     this.sortOption.set(option);
     this.showFilterOptions.set(false);
   }
+
+  selectUser(user: User | undefined): void {
+    if (!user) return;
+    this.userService.setSelectedUser(user);
+  }
 }

@@ -7,6 +7,7 @@ import { FacultyManagementComponent } from './pages/faculty-management/faculty-m
 import { TimeoutManagementComponent } from './pages/timeout-management/timeout-management.component';
 import { authGuard, adminGuard, moderatorGuard, noAuthGuard } from './core/guards/auth.guard';
 import { PostDetailsComponent } from './pages/post-details/post-details.component';
+import { UserProfile } from './pages/user-profile/user-profile';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/welcome', pathMatch: 'full' },
@@ -17,5 +18,6 @@ export const routes: Routes = [
   { path: 'faculty-management', component: FacultyManagementComponent, canActivate: [adminGuard] },
   { path: 'timeout-management', component: TimeoutManagementComponent, canActivate: [moderatorGuard] },
   { path: 'post-details', component: PostDetailsComponent, canActivate: [authGuard]},
+  { path: 'user-profile', component: UserProfile, canActivate: [authGuard]},
   { path: '**', redirectTo: '/welcome' }
 ];

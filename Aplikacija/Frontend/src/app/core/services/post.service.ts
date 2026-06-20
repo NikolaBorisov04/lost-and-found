@@ -1,4 +1,4 @@
-import { Injectable, inject, signal, computed } from "@angular/core";
+import { Injectable, inject, signal } from "@angular/core";
 import { environment } from "../../../environments/environment";
 import { HttpClient } from "@angular/common/http";
 import { Observable, tap } from "rxjs";
@@ -49,6 +49,10 @@ export class PostService {
 
     private refreshPosts(): void {
         this.getAllPosts().subscribe();
+    }
+
+    getUserPosts(userID: string): Observable<{ message: string, posts: Post[] }> {
+        return this.http.get<{ message: string, posts: Post[] }>(`${this.apiUrl}/getuserposts/${userID}`, { withCredentials: true });
     }
 
     changeDescription(postID: string, newDescription: string): Observable<{ message: string, post: Post}> {

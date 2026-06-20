@@ -8,11 +8,12 @@ import { User, UserService } from '../../core/services/user.service';
 import { Comment, CommentService } from '../../core/services/comment.service';
 import { FormsModule } from '@angular/forms';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { RouterLink } from "@angular/router";
 
 @Component({
   selector: 'app-post-details',
   standalone: true,
-  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, RouterLink],
   templateUrl: './post-details.component.html',
   styleUrl: './post-details.component.scss',
 })
@@ -147,5 +148,9 @@ export class PostDetailsComponent implements OnInit {
 
   resetNewContent(): void {
     this.newContent.set('');
+  }
+
+  selectUser() {
+    this.userService.setSelectedUser(this.author());
   }
 }

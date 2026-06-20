@@ -109,6 +109,27 @@ const getAllPosts = async (req, res) => {
     }
 }
 
+const getUserPosts = async (req, res) => {
+    try {
+        const {userID} = req.params;
+
+        if (!userID) {
+            res.status(400).json({ message: 'Id korisnika je nepohodan.' });
+        }
+
+        const posts = await Post.find({ userID });
+
+        if (!posts) {
+            return res.status(400).json({ message: 'Nema postova.' });
+        }
+
+        res.status(200).json({ message: 'Postovi:', posts: posts });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Greska prilikom dobavljanja postova. ', error: error.message });
+    }
+}
+
 const setAsFound = async (req, res) => {
     try {
         const {postID, targetUserID} = req.body;
@@ -144,4 +165,4 @@ const setAsFound = async (req, res) => {
     }
 }
 
-export {createPost, changeDescription, deletePost, getAllPosts, setAsFound};
+export {createPost, changeDescription, deletePost, getAllPosts, setAsFound, getUserPosts};

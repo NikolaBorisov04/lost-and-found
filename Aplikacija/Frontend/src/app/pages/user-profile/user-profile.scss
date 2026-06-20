@@ -1,0 +1,225 @@
+.home-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.navbar {
+    background-color: #333;
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.navbar-menu {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.user-name {
+    margin-right: 1rem;
+}
+
+.btn-logout {
+    padding: 0.5rem 1rem;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-logout:hover {
+    background-color: #c82333;
+}
+
+.main-content {
+    display: flex;
+    flex: 1;
+}
+
+.sidebar {
+    width: 250px;
+    background-color: #f8f9fa;
+    padding: 2rem 1rem;
+    border-right: 1px solid #ddd;
+}
+
+.menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu-item {
+    display: block;
+    padding: 0.75rem 1rem;
+    color: #333;
+    text-decoration: none;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    transition: background-color 0.2s;
+}
+
+.menu-item:hover {
+    background-color: #e9ecef;
+}
+
+.user-div {
+    margin: 50px;
+    padding: 20px;
+    border: 2px solid black;
+    border-radius: 30px;
+    width: 650px;
+    height: fit-content;
+}
+
+.details {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.pfp-username {
+    display: flex;
+    flex-direction: row;
+    margin: 0;
+    padding: 5px;
+}
+
+.pfp-placeholder {
+    height: 50px;
+    width: 50px;
+    display: flex;
+    justify-content: center;
+}
+
+.pfp {
+    height: 45px;
+    width: 45px;
+}
+
+.username {
+    margin-right: 5px;
+    margin: 0;
+    padding: 5px;
+}
+
+.email-rank-faculty {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+.email, .rank, .faculty {
+    display: flex;
+    flex-direction: row;
+    margin: 0;
+}
+
+.email-title, .rank-title, .faculty-title {
+    margin: 0;
+    margin-right: 10px;
+    padding: 5px;
+}
+
+.email-value, .rank-value, .faculty-value {
+    margin: 0;
+    padding: 5px;
+}
+
+.posts-container {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.posts {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    margin: 0;
+    border: 1px solid black;
+    border-radius: 20px;
+}
+
+.posts-container-title {
+    margin: 0px;
+    margin-top: 10px;
+    padding: 5px;
+}
+
+.post {
+    display: flex;
+    flex-direction: column;
+    background-color: whitesmoke;
+    border: 1px solid whitesmoke;
+    border-radius: 20px;
+    padding: 7px;
+    margin-bottom: 10px;
+}
+
+.posts {
+    overflow-y: scroll;
+    max-height: 600px;
+}
+
+.post-title {
+    width: 66%;
+    margin: 0;
+    margin-left: 5px;
+    font-size: 95%;
+    font-weight: 600;
+}
+
+.edited-comment {
+    margin: 0;
+    padding-left: 5px;
+    font-size: 70%;
+}
+
+.title-date {
+    display: flex;
+    flex-direction: row;
+    margin: 0px;
+    padding: 0px;
+}
+
+.post-date, .post-time {
+    margin: 0;
+    margin-left: 5px;
+    font-size: 70%;
+}
+
+.image-description {
+    display: flex;
+    flex-direction: row;
+    margin: 5px;
+    padding: 5px;
+}
+
+.image-placeholder {
+    height: 40px;
+    width: 40px;
+    display: flex;
+    justify-content: center;
+}
+
+.image {
+    height: 40px;
+    width: 40px;
+}
+
+.description {
+    margin: 0px;
+    margin-left: 10px;
+    font-size: 85%;
+}

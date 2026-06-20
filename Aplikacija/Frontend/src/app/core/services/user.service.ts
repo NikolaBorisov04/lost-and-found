@@ -24,6 +24,17 @@ export class UserService {
     private _users = signal<User[]>([]);
     readonly users = this._users.asReadonly();
 
+    private _selectedUser = signal<User | null>(null);
+    readonly selectedUser = this._selectedUser.asReadonly();
+
+    setSelectedUser(user: User | null) {
+        this._selectedUser.set(user);
+    }
+
+    getSelecedUser(): User | null {
+        return this._selectedUser();
+    }
+
     getUserByEmail(email: string): Observable<{user: User}> {
         return this.http.get<{user: User}>(`${this.apiUrl}/getuserbyemail/${email}`, { withCredentials: true });
     }
