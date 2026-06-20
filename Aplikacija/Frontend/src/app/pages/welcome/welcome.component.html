@@ -1,11 +1,71 @@
 <div class="background-image"></div>
 <div class="welcome-container">
-  <h1>Lost & Found</h1>
-  <p>Dobrodošli u sistem Lost & Found</p>
-  <p>Pronađite svoje izgubljene predmete ili prijavite ono što ste pronašli!</p>
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <h1>Lost & Found</h1>
+    <p class="subtitle">Dobrodošli u našu zajednicu</p>
+    <p class="description">Pronađite svoje izgubljene predmete ili prijavite ono što ste pronašli!</p>
 
-  <div class="actions">
-    <a routerLink="/login" class="btn btn-primary">Prijava</a>
-    <a routerLink="/register" class="btn btn-secondary">Registracija</a>
-  </div>
+    <div class="actions">
+      <a routerLink="/login" class="btn btn-primary">Prijava</a>
+      <a routerLink="/register" class="btn btn-secondary">Registracija</a>
+    </div>
+
+    <div class="scroll-indicator">
+      <span>Saznaj više</span>
+      <div class="arrow"></div>
+    </div>
+  </section>
+
+  <!-- Workflow Section -->
+  <section class="workflow-section">
+    <h2 class="section-title reveal">Kako funkcioniše?</h2>
+    
+    <div class="steps-container">
+      <!-- Step 1 -->
+      <div class="step-card reveal">
+        <div class="step-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+          </svg>
+        </div>
+        <div class="step-content">
+          <h3>1. Objavi izgubljeno</h3>
+          <p>Kada izgubiš nešto, postaviš oglas koji vide isključivo osoblje, studenti i profesori tvog fakulteta. Tvoj oglas ostaje u sigurnom krugu zajednice.</p>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-card reveal">
+        <div class="step-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379L12 21l3.12-3.614a48.008 48.008 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+          </svg>
+        </div>
+        <div class="step-content">
+          <h3>2. Komuniciraj i pronađi</h3>
+          <p>Putem komentara pod postom možeš lako i brzo komunicirati sa ostalim korisnicima koji su potencijalno pronašli tvoj izgubljeni predmet.</p>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-card reveal">
+        <div class="step-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+        </div>
+        <div class="step-content">
+          <h3>3. Označi kao nađeno</h3>
+          <p>Nakon uspešnog povratka svog predmeta, označi svoj oglas kao "nađen" i time stavi do znanja zajednici da je potraga uspešno završena.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="register-promo reveal">
+      <h3>Spremni da započnete?</h3>
+      <p>Pridružite se zajednici svog fakulteta i pomozite kolegama, ili brzo pronađite svoje stvari.</p>
+      <a routerLink="/register" class="btn btn-secondary promo-btn">Kreiraj Nalog</a>
+    </div>
+  </section>
 </div>
