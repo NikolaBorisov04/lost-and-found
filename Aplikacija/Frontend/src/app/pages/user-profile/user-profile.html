@@ -32,8 +32,8 @@
                     @if (user._id === me()?._id) {
                             <div class="buttons">
                             <button class="edit-profile" (click)="toggleEditProfile()">Edit profile</button>
-                            <button class="change-password">Change password</button>
-                            <button class="delete-profile">Delete profile</button>
+                            <button class="change-password" (click)="toggleChangePassword()">Change password</button>
+                            <button class="delete-profile" (click)="toggleDeleteProfile()">Delete profile</button>
                         </div>
                     }
                 </div>
@@ -93,7 +93,34 @@
             </div>
             <div class="button-field">
                 <button class="cancel" (click)="toggleEditProfile()">Cancel</button>
-                <button class="confirm" (click)="toggleEditProfile()">Confirm</button>
+                <button class="confirm" (click)="toggleEditProfile(); updateUserProfile()" [disabled]="file() === null">Confirm</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showChangePassword()) {
+    <div class="overlay">
+        <div class="overlay-dialog">
+            <div class="input-fields">
+                <input class="password-input" type="password" placeholder="stara sifra">
+                <input class="password-input" type="password" placeholder="nova sifra" >
+            </div>
+            <div class="button-field">
+                <button class="cancel" (click)="toggleChangePassword()">Cancel</button>
+                <button class="confirm" (click)="toggleChangePassword()">Confirm</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showDeleteProfile()) {
+    <div class="overlay">
+        <div class="overlay-dialog">
+            <input class="delete-password-input" type="password" placeholder="password">
+            <div class="button-field">
+                <button class="cancel" (click)="toggleDeleteProfile()">Cancel</button>
+                <button class="confirm" (click)="toggleDeleteProfile()">Confirm</button>
             </div>
         </div>
     </div>

@@ -30,6 +30,8 @@ export class UserProfile implements OnInit {
   imagePreview = signal<string | ArrayBuffer | null>(null);
   file = signal<File | null>(null);
 
+  newUsername = signal(this.user?.username);
+
   ngOnInit(): void {
     this.loadPosts();
   }
@@ -97,12 +99,18 @@ export class UserProfile implements OnInit {
       return;
     }
 
-    this.file.set(file); // Spreman za slanje na backend (FormData)
+    this.file.set(file);
 
     const reader = new FileReader();
     reader.onload = () => {
-      this.imagePreview.set(reader.result); // Ovo puni [src] u HTML-u
+      this.imagePreview.set(reader.result);
     };
     reader.readAsDataURL(file);
+  }
+
+  updateUserProfile() {
+    console.log("salje1");
+    this.userService.updateProfilePicture(this.file()!!);
+    //this.userService.updateUsername(this.newUsername()!!);
   }
 }
