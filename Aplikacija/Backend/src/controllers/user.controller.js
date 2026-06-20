@@ -467,7 +467,7 @@ const updateProfilePicture = async (req, res) => {
 
         res.status(200).json({
             message: 'Profilna slika je uspešno ažurirana.',
-            profilePicture: user.profilePicture
+            user: user
         });
     } catch (error) {
         res.status(500).json({ message: 'Greška pri ažuriranju profilne slike.', error: error.message });

@@ -6,27 +6,36 @@
 
         @if(user) {
             <div class="user-div">
-                <div class="details">
-                    <div class="pfp-username">
-                        <div class="pfp-placeholder">
-                            <img class="pfp" [src]="user.profilePicture" alt="pfp"/>
+                <div class="details-buttons">
+                    <div class="details">
+                        <div class="pfp-username">
+                            <div class="pfp-placeholder">
+                                <img class="pfp" [src]="user.profilePicture" alt="pfp"/>
+                            </div>
+                            <h2 class="username">{{ user.username }}</h2>
                         </div>
-                        <h2 class="username">{{ user.username }}</h2>
+                        <div class="email-rank-faculty">
+                            <div class="email">
+                                <p class="email-title">Email:</p>
+                                <p class="email-value">{{ user.email }}</p>
+                            </div>
+                            <div class="rank">
+                                <p class="rank-title">Rank:</p>
+                                <p class="rank-value">{{ user.rank }}</p>
+                            </div>
+                            <div class="faculty">
+                                <p class="faculty-title">Fakultet:</p>
+                                <p class="faculty-value">{{ user.facultyID }}</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="email-rank-faculty">
-                        <div class="email">
-                            <p class="email-title">Email:</p>
-                            <p class="email-value">{{ user.email }}</p>
+                    @if (user._id === me()?._id) {
+                            <div class="buttons">
+                            <button class="edit-profile" (click)="toggleEditProfile()">Edit profile</button>
+                            <button class="change-password">Change password</button>
+                            <button class="delete-profile">Delete profile</button>
                         </div>
-                        <div class="rank">
-                            <p class="rank-title">Rank:</p>
-                            <p class="rank-value">{{ user.rank }}</p>
-                        </div>
-                        <div class="faculty">
-                            <p class="faculty-title">Fakultet:</p>
-                            <p class="faculty-value">{{ user.facultyID }}</p>
-                        </div>
-                    </div>
+                    }
                 </div>
                 <div class="posts-container">
                     <h4 class="posts-container-title">Objave ovog korisnika</h4>
@@ -60,3 +69,32 @@
     </div>
     <app-footer></app-footer>
 </div>
+
+@if (showEditProfile()) {
+    <div class="overlay">
+        <div class="overlay-dialog">
+            <div class="input-fields">
+                <div class="drop-zone" 
+                    [class.drop-zone--hover]="isHovered()"
+                    (dragover)="onDragOver($event)"
+                    (dragleave)="onDragLeave()"
+                    (drop)="onDrop($event)"
+                    (click)="fileInput.click()">
+
+                    @if (!imagePreview()) {
+                        <span class="drop-text">Prevuci sliku ovde ili klikni za odabir</span>
+                    } @else {
+                        <img [src]="imagePreview()" alt="Pregled slike" class="image-preview">
+                    }
+
+                    <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" style="display: none;">
+                </div>
+                <input class="username-input" type="text" placeholder="novi username"/>
+            </div>
+            <div class="button-field">
+                <button class="cancel" (click)="toggleEditProfile()">Cancel</button>
+                <button class="confirm" (click)="toggleEditProfile()">Confirm</button>
+            </div>
+        </div>
+    </div>
+}
