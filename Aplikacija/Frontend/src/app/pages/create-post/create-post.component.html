@@ -1,0 +1,107 @@
+<app-header></app-header>
+
+<div class="main-container">
+  <app-sidebar></app-sidebar>
+  
+  <div class="content-area">
+    <div class="create-post-container">
+      <div class="create-post-card">
+        <div class="card-header">
+          <h2>Kreiraj novi oglas</h2>
+          <p class="subtitle">Podelite informacije o izgubljenom predmetu kako bi Vam drugi pomogli da ga pronađete</p>
+        </div>
+
+        <form [formGroup]="postForm" (ngSubmit)="onSubmit()" class="post-form">
+          @if (errorMessage) {
+            <div class="alert alert-danger">
+              <span class="icon">⚠️</span> {{ errorMessage }}
+            </div>
+          }
+
+          <div class="form-group">
+            <label for="title">Naslov predmeta</label>
+            <div class="input-wrapper">
+              <input
+                id="title"
+                type="text"
+                formControlName="title"
+                placeholder="Npr. Crni kožni novčanik sa dokumentima"
+                [class.invalid]="postForm.get('title')?.touched && postForm.get('title')?.invalid"
+              />
+            </div>
+            @if (postForm.get('title')?.touched && postForm.get('title')?.errors?.['required']) {
+              <small class="error-text">Naslov je obavezan.</small>
+            }
+            @if (postForm.get('title')?.touched && postForm.get('title')?.errors?.['minlength']) {
+              <small class="error-text">Naslov mora imati najmanje 5 karaktera.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="description">Opis predmeta i lokacija</label>
+            <div class="input-wrapper">
+              <textarea
+                id="description"
+                formControlName="description"
+                rows="5"
+                placeholder="Detaljno opišite predmet, gde i kada je izgubljen, i kako Vas kontaktirati..."
+                [class.invalid]="postForm.get('description')?.touched && postForm.get('description')?.invalid"
+              ></textarea>
+            </div>
+            @if (postForm.get('description')?.touched && postForm.get('description')?.errors?.['required']) {
+              <small class="error-text">Opis je obavezan.</small>
+            }
+            @if (postForm.get('description')?.touched && postForm.get('description')?.errors?.['minlength']) {
+              <small class="error-text">Opis mora imati najmanje 10 karaktera.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Slika predmeta (opciono)</label>
+            <div 
+              class="upload-dropzone" 
+              (click)="triggerFileInput(fileInput)"
+              [class.has-image]="imagePreview"
+            >
+              <input 
+                #fileInput 
+                type="file" 
+                accept="image/*" 
+                style="display: none;" 
+                (change)="onFileSelected($event)"
+              />
+              
+              @if (!imagePreview) {
+                <div class="upload-placeholder">
+                  <span class="upload-icon">📸</span>
+                  <p class="upload-text">Kliknite ovde da biste izabrali sliku predmeta</p>
+                  <p class="upload-hint">Podržani formati: JPG, PNG, WEBP</p>
+                </div>
+              } @else {
+                <div class="image-preview-container">
+                  <img [src]="imagePreview" alt="Preview" class="image-preview" />
+                  <button type="button" class="btn-remove" (click)="removeImage($event)">
+                    &times;
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a routerLink="/home" class="btn btn-secondary">Odustani</a>
+            <button type="submit" class="btn btn-primary" [disabled]="postForm.invalid || isLoading">
+              @if (isLoading) {
+                <span class="spinner"></span> Objavljivanje...
+              } @else {
+                Objavi oglas
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

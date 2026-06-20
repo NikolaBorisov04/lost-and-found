@@ -13,7 +13,9 @@ import { AuthService } from '../../core/services/auth.service';
           <a routerLink="/home" class="menu-item" routerLinkActive="active">Početna</a>
         </li>
         <li><a href="#" class="menu-item">Moji oglasi</a></li>
-        <li><a href="#" class="menu-item">Kreiraj oglas</a></li>
+        <li>
+          <a routerLink="/create-post" class="menu-item" routerLinkActive="active">Kreiraj oglas</a>
+        </li>
         <li><a href="#" class="menu-item">Pretraži predmete</a></li>
         @if (isAdmin()) {
           <li>
@@ -29,12 +31,17 @@ import { AuthService } from '../../core/services/auth.service';
     </div>
   `,
   styles: [`
+    :host {
+      display: block;
+    }
     .sidebar {
       width: 250px;
+      height: 100%;
       background-color: #f8f9fa;
       padding: 2rem 1rem;
       border-right: 1px solid #ddd;
-      min-height: calc(100vh - 60px);
+      min-height: 100%;
+      box-sizing: border-box;
     }
     .menu {
       list-style: none;
@@ -63,7 +70,7 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class SidebarComponent {
   private authService = inject(AuthService);
-  
+
   isAdmin = computed(() => this.authService.hasRole('admin'));
   isModerator = computed(() => this.authService.hasRole('moderator'));
 }

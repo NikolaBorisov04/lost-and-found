@@ -1,7 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-footer',
@@ -10,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
   <div class="footer-container">
     <div class="image-placeholder">
-      <img src="../../media/logo.png" alt="<img>">
+      <img src="../../media/logo.png" alt="Logo">
     </div>
     <div class="team-div">
       <p>©GIN, 2026</p>
@@ -25,7 +23,7 @@ import { AuthService } from '../../core/services/auth.service';
         </div>
         <div class="contact">
           <p class="devcontact">kontakt: aleksa.milivojevic@elfak.rs</p>
-          <p class="devcontact">kontakt: nikola.borisov@elfak.rs</p>
+          <p class="devcontact">kontakt: nikolaborisov@elfak.rs</p>
           <p class="devcontact">kontakt: iva.milosavljevic@elfak.rs</p>
         </div>
       </div>
