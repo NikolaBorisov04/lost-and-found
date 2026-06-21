@@ -1,14 +1,16 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HeaderComponent } from '../../shared/components/header.component';
 import { FooterComponent } from '../../shared/components/footer.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { UserService } from '../../core/services/user.service';
 import { Post, PostService } from '../../core/services/post.service';
 import { AuthService } from '../../core/services/auth.service';
+import { Router } from '@angular/router';
+import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 
 @Component({
   selector: 'app-user-profile',
-  imports: [HeaderComponent, FooterComponent, SidebarComponent],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, ReactiveFormsModule],
   templateUrl: './user-profile.html',
   styleUrl: './user-profile.scss',
 })
@@ -16,6 +18,7 @@ export class UserProfile implements OnInit {
   private userService = inject(UserService);
   private postService = inject(PostService);
   private authService = inject(AuthService);
+  private router = inject(Router);
 
   user = this.userService.selectedUser();
   posts = signal<Post[]>([]);
@@ -30,7 +33,28 @@ export class UserProfile implements OnInit {
   imagePreview = signal<string | ArrayBuffer | null>(null);
   file = signal<File | null>(null);
 
-  newUsername = signal(this.user?.username);
+  newUsername = signal(this.user?.username || '');
+  deletePassword = signal('');
+  oldPassword = signal('');
+  newPassword1 = signal('');
+  newPassword2 = signal('');
+
+  passwordsMatch  = computed(() => {
+    return this.newPassword1() === this.newPassword2();
+  });
+
+  passwordFormValid = computed(() => {
+    return (
+      this.oldPassword().length > 0 &&
+      this.newPassword1().length > 0 &&
+      this.newPassword2().length > 0 &&
+      this.passwordsMatch()
+    );
+  });
+
+  editFormValid = computed(() => {
+    return this.file() !== null && this.newUsername()?.length > 0
+  });
 
   ngOnInit(): void {
     this.loadPosts();
@@ -109,8 +133,60 @@ export class UserProfile implements OnInit {
   }
 
   updateUserProfile() {
-    console.log("salje1");
-    this.userService.updateProfilePicture(this.file()!!);
-    //this.userService.updateUsername(this.newUsername()!!);
+    if (!this.editFormValid()) {
+      console.error('form not valid');
+      return;
+    }
+    this.userService.updateProfilePicture(this.file()!).subscribe({
+      next: (res) => {
+        console.log(res.message);
+      },
+      error: (err) => {
+        console.error('Error changing pfp ' + err);
+      }
+    });
+    this.userService.changeUsername(this.newUsername()).subscribe({
+      next: (res) => {
+        console.log(res.message);
+      },
+      error: (err) => {
+        console.error('Error changing username ' + err);
+      }
+    });
   }
+
+  updatePassword() {
+    if (this.passwordFormValid()) {
+      this.userService.changePassword(this.oldPassword(), this.newPassword1()).subscribe({
+        next: (res) => {
+          console.log(res.message);
+          console.log(res.user);
+        },
+        error: (err) => {
+          console.error('Error changing password ' + err);
+        }
+      });
+    }
+    else console.error("passwordForm not valid");
+  }
+
+  deleteProfile() {
+    if (!this.user?.email) {
+      console.error("email not found");
+      return;
+    }
+
+    console.log(this.deletePassword());
+    this.authService.logout();
+    this.router.navigate(['/welcome']);
+    this.userService.deleteUser(this.user.email, this.deletePassword()).subscribe({
+      next: (res) => {
+        console.log(res.message);
+      },
+      error: (err) => {
+        console.error('Error deleting profile' + err);
+      }
+    });
+  }
+
 }

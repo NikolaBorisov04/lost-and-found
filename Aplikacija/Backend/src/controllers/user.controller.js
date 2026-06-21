@@ -254,27 +254,31 @@ const setUserRank = async (req, res) => {
 
 const changeUserPassword = async (req, res) => {
     try {
-        const {email, password, newPassword} = req.body;
+        const {oldPassword, newPassword} = req.body;
 
-        if (!email || !password || !newPassword) {
+        const id = req.user._id;
+
+        if (!oldPassword || !newPassword) {
             return res.status(400).json({ message: 'Sva polja su neophodna.' });
         }
 
-        const user = await User.findOne({ email }).select('+password');
+        const user = await User.findOne({ _id: id }).select('+password');
 
         if (!user) {
             return res.status(400).json({ message: 'Korisnik nije pronadjen.' });
         }
 
-        const matching = await user.comparePassword(password);
+        const matching = await user.comparePassword(oldPassword);
         if (!matching) {
             return res.status(400).json({ message: 'Pogresna sifra.'});
         }
 
         user.password = newPassword;
-        user.save();
+        await user.save();
 
-        res.status(200).json({ message: 'Sifra uspesno promenjena.' });
+        const {password, ...jsonReadyUser} = user.toObject();
+
+        res.status(200).json({ message: 'Sifra uspesno promenjena.', user: jsonReadyUser });
     }
     catch (error) {
         res.status(500).json({ message: 'Greska pri promeni sifre.', error: error.message });
@@ -283,13 +287,14 @@ const changeUserPassword = async (req, res) => {
 
 const changeUsername = async (req, res) => {
     try {
-        const {email, newUsername} = req.body;
+        const {newUsername} = req.body;
+        const id = req.user._id;
 
-        if (!email, !newUsername) {
+        if (!newUsername) {
             return res.status(400).json({ message: 'Sva polja su neophodna.' });
         }
 
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ _id: id });
 
         if (!user) {
             return res.status(400).json({ message: 'Korisnik nije pronadjen.' });
@@ -298,7 +303,7 @@ const changeUsername = async (req, res) => {
         user.username = newUsername;
         user.save();
 
-        res.status(200).json({ message: 'Username uspesno promenjen.' });
+        res.status(200).json({ message: 'Username uspesno promenjen.', user: user });
     }
     catch (error) {
         res.status(500).json({ message: 'Greska pri promeni username-a.' });
@@ -307,13 +312,14 @@ const changeUsername = async (req, res) => {
 
 const deleteUser = async (req, res) => {
     try {
-        const {email, password} = req.body;
+        const {password} = req.body;
+        const id = req.user._id;
 
-        if (!email || !password) {
+        if (!password) {
             return res.status(400).json({ message: 'Sva polja su neophodna.' });
         }
 
-        const user = await User.findOne({ email }).select('+password');
+        const user = await User.findOne({ _id: id }).select('+password');
 
         if (!user) {
             return res.status(400).json({ message: 'Korisnik nije pronadjen.' });
@@ -324,7 +330,7 @@ const deleteUser = async (req, res) => {
             return res.status(400).json({ message: 'Pogresna sifra.'});
         }
 
-        const query = await User.deleteOne({ email });
+        const query = await User.deleteOne({ _id: id });
 
         if (!query.acknowledged) {
             return res.status(500).json({ message: 'Neuspesno brisanje korisnika.', query: query });
