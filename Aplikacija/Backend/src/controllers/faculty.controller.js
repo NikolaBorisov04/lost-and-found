@@ -128,4 +128,25 @@ const deleteFaculty = async (req, res) => {
     }
 }
 
-export {registerFaculty, addFacultyDomain, getFacultyByName, getAllFaculties, deleteFaculty};
+const getFacultyById = async (req, res) => {
+    try {
+        const {id} = req.params;
+
+        if (!id) {
+            return res.status(400).json({ message: 'ID nije dat.' });
+        }
+
+        const faculty = await Faculty.findOne({ _id: id });
+
+        if (!faculty) {
+            return res.status(400).json({ message: 'Fakultet nije pronadjen.' });
+        }
+
+        res.status(200).json({ message: 'Fakultet je pronadjen', faculty: faculty});
+    }
+    catch(error) {
+        res.status(500).json({ message: 'Greska pri dobavljanju fakulteta.', error: error});
+    }
+}
+
+export {registerFaculty, addFacultyDomain, getFacultyByName, getAllFaculties, deleteFaculty, getFacultyById};

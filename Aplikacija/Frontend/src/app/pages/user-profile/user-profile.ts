@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HeaderComponent } from '../../shared/components/header.component';
 import { FooterComponent } from '../../shared/components/footer.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
@@ -8,6 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { forkJoin, of } from 'rxjs';
+import { Faculty, FacultyService } from '../../core/services/faculty.service';
 
 @Component({
   selector: 'app-user-profile',
@@ -19,9 +20,11 @@ export class UserProfile implements OnInit {
   private userService = inject(UserService);
   private postService = inject(PostService);
   private authService = inject(AuthService);
+  private facultyService = inject(FacultyService);
   private router = inject(Router);
 
   user = this.userService.selectedUser;
+  faculty = signal<Faculty | null>(null);
   posts = signal<Post[]>([]);
 
   me = this.authService.user;
@@ -34,11 +37,13 @@ export class UserProfile implements OnInit {
   imagePreview = signal<string | ArrayBuffer | null>(null);
   file = signal<File | null>(null);
 
-  newUsername = signal(this.user()?.username || '');
+  newUsername = signal('');
   deletePassword = signal('');
   oldPassword = signal('');
   newPassword1 = signal('');
   newPassword2 = signal('');
+
+  errorMessage = signal('');
 
   passwordsMatch  = computed(() => {
     return this.newPassword1() === this.newPassword2();
@@ -59,6 +64,22 @@ export class UserProfile implements OnInit {
 
   ngOnInit(): void {
     this.loadPosts();
+    this.getFaculty();
+  }
+
+  getFaculty(): void {
+    const currentUser = this.user();
+    if (currentUser) {
+      this.facultyService.getFacultyById(currentUser.facultyID!).subscribe({
+        next: (response) => {
+          this.faculty.set(response.faculty);
+          console.log(this.faculty());
+        },
+        error: (err) => {
+          console.log('Error fetching faculty ' + err);
+        }
+      })
+    }
   }
 
   loadPosts(): void {
@@ -83,6 +104,12 @@ export class UserProfile implements OnInit {
 
   toggleEditProfile(): void {
     this.showEditProfile.set(!this.showEditProfile());
+    if (this.showEditProfile()) {
+      this.newUsername.set(this.user()?.username!);
+    }
+    else {
+      this.newUsername.set('');
+    }
   }
 
   toggleChangePassword(): void {
@@ -137,6 +164,7 @@ export class UserProfile implements OnInit {
   updateUserProfile() {
     if (!this.editFormValid()) {
       console.error('form not valid');
+      this.errorMessage.set("Slika i korisnicko ime su neophodni.");
       return;
     }
 
@@ -154,10 +182,13 @@ export class UserProfile implements OnInit {
         console.log('Profil je uspešno izmenjen!');
         if (res.picture) console.log('Slika:', res.picture.message);
         console.log('Ime:', res.username.message);
+        this.toggleChangePassword();
+        this.errorMessage.set(''); 
 
       },
       error: (err) => {
         console.error('Greška pri izmeni profila:', err);
+        this.errorMessage.set('Doslo je do greske.');
       }
     });
   }
@@ -168,9 +199,12 @@ export class UserProfile implements OnInit {
         next: (res) => {
           console.log(res.message);
           console.log(res.user);
+          this.toggleChangePassword();
+          this.errorMessage.set(''); 
         },
         error: (err) => {
           console.error('Error changing password ' + err);
+          this.errorMessage.set('Uneli ste netacnu sifru.');
         }
       });
     }
@@ -183,7 +217,6 @@ export class UserProfile implements OnInit {
       return;
     }
 
-    console.log(this.deletePassword());
     this.authService.logout();
     this.router.navigate(['/welcome']);
     this.userService.deleteUser(this.user()!.email, this.deletePassword()).subscribe({

@@ -52,6 +52,13 @@ export class FacultyService {
     );
   }
 
+  getFacultyById(id: string): Observable<{message: string, faculty: Faculty}> {
+    return this.http.get<{message: string, faculty: Faculty}> (
+      `${this.apiUrl}/getfacultybyid/${id}`,
+      { withCredentials:true }
+    );
+  }
+
   private updateFacultyInList(updatedFaculty: Faculty): void {
     this._faculties.update(facs => facs.map(f => 
       (f._id === updatedFaculty._id) ? updatedFaculty : f
