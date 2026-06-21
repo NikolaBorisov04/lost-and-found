@@ -7,7 +7,7 @@ export interface Post {
     _id: string;
     title: string;
     description: string;
-    imageUrl: string;
+    imageUrl?: string;
     itemFound: boolean;
     userID: string;
     createdAt?: string;

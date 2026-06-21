@@ -43,7 +43,7 @@
             </div>
             <div class="image-description-date">
               <div class="image-placeholder">
-                <img src="../../media/post-img-alt.png" alt="<img>">
+                <img [src]="post.imageUrl || defaultPostImg" (error)="onImageError($event)" alt="<img>">
               </div>
               <div class="description-date">
                 <div class="description-div">

@@ -26,6 +26,7 @@ export class HomeComponent implements OnInit {
   mapPostUser = signal<Map<string,User>>(new Map());
 
   defaultPfp = 'https://res.cloudinary.com/dduuftifj/image/upload/v1781659053/default-profile_xb2wwu.png';
+  defaultPostImg = '../../media/post-img-alt.png';
 
   posts = this.postService.posts;
   users = this.userService.users;
@@ -150,5 +151,10 @@ export class HomeComponent implements OnInit {
   selectUser(user: User | undefined): void {
     if (!user) return;
     this.userService.setSelectedUser(user);
+  }
+
+  onImageError(event: Event): void {
+    const element = event.target as HTMLImageElement;
+    element.src = this.defaultPostImg;
   }
 }
