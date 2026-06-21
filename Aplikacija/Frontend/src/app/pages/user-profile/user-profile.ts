@@ -7,6 +7,7 @@ import { Post, PostService } from '../../core/services/post.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { forkJoin, of } from 'rxjs';
 
 @Component({
   selector: 'app-user-profile',
@@ -20,7 +21,7 @@ export class UserProfile implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  user = this.userService.selectedUser();
+  user = this.userService.selectedUser;
   posts = signal<Post[]>([]);
 
   me = this.authService.user;
@@ -33,7 +34,7 @@ export class UserProfile implements OnInit {
   imagePreview = signal<string | ArrayBuffer | null>(null);
   file = signal<File | null>(null);
 
-  newUsername = signal(this.user?.username || '');
+  newUsername = signal(this.user()?.username || '');
   deletePassword = signal('');
   oldPassword = signal('');
   newPassword1 = signal('');
@@ -61,7 +62,7 @@ export class UserProfile implements OnInit {
   }
 
   loadPosts(): void {
-    const currentUser = this.user;
+    const currentUser = this.user();
 
     if (!currentUser) return;
     
@@ -124,6 +125,7 @@ export class UserProfile implements OnInit {
     }
 
     this.file.set(file);
+    console.log('setovan file');
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -137,20 +139,25 @@ export class UserProfile implements OnInit {
       console.error('form not valid');
       return;
     }
-    this.userService.updateProfilePicture(this.file()!).subscribe({
+
+    const pictureUpdate = this.file() 
+    ? this.userService.updateProfilePicture(this.file()!) 
+    : of(null);
+
+    const usernameUpdate = this.userService.changeUsername(this.newUsername());
+
+    forkJoin({
+      picture: pictureUpdate,
+      username: usernameUpdate
+    }).subscribe({
       next: (res) => {
-        console.log(res.message);
+        console.log('Profil je uspešno izmenjen!');
+        if (res.picture) console.log('Slika:', res.picture.message);
+        console.log('Ime:', res.username.message);
+
       },
       error: (err) => {
-        console.error('Error changing pfp ' + err);
-      }
-    });
-    this.userService.changeUsername(this.newUsername()).subscribe({
-      next: (res) => {
-        console.log(res.message);
-      },
-      error: (err) => {
-        console.error('Error changing username ' + err);
+        console.error('Greška pri izmeni profila:', err);
       }
     });
   }
@@ -171,7 +178,7 @@ export class UserProfile implements OnInit {
   }
 
   deleteProfile() {
-    if (!this.user?.email) {
+    if (!this.user()?.email) {
       console.error("email not found");
       return;
     }
@@ -179,7 +186,7 @@ export class UserProfile implements OnInit {
     console.log(this.deletePassword());
     this.authService.logout();
     this.router.navigate(['/welcome']);
-    this.userService.deleteUser(this.user.email, this.deletePassword()).subscribe({
+    this.userService.deleteUser(this.user()!.email, this.deletePassword()).subscribe({
       next: (res) => {
         console.log(res.message);
       },

@@ -50,9 +50,11 @@ export class UserService {
     }
 
     updateProfilePicture(file: File): Observable<{message: string, user: User}> {
+        const formData = new FormData();
+        formData.append('profilePicture', file);
         return this.http.post<{message: string, user: User}> (
             `${this.apiUrl}/updateprofilepicture`,
-            { file: file },
+            formData,
             { withCredentials: true }
         ).pipe(
             tap(res => {console.log(res.message); this.updateUserInList(res.user)})
