@@ -8,6 +8,8 @@ import { HeaderComponent } from '../../shared/components/header.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { FooterComponent } from '../../shared/components/footer.component';
 
+import { AuthService } from '../../core/services/auth.service';
+
 @Component({
   selector: 'app-create-post',
   standalone: true,
@@ -26,6 +28,7 @@ export class CreatePostComponent {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
   private router = inject(Router);
+  public authService = inject(AuthService);
 
   postForm: FormGroup;
   isLoading = false;
@@ -64,6 +67,10 @@ export class CreatePostComponent {
 
   onSubmit(): void {
     if (this.postForm.invalid) return;
+    if (this.authService.isTimedOut()) {
+      this.errorMessage = 'Nemate pravo da kreirate oglase jer vam je nalog pod vremenskim ograničenjem (timeout).';
+      return;
+    }
 
     this.isLoading = true;
     this.errorMessage = null;

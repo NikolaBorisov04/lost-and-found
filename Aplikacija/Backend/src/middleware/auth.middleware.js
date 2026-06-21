@@ -1,5 +1,35 @@
 import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '../config/constants.js';
+import { User } from '../models/user.model.js';
+
+export const checkTimeout = async (req, res, next) => {
+  try {
+    if (!req.user || !req.user._id) {
+      return res.status(401).json({ message: 'Niste autorizovani.' });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'Korisnik nije pronađen.' });
+    }
+
+    if (user.isBanned) {
+      return res.status(403).json({ message: 'Vaš nalog je trajno suspendovan od strane administratora.' });
+    }
+
+    if (user.timeoutExpires && user.timeoutExpires > new Date()) {
+      return res.status(403).json({
+        message: 'Vaš nalog je pod vremenskim ograničenjem.',
+        timeoutExpires: user.timeoutExpires,
+        timeoutReason: user.timeoutReason || 'Nema obrazloženja.'
+      });
+    }
+
+    next();
+  } catch (error) {
+    return res.status(500).json({ message: 'Greška pri proveri restrikcija.', error: error.message });
+  }
+};
 
 export const verifyToken = (req, res, next) => {
   try {

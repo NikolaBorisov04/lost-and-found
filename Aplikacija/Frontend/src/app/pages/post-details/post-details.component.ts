@@ -5,28 +5,31 @@ import { HeaderComponent } from '../../shared/components/header.component';
 import { FooterComponent } from '../../shared/components/footer.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { User, UserService } from '../../core/services/user.service';
-import { Comment, CommentService } from '../../core/services/comment.service';
+import { Comment as PostComment, CommentService } from '../../core/services/comment.service';
 import { FormsModule } from '@angular/forms';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { RouterLink } from "@angular/router";
 
+import { CommonModule } from '@angular/common';
+
 @Component({
   selector: 'app-post-details',
   standalone: true,
-  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, RouterLink],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, RouterLink, CommonModule],
   templateUrl: './post-details.component.html',
   styleUrl: './post-details.component.scss',
 })
 export class PostDetailsComponent implements OnInit {
-  private authService = inject(AuthService);
+  public authService = inject(AuthService);
+  private authServicePrivate = inject(AuthService);
   private postService = inject(PostService);
   private userService = inject(UserService);
   private commentService = inject(CommentService);
 
-  currentUser = this.authService.user;
+  currentUser = this.authServicePrivate.user;
   post = this.postService.selectedPost;
   author = signal<User | null>(null);
-  comments = signal<Comment[]>([]);
+  comments = signal<PostComment[]>([]);
   //Prebacio sam ga da bude signal pa sam malo izmenjao ovo
 
   showEditInput = signal(false);
@@ -66,7 +69,7 @@ export class PostDetailsComponent implements OnInit {
 
     this.commentService.getPostComments(currentPost._id).pipe(
       switchMap(response => {
-        this.comments.set(response.comments);
+        this.comments.set(response.comments as PostComment[]);
 
         if (!response.comments || response.comments.length === 0) return of ([]);
 
@@ -117,6 +120,10 @@ export class PostDetailsComponent implements OnInit {
   }
 
   postNewComment(): void {
+    if (this.authService.isTimedOut()) {
+      console.error('Korisnik je utišan.');
+      return;
+    }
     var content = this.newCommentContent();
     var uid = this.currentUser()?._id;
     var pid = this.post()?._id;

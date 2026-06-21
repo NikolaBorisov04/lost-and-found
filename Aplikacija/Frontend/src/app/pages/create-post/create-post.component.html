@@ -17,6 +17,11 @@
               <span class="icon">⚠️</span> {{ errorMessage }}
             </div>
           }
+          @if (authService.isTimedOut()) {
+            <div class="alert alert-danger">
+              <span class="icon">🚫</span> Vaš nalog je pod vremenskim ograničenjem. Ne možete objavljivati nove oglase do {{ authService.user()?.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}.
+            </div>
+          }
 
           <div class="form-group">
             <label for="title">Naslov predmeta</label>
@@ -29,10 +34,10 @@
                 [class.invalid]="postForm.get('title')?.touched && postForm.get('title')?.invalid"
               />
             </div>
-            @if (postForm.get('title')?.touched && postForm.get('title')?.errors?.['required']) {
+            @if (postForm.get('title')?.touched && postForm.get('title')?.hasError('required')) {
               <small class="error-text">Naslov je obavezan.</small>
             }
-            @if (postForm.get('title')?.touched && postForm.get('title')?.errors?.['minlength']) {
+            @if (postForm.get('title')?.touched && postForm.get('title')?.hasError('minlength')) {
               <small class="error-text">Naslov mora imati najmanje 5 karaktera.</small>
             }
           </div>
@@ -48,10 +53,10 @@
                 [class.invalid]="postForm.get('description')?.touched && postForm.get('description')?.invalid"
               ></textarea>
             </div>
-            @if (postForm.get('description')?.touched && postForm.get('description')?.errors?.['required']) {
+            @if (postForm.get('description')?.touched && postForm.get('description')?.hasError('required')) {
               <small class="error-text">Opis je obavezan.</small>
             }
-            @if (postForm.get('description')?.touched && postForm.get('description')?.errors?.['minlength']) {
+            @if (postForm.get('description')?.touched && postForm.get('description')?.hasError('minlength')) {
               <small class="error-text">Opis mora imati najmanje 10 karaktera.</small>
             }
           </div>
@@ -90,7 +95,7 @@
 
           <div class="form-actions">
             <a routerLink="/home" class="btn btn-secondary">Odustani</a>
-            <button type="submit" class="btn btn-primary" [disabled]="postForm.invalid || isLoading">
+            <button type="submit" class="btn btn-primary" [disabled]="postForm.invalid || isLoading || authService.isTimedOut()">
               @if (isLoading) {
                 <span class="spinner"></span> Objavljivanje...
               } @else {

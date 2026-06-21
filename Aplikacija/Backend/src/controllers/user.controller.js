@@ -50,7 +50,10 @@ const registerUser = async (req, res) => {
                 username: newUser.username,
                 email: newUser.email,
                 rank: newUser.rank,
-                profilePicture: newUser.profilePicture
+                profilePicture: newUser.profilePicture,
+                isBanned: newUser.isBanned,
+                timeoutExpires: newUser.timeoutExpires,
+                timeoutReason: newUser.timeoutReason
             }
         });
     } catch (error) {
@@ -75,6 +78,10 @@ const loginUser = async(req, res) => {
         const matching = await user.comparePassword(password);
         if (!matching) {
             return res.status(400).json({ message: 'Pogresna sifra.'});
+        }
+
+        if (user.isBanned) {
+            return res.status(403).json({ message: 'Your account has been permanently banned by an administrator.' });
         }
 
         const accessToken = user.generateAccessToken();
@@ -104,7 +111,10 @@ const loginUser = async(req, res) => {
                 username: user.username,
                 email: user.email,
                 rank: user.rank,
-                profilePicture: user.profilePicture
+                profilePicture: user.profilePicture,
+                isBanned: user.isBanned,
+                timeoutExpires: user.timeoutExpires,
+                timeoutReason: user.timeoutReason
             }
         });
     }
@@ -429,7 +439,10 @@ const refreshUserToken = async (req, res) => {
                 username: user.username,
                 email: user.email,
                 rank: user.rank,
-                profilePicture: user.profilePicture
+                profilePicture: user.profilePicture,
+                isBanned: user.isBanned,
+                timeoutExpires: user.timeoutExpires,
+                timeoutReason: user.timeoutReason
             }
         });
     }
@@ -474,4 +487,144 @@ const updateProfilePicture = async (req, res) => {
     }
 }
 
-export {registerUser, loginUser, logoutUser, getUserByEmail, getUserById, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin, refreshUserToken, updateProfilePicture};
+const timeoutUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { durationInHours, reason } = req.body;
+
+        if (!id) {
+            return res.status(400).json({ message: 'ID korisnika je obavezan.' });
+        }
+
+        const user = await User.findById(id);
+        if (!user) {
+            return res.status(404).json({ message: 'Korisnik nije pronađen.' });
+        }
+
+        const expiresAt = new Date(Date.now() + durationInHours * 60 * 60 * 1000);
+        user.timeoutExpires = expiresAt;
+        user.timeoutReason = reason || 'Nije naveden razlog';
+        await user.save();
+
+        res.status(200).json({
+            message: `Korisnik ${user.username} je utišan na ${durationInHours} sati.`,
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email,
+                rank: user.rank,
+                profilePicture: user.profilePicture,
+                isBanned: user.isBanned,
+                timeoutExpires: user.timeoutExpires,
+                timeoutReason: user.timeoutReason
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Greška pri postavljanju vremenskog ograničenja.', error: error.message });
+    }
+}
+
+const untimeoutUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!id) {
+            return res.status(400).json({ message: 'ID korisnika je obavezan.' });
+        }
+
+        const user = await User.findById(id);
+        if (!user) {
+            return res.status(404).json({ message: 'Korisnik nije pronađen.' });
+        }
+
+        user.timeoutExpires = null;
+        user.timeoutReason = null;
+        await user.save();
+
+        res.status(200).json({
+            message: `Korisnik ${user.username} više nije utišan.`,
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email,
+                rank: user.rank,
+                profilePicture: user.profilePicture,
+                isBanned: user.isBanned,
+                timeoutExpires: user.timeoutExpires,
+                timeoutReason: user.timeoutReason
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Greška pri uklanjanju vremenskog ograničenja.', error: error.message });
+    }
+}
+
+const banUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!id) {
+            return res.status(400).json({ message: 'ID korisnika je obavezan.' });
+        }
+
+        const user = await User.findById(id);
+        if (!user) {
+            return res.status(404).json({ message: 'Korisnik nije pronađen.' });
+        }
+
+        user.isBanned = true;
+        await user.save();
+
+        res.status(200).json({
+            message: `Korisnik ${user.username} je banovan.`,
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email,
+                rank: user.rank,
+                profilePicture: user.profilePicture,
+                isBanned: user.isBanned,
+                timeoutExpires: user.timeoutExpires,
+                timeoutReason: user.timeoutReason
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Greška pri banovanju korisnika.', error: error.message });
+    }
+}
+
+const unbanUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!id) {
+            return res.status(400).json({ message: 'ID korisnika je obavezan.' });
+        }
+
+        const user = await User.findById(id);
+        if (!user) {
+            return res.status(404).json({ message: 'Korisnik nije pronađen.' });
+        }
+
+        user.isBanned = false;
+        await user.save();
+
+        res.status(200).json({
+            message: `Korisnik ${user.username} je odbanovan.`,
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email,
+                rank: user.rank,
+                profilePicture: user.profilePicture,
+                isBanned: user.isBanned,
+                timeoutExpires: user.timeoutExpires,
+                timeoutReason: user.timeoutReason
+            }
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Greška pri odbanovanju korisnika.', error: error.message });
+    }
+}
+
+export {registerUser, loginUser, logoutUser, getUserByEmail, getUserById, getAllUsers, setUserRank, changeUserPassword, changeUsername, deleteUser, deleteUserAsAdmin, refreshUserToken, updateProfilePicture, timeoutUser, untimeoutUser, banUser, unbanUser};

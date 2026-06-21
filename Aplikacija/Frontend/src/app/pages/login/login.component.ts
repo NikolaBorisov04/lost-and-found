@@ -39,7 +39,11 @@ export class LoginComponent {
       },
       error: (error) => {
         this.isLoading = false;
-        this.errorMessage = error.error?.message || 'Prijava nije uspela. Proverite vaše podatke.';
+        if (error.status === 403) {
+          this.errorMessage = 'Your account has been permanently banned by an administrator.';
+        } else {
+          this.errorMessage = error.error?.message || 'Prijava nije uspela. Proverite vaše podatke.';
+        }
         this.loginForm.get('password')?.setValue('');
       }
     });

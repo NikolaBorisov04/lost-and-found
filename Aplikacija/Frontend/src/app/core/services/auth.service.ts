@@ -1,7 +1,7 @@
 import { Injectable, PLATFORM_ID, inject, signal, computed, OnDestroy } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, firstValueFrom, of, Subscription } from 'rxjs';
+import { Observable, tap, firstValueFrom } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
@@ -11,6 +11,9 @@ export interface User {
   email: string;
   rank: 'user' | 'admin' | string;
   profilePicture: string;
+  isBanned?: boolean;
+  timeoutExpires?: string | null;
+  timeoutReason?: string | null;
 }
 
 export interface AuthResponse {
@@ -32,6 +35,12 @@ export class AuthService implements OnDestroy {
   readonly user = this._user.asReadonly();
   readonly isAuthenticated = computed(() => !!this._user());
   readonly isAdmin = computed(() => this._user()?.rank === 'admin');
+  readonly isTimedOut = computed(() => {
+    const currUser = this._user();
+    if (!currUser || !currUser.timeoutExpires) return false;
+    const expires = new Date(currUser.timeoutExpires).getTime();
+    return expires > Date.now();
+  });
 
   private refreshTimer?: any;
 
@@ -135,6 +144,26 @@ export class AuthService implements OnDestroy {
     if (!user) return false;
     if (user.rank === 'admin') return true;
     return user.rank === role;
+  }
+
+  timeoutUser(userId: string, durationInHours: number, reason: string): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/api/admin/users/${userId}/timeout`, { durationInHours, reason }, { withCredentials: true });
+  }
+
+  untimeoutUser(userId: string): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/api/admin/users/${userId}/untimeout`, {}, { withCredentials: true });
+  }
+
+  banUser(userId: string): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/api/admin/users/${userId}/ban`, {}, { withCredentials: true });
+  }
+
+  unbanUser(userId: string): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/api/admin/users/${userId}/unban`, {}, { withCredentials: true });
+  }
+
+  getAllUsers(): Observable<{ users: User[] }> {
+    return this.http.get<{ users: User[] }>(`${this.apiUrl}/api/v1/user/getall`, { withCredentials: true });
   }
 }
 

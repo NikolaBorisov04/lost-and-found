@@ -51,6 +51,18 @@ const userSchema = new mongoose.Schema(
     type: [String],
     select: false,
     default: []
+  },
+  isBanned: {
+    type: Boolean,
+    default: false
+  },
+  timeoutExpires: {
+    type: Date,
+    default: null
+  },
+  timeoutReason: {
+    type: String,
+    default: null
   }
 },
 { timestamps: true }

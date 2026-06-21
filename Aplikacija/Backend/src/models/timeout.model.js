@@ -28,6 +28,10 @@ const timeoutSchema = new mongoose.Schema(
   banned: {
     type: Boolean,
     default: false
+  },
+  reason: {
+    type: String,
+    trim: true
   }
 },
 { timestamps: true }
