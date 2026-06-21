@@ -33,7 +33,7 @@
                         <p class="description">{{ post()?.description }}</p>
                     </div>
                     <div class="image-placeholder">
-                        <img class="image" src="../../media/post-img-alt.png" alt="<img>" />
+                        <img class="image" [src]="post()?.imageUrl || defaultPostImg" (error)="onImageError($event)" alt="<img>" />
                     </div>
                 </div>
             </div>
@@ -60,9 +60,9 @@
                                 <button class="delete" (click)="deleteComment(comment._id)" [disabled]="showEditInput() && (editingComment() !== comment._id)">del</button>
                             </div>
                         </div>
-                        @if(showEditInput() && editingComment() === comment._id) {
+                        @if (showEditInput() && editingComment() === comment._id) {
                             <div class="edit">
-                                <input class="new-content" [(ngModel)]="newContent" placeholder="Novi tekst" />
+                                <input class="new-content" [ngModel]="newContent()" (ngModelChange)="newContent.set($event)" placeholder="Novi tekst" />
                                 <button class="commit-edit" (click)="editComment(comment._id, newContent()); toggleEditInput(); resetNewContent()" [disabled]="newContent() === ''">snd</button>
                             </div>
                         }    
@@ -70,8 +70,8 @@
                 }
                 </div>
                 <div class="new-comment-div">
-                    <input class="new-comment" [(ngModel)]="newCommentContent"  placeholder="Napisi komentar" [disabled]="showEditInput()" />
-                    <button class="send" (click)="postNewComment(); resetNewCommentContent()" [disabled]="showEditInput()" [disabled]="newCommentContent() === ''">snd</button>
+                    <input class="new-comment" [ngModel]="newCommentContent()" (ngModelChange)="newCommentContent.set($event)" placeholder="Napisi komentar" [disabled]="showEditInput()" />
+                    <button class="send" (click)="postNewComment(); resetNewCommentContent()" [disabled]="showEditInput() || newCommentContent() === ''">snd</button>
                 </div>
             </div>
         </div>

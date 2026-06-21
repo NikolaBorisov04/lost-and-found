@@ -37,6 +37,7 @@ export class PostDetailsComponent implements OnInit {
   mapCommentUser = signal<Map<string,User>>(new Map<string,User>());
 
   defaultPfp = 'https://res.cloudinary.com/dduuftifj/image/upload/v1781659053/default-profile_xb2wwu.png';
+  defaultPostImg = '../../media/post-img-alt.png';
 
   constructor() {}
 
@@ -152,5 +153,10 @@ export class PostDetailsComponent implements OnInit {
 
   selectUser() {
     this.userService.setSelectedUser(this.author());
+  }
+
+  onImageError(event: Event): void {
+    const element = event.target as HTMLImageElement;
+    element.src = this.defaultPostImg;
   }
 }
