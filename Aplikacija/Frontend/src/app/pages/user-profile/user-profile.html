@@ -4,32 +4,32 @@
     <div class="main-content">
         <app-sidebar></app-sidebar>
 
-        @if(user) {
+        @if(user()) {
             <div class="user-div">
                 <div class="details-buttons">
                     <div class="details">
                         <div class="pfp-username">
                             <div class="pfp-placeholder">
-                                <img class="pfp" [src]="user.profilePicture" alt="pfp"/>
+                                <img class="pfp" [src]="user()?.profilePicture" alt="pfp"/>
                             </div>
-                            <h2 class="username">{{ user.username }}</h2>
+                            <h2 class="username">{{ user()?.username }}</h2>
                         </div>
                         <div class="email-rank-faculty">
                             <div class="email">
                                 <p class="email-title">Email:</p>
-                                <p class="email-value">{{ user.email }}</p>
+                                <p class="email-value">{{ user()?.email }}</p>
                             </div>
                             <div class="rank">
                                 <p class="rank-title">Rank:</p>
-                                <p class="rank-value">{{ user.rank }}</p>
+                                <p class="rank-value">{{ user()?.rank }}</p>
                             </div>
                             <div class="faculty">
                                 <p class="faculty-title">Fakultet:</p>
-                                <p class="faculty-value">{{ user.facultyID }}</p>
+                                <p class="faculty-value">{{ user()?.facultyID }}</p>
                             </div>
                         </div>
                     </div>
-                    @if (user._id === me()?._id) {
+                    @if (user()?._id === me()?._id) {
                             <div class="buttons">
                             <button class="edit-profile" (click)="toggleEditProfile()">Edit profile</button>
                             <button class="change-password" (click)="toggleChangePassword()">Change password</button>
@@ -94,7 +94,7 @@
                 </div>
                 <div class="button-field">
                     <button class="cancel" (click)="toggleEditProfile()">Cancel</button>
-                    <button class="confirm" (click)="toggleEditProfile(); updateUserProfile()" [disabled]="editFormValid()">Confirm</button>
+                    <button class="confirm" (click)="toggleEditProfile(); updateUserProfile()" [disabled]="!editFormValid()">Confirm</button>
                 </div>
             </div>
         </form>
