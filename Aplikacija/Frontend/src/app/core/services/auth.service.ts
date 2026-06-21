@@ -147,19 +147,19 @@ export class AuthService implements OnDestroy {
   }
 
   timeoutUser(userId: string, durationInHours: number, reason: string): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/api/admin/users/${userId}/timeout`, { durationInHours, reason }, { withCredentials: true });
+    return this.http.put<any>(`${this.apiUrl}/api/v1/user/admin/users/${userId}/timeout`, { durationInHours, reason }, { withCredentials: true });
   }
 
   untimeoutUser(userId: string): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/api/admin/users/${userId}/untimeout`, {}, { withCredentials: true });
+    return this.http.put<any>(`${this.apiUrl}/api/v1/user/admin/users/${userId}/untimeout`, {}, { withCredentials: true });
   }
 
   banUser(userId: string): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/api/admin/users/${userId}/ban`, {}, { withCredentials: true });
+    return this.http.put<any>(`${this.apiUrl}/api/v1/user/admin/users/${userId}/ban`, {}, { withCredentials: true });
   }
 
   unbanUser(userId: string): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/api/admin/users/${userId}/unban`, {}, { withCredentials: true });
+    return this.http.put<any>(`${this.apiUrl}/api/v1/user/admin/users/${userId}/unban`, {}, { withCredentials: true });
   }
 
   getAllUsers(): Observable<{ users: User[] }> {
