@@ -59,35 +59,35 @@ export class UserService {
         );
     }
 
-    changeUsername(email: string, newUsername: string): Observable<{message: string, user: User}> {
+    changeUsername(newUsername: string): Observable<{message: string, user: User}> {
         return this.http.post<{message: string, user: User}> (
             `${this.apiUrl}/changeusername`,
-            { email, newUsername },
+            { newUsername },
             { withCredentials: true }
         ).pipe(
             tap(res => this.updateUserInList(res.user))
         );
     }
 
-    changePassword(email: string, password: string, newPassword: string): Observable<{message: string, user: User}> {
+    changePassword(oldPassword: string, newPassword: string): Observable<{message: string, user: User}> {
         return this.http.post<{message: string, user: User}> (
-            `${this.apiUrl}/changeuserpassword`,
-            { email, password, newPassword },
+            `${this.apiUrl}/changepassword`,
+            { oldPassword, newPassword },
             { withCredentials: true }
         ).pipe(
             tap(res => this.updateUserInList(res.user))
         );
     }
 
-    deleteUser(email: string, password: string): Observable<any> {
-        return this.http.delete(
+    deleteUser(email: string, password: string): Observable<{message: string}> {
+        return this.http.delete<{message: string}>(
             `${this.apiUrl}/deleteuser`,
             {
-                body: {email},
+                body: {password},
                 withCredentials: true
             }
         ).pipe(
-            tap(() => this._users().filter(user => user.email !== email))
+            tap(() => this._users.update(users => users.filter(user => user.email !== email)))
         );
     }
 

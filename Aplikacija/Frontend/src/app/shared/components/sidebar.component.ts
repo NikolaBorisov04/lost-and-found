@@ -1,6 +1,7 @@
 import { Component, inject, computed } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { UserService } from '../../core/services/user.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -12,7 +13,7 @@ import { AuthService } from '../../core/services/auth.service';
         <li>
           <a routerLink="/home" class="menu-item" routerLinkActive="active">Početna</a>
         </li>
-        <li><a href="#" class="menu-item">Moji oglasi</a></li>
+        <li><a routerLink="/user-profile" (click)="onMojiOglasi()" class="menu-item" routerLinkActive="active">Moji oglasi</a></li>
         <li>
           <a routerLink="/create-post" class="menu-item" routerLinkActive="active">Kreiraj oglas</a>
         </li>
@@ -70,7 +71,14 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class SidebarComponent {
   private authService = inject(AuthService);
+  private userService = inject(UserService);
+
+  me = this.authService.user;
 
   isAdmin = computed(() => this.authService.hasRole('admin'));
   isModerator = computed(() => this.authService.hasRole('moderator'));
+
+  onMojiOglasi() {
+    this.userService.setSelectedUser(this.me());
+  }
 }
