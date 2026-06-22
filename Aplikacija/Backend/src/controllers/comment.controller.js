@@ -1,4 +1,7 @@
 import { Comment } from "../models/comment.model.js";
+import { Post } from "../models/post.model.js";
+import { User } from "../models/user.model.js";
+import { sendCommentNotificationEmail } from "../services/mailer.js";
 
 const createComment = async (req, res) => {
     try {
@@ -18,6 +21,24 @@ const createComment = async (req, res) => {
             userID,
             postID
         });
+
+        // Pronalazak posta, vlasnika posta i komentatora radi slanja mejla
+        try {
+            const post = await Post.findById(postID);
+            if (post) {
+                const postOwner = await User.findById(post.userID);
+                const commenter = await User.findById(userID);
+
+                // Šaljemo email samo ako vlasnik posta nije sam komentator
+                if (postOwner && postOwner.email && postOwner._id.toString() !== userID.toString()) {
+                    const commenterName = commenter ? commenter.username : 'Neko';
+                    await sendCommentNotificationEmail(postOwner.email, post.title, commenterName, content);
+                }
+            }
+        } catch (mailError) {
+            console.error('Greška tokom pripreme i slanja email obaveštenja:', mailError);
+        }
+
         res.status(201).json({ message: 'Komentar uspešno kreiran.', comment: newComment });
     }
     catch (error) {
