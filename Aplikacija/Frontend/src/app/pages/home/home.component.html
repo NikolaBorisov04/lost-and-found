@@ -1,3 +1,4 @@
+<div class="background-image"></div>
 <div class="home-container">
   <app-header></app-header>
 
@@ -50,9 +51,11 @@
               </div>
             </div>
             <div class="image-description-date">
-              <div class="image-placeholder">
-                <img [src]="post.imageUrl || defaultPostImg" (error)="onImageError($event)" alt="<img>">
-              </div>
+              @if (post.imageUrl) {
+                <div class="image-placeholder">
+                  <img [src]="post.imageUrl" (error)="onImageError($event)" alt="<img>">
+                </div>
+              }
               <div class="description-date">
                 <div class="description-div">
                   <p>{{ post.description }}</p>

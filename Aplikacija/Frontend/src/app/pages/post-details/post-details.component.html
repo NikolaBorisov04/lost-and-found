@@ -1,9 +1,11 @@
+<div class="background-image"></div>
 <div class="main-container">
     <app-header></app-header>
 
     <div class="main-content">
         <app-sidebar></app-sidebar>
 
+        <div class="content-area">
         @if (post()) {
         <div class="post">
             <div class="details">
@@ -32,14 +34,16 @@
                     <div class="description-placeholder">
                         <p class="description">{{ post()?.description }}</p>
                     </div>
+                    @if (post()?.imageUrl) {
                     <div class="image-placeholder">
-                        <img class="image" [src]="post()?.imageUrl || defaultPostImg" (error)="onImageError($event)" alt="<img>" />
+                        <img class="image" [src]="post()?.imageUrl" (error)="onImageError($event)" alt="<img>" />
                     </div>
+                    }
                 </div>
             </div>
             <div class="comments">
                 <div class="comment-list">
-                    @if(comments() === []) {
+                    @if (comments().length === 0) {
                     <p class="no-comments">Nema komentara</p>
                     }
                     @for(comment of comments(); track comment._id) {
@@ -86,6 +90,7 @@
             <p>Post nije pronađen.</p>
         </div>
         }
+        </div>
 
     </div>
     <app-footer></app-footer>

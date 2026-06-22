@@ -7,24 +7,24 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
   <div class="footer-container">
-    <div class="image-placeholder">
-      <img src="../../media/logo.png" alt="Logo">
+    <div class="logo-area">
+      <img src="../../media/logo.png" alt="Logo" class="logo-img">
     </div>
     <div class="team-div">
-      <p>©GIN, 2026</p>
+      <p class="team-year">© GIN, 2026</p>
     </div>
     <div class="dev-container">
       <p class="developeri">Developeri:</p>
       <div class="devs">
         <div class="names">
-          <p class="devname">Aleksa Milivojevic</p>
+          <p class="devname">Aleksa Milivojević</p>
           <p class="devname">Nikola Borisov</p>
-          <p class="devname">Iva Milosavljevic</p>
+          <p class="devname">Iva Milosavljević</p>
         </div>
         <div class="contact">
-          <p class="devcontact">kontakt: aleksa.milivojevic@elfak.rs</p>
-          <p class="devcontact">kontakt: nikolaborisov@elfak.rs</p>
-          <p class="devcontact">kontakt: iva.milosavljevic@elfak.rs</p>
+          <p class="devcontact">kontakt: aleksa.milivojevic&#64;elfak.rs</p>
+          <p class="devcontact">kontakt: nikolaborisov&#64;elfak.rs</p>
+          <p class="devcontact">kontakt: iva.milosavljevic&#64;elfak.rs</p>
         </div>
       </div>
     </div>
@@ -34,62 +34,116 @@ import { CommonModule } from '@angular/common';
     .footer-container {
       display: flex;
       flex-direction: row;
+      justify-content: space-around;
+      align-items: center;
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.8);
+      padding: 1.5rem 3rem;
+      width: 100%;
+      box-sizing: border-box;
+      font-family: 'Garamond', Times, serif;
+      z-index: 10;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
       justify-content: center;
-      background-color: whitesmoke;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .logo-area:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .logo-img {
+      height: 45px;
+      width: auto;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.2)) brightness(1.1);
     }
 
     .team-div {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 5px;
-      margin-right: 50px;
-      margin-left: 50px;
     }
 
-    .image-placeholder {
-      display: flex;
-      flex-direction: column;
-      margin-right: 200px;
-      background-color: grey;
-      min-width: 20%;
-      min-height: 100%;
-      justify-content: center;
+    .team-year {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 0;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     }
 
     .dev-container {
-      margin-left: 200px;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .developeri {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .devs {
       display: flex;
       flex-direction: row;
-      margin-bottom: 10px;
+      gap: 1.5rem;
     }
 
-    .devname, .devcontact {
-      margin: 1px;
+    .names, .contact {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
     }
 
-    .developeri {
+    .devname {
       margin: 0;
-      margin-top:20px;
-      margin-bottom: 10px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
     }
 
-    .names {
+    .devcontact {
       margin: 0;
-      margin-right: 15px;
+      color: rgba(255, 255, 255, 0.6);
+      transition: color 0.2s ease;
     }
 
-    img {
-      height: 40%;
-      width: 40%;
-      align-self: center;
-      text-align: center;
+    .devcontact:hover {
+      color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .footer-container {
+        flex-direction: column;
+        text-align: center;
+        padding: 2rem 1rem;
+      }
+      .devs {
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+      .logo-area {
+        margin-right: 0;
+      }
     }
   `]
 })

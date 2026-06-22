@@ -35,36 +35,51 @@ import { User, UserService } from '../../core/services/user.service';
       display: block;
     }
     .sidebar {
-      width: 250px;
+      width: 260px;
       height: 100%;
-      background-color: #f8f9fa;
-      padding: 2rem 1rem;
-      border-right: 1px solid #ddd;
-      min-height: 100%;
+      background: rgba(10, 10, 10, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 2.5rem 1.25rem;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      min-height: calc(100vh - 70px);
       box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
     }
     .menu {
       list-style: none;
       padding: 0;
       margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
     }
     .menu-item {
       display: block;
-      padding: 0.75rem 1rem;
-      color: #333;
+      padding: 0.85rem 1.25rem;
+      color: rgba(255, 255, 255, 0.75);
       text-decoration: none;
-      border-radius: 4px;
-      margin-bottom: 0.5rem;
-      transition: all 0.2s;
+      border-radius: 12px;
+      font-family: 'Garamond', Times, serif;
+      font-size: 1.15rem;
+      font-weight: 500;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      border-left: 3px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
     }
     .menu-item:hover {
-      background-color: #e9ecef;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      transform: translateX(4px);
+      border-left-color: rgba(255, 255, 255, 0.4);
     }
     .menu-item.active {
-      background-color: #e9ecef;
+      background-color: rgba(255, 255, 255, 0.15);
       font-weight: bold;
-      color: #007bff;
-      border-left: 4px solid #007bff;
+      color: #ffffff;
+      border-left-color: #ffffff;
+      box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
     }
   `]
 })
