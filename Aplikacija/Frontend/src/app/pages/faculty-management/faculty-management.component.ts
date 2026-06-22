@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, WritableSignal, Signal } from '@angular/core';
+import { Component, inject, OnInit, signal, WritableSignal, Signal, afterNextRender, viewChild, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FacultyService, Faculty } from '../../core/services/faculty.service';
@@ -6,6 +6,7 @@ import { HeaderComponent } from '../../shared/components/header.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { AuthService, User as AuthUser } from '../../core/services/auth.service';
 import { FooterComponent } from "../../shared/components/footer.component";
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-faculty-management',
@@ -19,12 +20,19 @@ export class FacultyManagementComponent implements OnInit {
   public authService = inject(AuthService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
+  private http = inject(HttpClient);
 
   faculties: Signal<Faculty[]> = this.facultyService.faculties;
   errorMessage: WritableSignal<string> = signal('');
   showAddForm: WritableSignal<boolean> = signal(false);
   facultyForm: FormGroup;
   currentUser: Signal<AuthUser | null> = this.authService.user;
+
+  // Leaflet map
+  mapContainer = viewChild<ElementRef>('mapContainer');
+  private leafletMap: any;
+  private leafletMarker: any;
+  private L: any;
 
   // Sigurno brisanje modal
   showDeleteModal: WritableSignal<boolean> = signal(false);
@@ -53,6 +61,26 @@ export class FacultyManagementComponent implements OnInit {
     this.domainForm = this.fb.group({
       newDomain: ['', [Validators.required, Validators.pattern(/^[a-z0-9.-]+\.[a-z]{2,}$/)]]
     });
+
+    afterNextRender(async () => {
+      this.L = await import('leaflet');
+      const iconUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png';
+      const shadowUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png';
+      const iconRetinaUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png';
+      
+      this.L.Marker.prototype.options.icon = this.L.icon({
+        iconUrl,
+        shadowUrl,
+        iconRetinaUrl,
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        tooltipAnchor: [16, -28],
+        shadowSize: [41, 41]
+      });
+
+      this.initMap();
+    });
   }
 
   ngOnInit(): void {
@@ -67,10 +95,87 @@ export class FacultyManagementComponent implements OnInit {
     });
   }
 
+  initMap(): void {
+    const container = this.mapContainer()?.nativeElement;
+    if (!container) return;
+
+    // Centriramo na Srbiju sa zoom nivoom 7
+    this.leafletMap = this.L.map(container).setView([44.0165, 21.0059], 7);
+
+    this.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(this.leafletMap);
+
+    this.leafletMarker = this.L.marker([44.0165, 21.0059], { draggable: true }).addTo(this.leafletMap);
+
+    this.leafletMap.on('click', (e: any) => {
+      const latlng = e.latlng;
+      this.leafletMarker.setLatLng(latlng);
+      this.reverseGeocode(latlng.lat, latlng.lng);
+    });
+
+    this.leafletMarker.on('dragend', (e: any) => {
+      const latlng = this.leafletMarker.getLatLng();
+      this.reverseGeocode(latlng.lat, latlng.lng);
+    });
+  }
+
+  reverseGeocode(lat: number, lng: number): void {
+    this.http.get<any>(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`).subscribe({
+      next: (data) => {
+        if (data && data.address) {
+          const city = data.address.city || data.address.town || data.address.village || data.address.municipality || '';
+          const road = data.address.road || '';
+          const houseNumber = data.address.house_number || '';
+          const address = road ? (houseNumber ? `${road} ${houseNumber}` : road) : '';
+          
+          this.facultyForm.patchValue({
+            city: city,
+            address: address
+          });
+        }
+      },
+      error: (err) => {
+        console.error('Greška pri reverse geocoding-u:', err);
+      }
+    });
+  }
+
+  geocodeAddress(): void {
+    const city = this.facultyForm.get('city')?.value;
+    const address = this.facultyForm.get('address')?.value;
+    if (!city && !address) return;
+
+    const query = [address, city].filter(Boolean).join(', ');
+    this.http.get<any[]>(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`).subscribe({
+      next: (data) => {
+        if (data && data.length > 0) {
+          const lat = parseFloat(data[0].lat);
+          const lon = parseFloat(data[0].lon);
+          if (this.leafletMap && this.leafletMarker) {
+            const latlng = [lat, lon];
+            this.leafletMap.setView(latlng, 16);
+            this.leafletMarker.setLatLng(latlng);
+          }
+        }
+      },
+      error: (err) => {
+        console.error('Greška pri geocoding-u:', err);
+      }
+    });
+  }
+
   toggleAddForm(): void {
     this.showAddForm.update(v => !v);
     if (!this.showAddForm()) {
       this.facultyForm.reset();
+    } else {
+      setTimeout(() => {
+        if (this.leafletMap) {
+          this.leafletMap.invalidateSize();
+        }
+      }, 100);
     }
   }
 

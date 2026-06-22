@@ -1,3 +1,5 @@
+@import url('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+
 .background-image {
   position: fixed;
   top: 0;
@@ -204,6 +206,10 @@ p {
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     padding-bottom: 1rem;
   }
+}
+
+.map-container {
+  z-index: 10;
 }
 
 .form-group {
