@@ -55,9 +55,13 @@ export class PostService {
         return this.http.get<{ message: string, posts: Post[] }>(`${this.apiUrl}/getuserposts/${userID}`, { withCredentials: true });
     }
 
-    changeDescription(postID: string, newDescription: string): Observable<{ message: string, post: Post}> {
-        return this.http.post<{ message: string, post: Post }>(`${this.apiUrl}/changedescription`, { postID, newDescription }, { withCredentials: true }).pipe(
-            tap(res => this.updatePostInList(res.post))
+    editPost(formData: FormData): Observable<{ message: string, post: Post}> {
+        return this.http.post<{ message: string, post: Post }>(
+            `${this.apiUrl}/editpost`,
+            formData,
+            { withCredentials: true }
+        ).pipe(
+            tap(res => this._selectedPost.set(res.post))
         );
     }
 

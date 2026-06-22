@@ -50,26 +50,45 @@ const createPost = async (req, res) => {
 
 // ova realno da se promeni samo u editPost da bude jedna fja za title description i imageUrl, umesto da ima tri zasebne fje
 
-const changeDescription = async (req, res) => {
+const editPost = async (req, res) => {
     try {
-        const {postID, newDescription} = req.body;
-        const userID = req.user._id;
+        const {postID, title, description} = req.body;
 
-        if (!postID || !newDescription) {
+        if (!postID || !description || !title) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
-        const existingPost = await Post.findOne({ _id: postID, userID });
-        // jel ima neki razlog zasto tazis post preko title umesto preko _id?
-
-        if (!existingPost) {
-            return res.status(400).json({ message: `Objava ne postoji.` });
+        const currentPost = await Post.findById(postID);
+        if (!currentPost) {
+            return res.status(400).json({ message: 'Objava ne postoji.' });
         }
 
-        existingPost.description = newDescription;
-        existingPost.save();
+        let imageUrl = currentPost.imageUrl;
 
-        res.status(201).json({ message: 'Uspesno promenjena deskripcija.', post: existingPost});
+        if (req.file) {
+            try {
+                const uploadResult = await uploadToCloudinary(req.file.buffer, {
+                    folder: 'posts',
+                    width: 800,
+                    height: 600,
+                    crop: 'fill',
+                    gravity: 'auto',
+                    fetch_format: 'auto',
+                    quality: 'auto'
+                });
+                imageUrl = uploadResult.secure_url;
+            } catch (uploadError) {
+                return res.status(500).json({ message: 'Greška prilikom otpremanja slike na Cloudinary.', error: uploadError.message });
+            }
+        }
+        
+        const post = await Post.findByIdAndUpdate(
+            postID,
+            { imageUrl: imageUrl, title: title, description: description },
+            { new: true }
+        );
+
+        res.status(201).json({ message: 'Uspesno promenjena deskripcija.', post: post});
     }
     catch (error) {
         res.status(500).json({ message: 'Greska prilikom menjanja deskripcije. ', error: error.message });
@@ -185,4 +204,4 @@ const setAsFound = async (req, res) => {
     }
 }
 
-export {createPost, changeDescription, deletePost, getAllPosts, setAsFound, getUserPosts};
+export {createPost, editPost, deletePost, getAllPosts, setAsFound, getUserPosts};

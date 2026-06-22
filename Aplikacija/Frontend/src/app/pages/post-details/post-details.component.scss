@@ -60,6 +60,34 @@
     gap: 1.25rem;
 }
 
+.title-editbtn {
+    display: flex;
+    flex-direction: row;
+    margin: 0;
+    padding: 0;
+}
+
+.edit-btn {
+    margin-left: auto;
+    width: 130px;
+    padding: 10px 18px;
+    border-radius: 50px;
+    font-family: 'Garamond', Times, serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+    text-align: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: #ffffff;
+    }
+}
+
 .post-title {
     margin: 0;
     font-size: 2.4rem;
@@ -450,5 +478,123 @@
 
 button:disabled {
     opacity: 0.4;
+    cursor: not-allowed;
+}
+
+
+
+
+.overlay {
+    z-index: 1000;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.25s ease-out;
+}
+
+.edit-form {
+    background: rgba(15, 15, 15, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    width: 100%;
+    max-width: 450px;
+    animation: scaleUp 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #555;
+}
+
+input[type="text"], textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+input:focus, textarea:focus {
+    border-color: #4a90e2;
+    outline: none;
+}
+
+/* Drag and Drop Zona */
+.drop-zone {
+    width: 100%;
+    height: 180px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.03);
+    transition: all 0.25s ease;
+    color: rgba(255, 255, 255, 0.6);
+    position: relative;
+    box-sizing: border-box;
+  
+    &:hover, &.drop-zone--hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: #ffffff;
+      color: #ffffff;
+      transform: scale(1.02);
+    }
+}
+  
+.drop-text {
+    font-family: 'Garamond', Times, serif;
+    font-size: 1.1rem;
+}
+  
+.image-preview {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 10px;
+    object-fit: contain;
+}
+  
+/* Validacija i dugme */
+.error {
+    color: #ff3860;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+button {
+    width: 100%;
+    background-color: #4a90e2;
+    color: white;
+    border: none;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:disabled {
+    background-color: #cccccc;
     cursor: not-allowed;
 }

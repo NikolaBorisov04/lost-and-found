@@ -6,7 +6,7 @@ import { FooterComponent } from '../../shared/components/footer.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { User, UserService } from '../../core/services/user.service';
 import { Comment as PostComment, CommentService } from '../../core/services/comment.service';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { RouterLink } from "@angular/router";
 
@@ -15,7 +15,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-post-details',
   standalone: true,
-  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, RouterLink, CommonModule],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, RouterLink, CommonModule, ReactiveFormsModule],
   templateUrl: './post-details.component.html',
   styleUrl: './post-details.component.scss',
 })
@@ -25,6 +25,7 @@ export class PostDetailsComponent implements OnInit {
   private postService = inject(PostService);
   private userService = inject(UserService);
   private commentService = inject(CommentService);
+  private fb = inject(FormBuilder);
 
   currentUser = this.authServicePrivate.user;
   post = this.postService.selectedPost;
@@ -39,6 +40,13 @@ export class PostDetailsComponent implements OnInit {
 
   mapCommentUser = signal<Map<string,User>>(new Map<string,User>());
 
+  showEditForm = signal<boolean>(false);
+  file = signal<File | null>(null);
+  isHovered = signal<boolean>(false);
+  imagePreview = signal<string | ArrayBuffer | null>(null);
+  editForm!: FormGroup;
+  errorMessage = signal('');
+
   defaultPfp = 'https://res.cloudinary.com/dduuftifj/image/upload/v1781659053/default-profile_xb2wwu.png';
   defaultPostImg = '../../media/post-img-alt.png';
 
@@ -47,6 +55,11 @@ export class PostDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.getAuthor();
     this.loadMap();
+    this.editForm = this.fb.group({
+      title: ['', [Validators.required, Validators.minLength(3)]],
+      description: ['', [Validators.required]],
+      image: [null, [Validators.required]]
+    });
   }
   // Ovo ti je cistije umesto da imas detectChanges()
   getAuthor(): void {
@@ -165,5 +178,75 @@ export class PostDetailsComponent implements OnInit {
   onImageError(event: Event): void {
     const element = event.target as HTMLImageElement;
     element.src = this.defaultPostImg;
+  }
+
+  toggleEditForm(): void {
+    this.showEditForm.set(!this.showEditForm());
+  }
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    this.isHovered.set(true);
+  }
+
+  onDragLeave() {
+    this.isHovered.set(false);
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    this.isHovered.set(false);
+
+    const files = event.dataTransfer?.files;
+    if (files && files.length > 0)
+        this.handleFile(files[0]);
+  }
+
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.handleFile(input.files[0]);
+    }
+  }
+
+  handleFile(file: File) {
+    if (!file.type.startsWith('image/')) {
+      alert('Dozvoljene su samo slike!');
+      return;
+    }
+
+    this.editForm.patchValue({ image: file });
+    this.editForm.get('image')?.updateValueAndValidity();
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.imagePreview.set(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  submitChanges(): void {
+    if (this.editForm.valid) {
+      this.errorMessage.set('');
+      
+      const formData = new FormData();
+      formData.append('title', this.editForm.get('title')?.value);
+      formData.append('description', this.editForm.get('description')?.value);
+      formData.append('image', this.editForm.get('image')?.value);
+      formData.append('postID', this.post()?._id!);
+
+      console.log('Podaci spremni za backend:', this.editForm.value);
+
+      this.postService.editPost(formData).subscribe({
+        next: (response) => {
+          console.log(response.message);
+          this.toggleEditForm();
+        },
+        error: (err) => {
+          console.error('Error editing post: ' + err);
+          this.errorMessage.set('Nastala je greska.');
+        }
+      })
+    }
   }
 }
