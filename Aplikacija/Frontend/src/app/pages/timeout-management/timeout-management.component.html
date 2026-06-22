@@ -1,159 +1,164 @@
-<app-header></app-header>
+<div class="background-image"></div>
+<div class="home-container">
+  <app-header></app-header>
 
-<div class="main-container" style="display: flex; min-height: 80vh;">
-  <app-sidebar></app-sidebar>
-  
-  <div class="content-area" style="flex: 1; padding: 20px;">
-    <div class="management-container" style="background: white; border-radius: 8px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-      <h2>Upravljanje zabranama i privremenim utišavanjem (Timeout &amp; Ban)</h2>
-      <p style="color: #666; margin-bottom: 20px;">Pretražite korisnike portala i primenite restrikcije zbog neadekvatnog ponašanja.</p>
+  <div class="main-content">
+    <app-sidebar></app-sidebar>
+    
+    <div class="content">
+      <div class="management-container">
+        <h2>Upravljanje zabranama i privremenim utišavanjem (Timeout &amp; Ban)</h2>
+        <p class="subtitle">Pretražite korisnike portala i primenite restrikcije zbog neadekvatnog ponašanja.</p>
 
-      @if (successMessage()) {
-        <div class="alert alert-success" style="background-color: #d4edda; color: #155724; padding: 12px; border-radius: 4px; margin-bottom: 15px;">
-          ✓ {{ successMessage() }}
-        </div>
-      }
-
-      @if (errorMessage()) {
-        <div class="alert alert-danger" style="background-color: #f8d7da; color: #721c24; padding: 12px; border-radius: 4px; margin-bottom: 15px;">
-          ⚠️ {{ errorMessage() }}
-        </div>
-      }
-
-      <div style="display: flex; gap: 20px;">
-        <!-- User selection column -->
-        <div style="flex: 1; border-right: 1px solid #eee; padding-right: 20px;">
-          <input 
-            type="text" 
-            [ngModel]="searchTerm()" 
-            (ngModelChange)="searchTerm.set($event)"
-            placeholder="Pretraži po korisničkom imenu ili email-u..." 
-            style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 15px;"
-          />
-
-          <div class="user-list" style="max-height: 400px; overflow-y: auto;">
-            @for (user of filteredUsers(); track user._id) {
-              <div 
-                (click)="selectUser(user)" 
-                [style.background-color]="selectedUser()?._id === user._id ? '#e6f7ff' : 'transparent'"
-                style="padding: 10px; border-bottom: 1px solid #f0f0f0; cursor: pointer; border-radius: 4px; transition: background 0.2s;"
-              >
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div>
-                    <strong>{{ user.username }}</strong>
-                    <div style="font-size: 0.85em; color: #666;">{{ user.email }}</div>
-                  </div>
-                  <div>
-                    @if (user.isBanned) {
-                      <span style="background-color: #f5222d; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75em; font-weight: bold; margin-right: 5px;">BAN</span>
-                    }
-                    @if (isUserTimedOut(user)) {
-                      <span style="background-color: #fa8c16; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">TIMEOUT</span>
-                    }
-                  </div>
-                </div>
-              </div>
-            } @empty {
-              <p style="color: #999; text-align: center;">Nema pronađenih korisnika.</p>
-            }
+        @if (successMessage()) {
+          <div class="alert alert-success">
+            ✓ {{ successMessage() }}
           </div>
-        </div>
+        }
 
-        <!-- Restriction details & forms column -->
-        <div style="flex: 1.5; padding-left: 10px;">
-          @if (selectedUser(); as user) {
-            <div style="border: 1px solid #e8e8e8; border-radius: 8px; padding: 15px;">
-              <h3 style="margin-top: 0;">Korisnik: {{ user.username }}</h3>
-              <p><strong>Email:</strong> {{ user.email }}</p>
-              <p><strong>Uloga:</strong> <span style="text-transform: uppercase; font-weight: bold; color: #1890ff;">{{ user.rank }}</span></p>
+        @if (errorMessage()) {
+          <div class="alert alert-danger">
+            ⚠️ {{ errorMessage() }}
+          </div>
+        }
 
-              <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;" />
+        <div class="management-grid">
+          <!-- User selection column -->
+          <div class="user-selection-col">
+            <input 
+              type="text" 
+              [ngModel]="searchTerm()" 
+              (ngModelChange)="searchTerm.set($event)"
+              placeholder="Pretraži po korisničkom imenu ili email-u..." 
+              class="search-input"
+            />
 
-              <!-- Ban Status -->
-              <div style="margin-bottom: 25px;">
-                <h4>Trajni Ban</h4>
-                <p style="color: #666; font-size: 0.9em;">
-                  Banovanje će odmah onemogućiti korisnika da se uloguje na portal.
-                </p>
-                <div style="display: flex; align-items: center; gap: 10px;">
-                  <span [style.color]="user.isBanned ? '#cf1322' : '#389e0d'" style="font-weight: bold;">
-                    Status: {{ user.isBanned ? 'TRAJNO BANOVAN' : 'AKTIVAN NALOG' }}
-                  </span>
-                  <button 
-                    (click)="toggleBan()" 
-                    [style.background-color]="user.isBanned ? '#52c41a' : '#ff4d4f'"
-                    style="color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;"
-                    [disabled]="isLoading()"
-                  >
-                    {{ user.isBanned ? 'Odbanuj Korisnika' : 'Banuj Korisnika' }}
-                  </button>
+            <div class="user-list">
+              @for (user of filteredUsers(); track user._id) {
+                <div 
+                  (click)="selectUser(user)" 
+                  [class.selected]="selectedUser()?._id === user._id"
+                  class="user-item"
+                >
+                  <div class="user-item-content">
+                    <div class="user-info">
+                      <strong class="username">{{ user.username }}</strong>
+                      <div class="user-email">{{ user.email }}</div>
+                    </div>
+                    <div class="badge-container">
+                      @if (user.isBanned) {
+                        <span class="badge badge-ban">BAN</span>
+                      }
+                      @if (isUserTimedOut(user)) {
+                        <span class="badge badge-timeout">TIMEOUT</span>
+                      }
+                    </div>
+                  </div>
                 </div>
-              </div>
+              } @empty {
+                <p class="no-users">Nema pronađenih korisnika.</p>
+              }
+            </div>
+          </div>
 
-              <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;" />
+          <!-- Restriction details & forms column -->
+          <div class="details-col">
+            @if (selectedUser(); as user) {
+              <div class="user-details-card">
+                <h3 class="details-header">Korisnik: {{ user.username }}</h3>
+                <div class="user-meta">
+                  <p><strong>Email:</strong> {{ user.email }}</p>
+                  <p><strong>Uloga:</strong> <span class="role-badge">{{ user.rank }}</span></p>
+                </div>
 
-              <!-- Timeout Status & Form -->
-              <div>
-                <h4>Privremeno Utišavanje (Timeout)</h4>
-                @if (isUserTimedOut(user)) {
-                  <div style="background-color: #fffbe6; border: 1px solid #ffe58f; padding: 10px; border-radius: 4px; margin-bottom: 15px;">
-                    <p style="margin: 0 0 5px 0; color: #d46b08; font-weight: bold;">⚠️ KORISNIK JE UTIŠAN</p>
-                    <p style="margin: 0 0 5px 0;"><strong>Ističe:</strong> {{ user.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}</p>
-                    <p style="margin: 0;"><strong>Razlog:</strong> {{ user.timeoutReason }}</p>
+                <hr class="divider" />
+
+                <!-- Ban Status -->
+                <div class="restriction-section">
+                  <h4>Trajni Ban</h4>
+                  <p class="section-desc">
+                    Banovanje će odmah onemogućiti korisnika da se uloguje na portal.
+                  </p>
+                  <div class="action-row">
+                    <span [class.banned-text]="user.isBanned" [class.active-text]="!user.isBanned" class="status-text">
+                      Status: {{ user.isBanned ? 'TRAJNO BANOVAN' : 'AKTIVAN NALOG' }}
+                    </span>
                     <button 
-                      (click)="liftTimeout()" 
-                      style="background-color: #1890ff; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-top: 10px; font-weight: bold;"
+                      (click)="toggleBan()" 
+                      [class.btn-unban]="user.isBanned"
+                      [class.btn-ban]="!user.isBanned"
+                      class="btn"
                       [disabled]="isLoading()"
                     >
-                      Ukloni Timeout Pre Vremena
+                      {{ user.isBanned ? 'Odbanuj Korisnika' : 'Banuj Korisnika' }}
                     </button>
                   </div>
-                } @else {
-                  <p style="color: #52c41a; font-weight: bold; margin-bottom: 15px;">✓ Korisnik trenutno nema aktivna vremenska ograničenja.</p>
-                }
+                </div>
 
-                <form [formGroup]="timeoutForm" (ngSubmit)="onTimeoutSubmit()" style="display: flex; flex-direction: column; gap: 10px;">
-                  <div style="display: flex; flex-direction: column; gap: 5px;">
-                    <label for="duration"><strong>Trajanje ograničenja (u satima):</strong></label>
-                    <input 
-                      id="duration" 
-                      type="number" 
-                      formControlName="durationInHours" 
-                      style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 100px;"
-                    />
-                  </div>
+                <hr class="divider" />
 
-                  <div style="display: flex; flex-direction: column; gap: 5px;">
-                    <label for="reason"><strong>Razlog utišavanja:</strong></label>
-                    <textarea 
-                      id="reason" 
-                      formControlName="reason" 
-                      rows="3" 
-                      placeholder="Npr. Neprikladno ponašanje u komentarima"
-                      style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; resize: vertical;"
-                    ></textarea>
-                  </div>
+                <!-- Timeout Status & Form -->
+                <div class="restriction-section">
+                  <h4>Privremeno Utišavanje (Timeout)</h4>
+                  @if (isUserTimedOut(user)) {
+                    <div class="timeout-alert">
+                      <p class="timeout-header">⚠️ KORISNIK JE UTIŠAN</p>
+                      <p><strong>Ističe:</strong> {{ user.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}</p>
+                      <p><strong>Razlog:</strong> {{ user.timeoutReason }}</p>
+                      <button 
+                        (click)="liftTimeout()" 
+                        class="btn btn-lift-timeout"
+                        [disabled]="isLoading()"
+                      >
+                        Ukloni Timeout Pre Vremena
+                      </button>
+                    </div>
+                  } @else {
+                    <p class="active-text text-bold">✓ Korisnik trenutno nema aktivna vremenska ograničenja.</p>
+                  }
 
-                  <button 
-                    type="submit" 
-                    [disabled]="timeoutForm.invalid || isLoading()" 
-                    style="background-color: #fa8c16; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 5px;"
-                  >
-                    Postavi Timeout
-                  </button>
-                </form>
+                  <form [formGroup]="timeoutForm" (ngSubmit)="onTimeoutSubmit()" class="timeout-form">
+                    <div class="form-group">
+                      <label for="duration"><strong>Trajanje ograničenja (u satima):</strong></label>
+                      <input 
+                        id="duration" 
+                        type="number" 
+                        formControlName="durationInHours" 
+                        class="duration-input"
+                      />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="reason"><strong>Razlog utišavanja:</strong></label>
+                      <textarea 
+                        id="reason" 
+                        formControlName="reason" 
+                        rows="3" 
+                        placeholder="Npr. Neprikladno ponašanje u komentarima"
+                        class="reason-textarea"
+                      ></textarea>
+                    </div>
+
+                    <button 
+                      type="submit" 
+                      [disabled]="timeoutForm.invalid || isLoading()" 
+                      class="btn btn-submit-timeout"
+                    >
+                      Postavi Timeout
+                    </button>
+                  </form>
+                </div>
+
               </div>
-
-            </div>
-          } @else {
-            <div style="border: 1px dotted #ccc; height: 300px; display: flex; align-items: center; justify-content: center; color: #999;">
-              Izaberite korisnika iz liste sa leve strane da biste upravljali restrikcijama.
-            </div>
-          }
+            } @else {
+              <div class="placeholder-box">
+                Izaberite korisnika iz liste sa leve strane da biste upravljali restrikcijama.
+              </div>
+            }
+          </div>
         </div>
       </div>
     </div>
   </div>
+  <app-footer></app-footer>
 </div>
-
-<app-footer></app-footer>
