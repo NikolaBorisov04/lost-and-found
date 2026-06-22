@@ -255,4 +255,19 @@ export class PostDetailsComponent implements OnInit {
       })
     }
   }
+
+  toggleItemFound() {
+    const currentPost = this.post();
+    const postAuthor = this.author();
+    if (currentPost && postAuthor) {
+      this.postService.setAsFound(currentPost._id, postAuthor._id).subscribe({
+        next: (response) => {
+          console.log(response.message);
+        },
+        error: (err) => {
+          console.error('Error marking post as found: ' + err);
+        }
+      });
+    }
+  }
 }

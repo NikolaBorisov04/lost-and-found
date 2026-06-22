@@ -11,8 +11,12 @@
             <div class="details">
                 <div class="title-editbtn">
                     <h2 class="post-title">{{ post()?.title }}</h2>
+                    @if (post()?.itemFound) {
+                        <p class="item-found">&#x2705;</p>
+                    }
                     @if (currentUser()?._id === post()?.userID) {
                         <button class="edit-btn" (click)="toggleEditForm()">✎</button>
+                        <button [ngClass]="this.post()?.itemFound ? 'uncheck' : 'check'" (click)="toggleItemFound()">✓</button>
                     }
                 </div>
                 <div class="author" routerLink="/user-profile/other" (click)="selectAuthor()">
