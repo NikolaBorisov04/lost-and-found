@@ -540,10 +540,16 @@ label {
 
 input[type="text"], textarea {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    padding: 7px;
+    padding-top: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 20px;
     box-sizing: border-box;
+    font-family: 'Garamond', Times, serif;
+    font-size: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    color:  rgba(255, 255, 255, 0.6);
+    font-weight: 500;
 }
 
 input:focus, textarea:focus {
@@ -596,16 +602,28 @@ input:focus, textarea:focus {
     margin-top: 5px;
 }
 
-.submit, .cancel {
-    width: 100%;
-    background-color: #4a90e2;
-    color: white;
-    border: none;
-    padding: 14px;
-    font-size: 16px;
-    font-weight: bold;
-    border-radius: 4px;
+.commit, .cancel {
+    width: 40%;
+    padding: 9px 0px;
+    padding-top: 12px;
+    border-radius: 50px;
+    font-size: 120%;
+    font-family: 'Times New Roman', Times, serif;
     cursor: pointer;
+}
+
+.cancel {
+    margin-top: 15px;
+    align-self: center;
+    color: #ffffff;
+    border: 1px solid #ffffff;
+    background: transparent;
+}
+
+.commit {
+    background: #ffffff;
+    border: 1px solid #ffffff;
+    margin-left: 136px;
 }
 
 button:disabled {
