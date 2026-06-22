@@ -171,8 +171,14 @@ export class PostDetailsComponent implements OnInit {
     this.newContent.set('');
   }
 
-  selectUser() {
+  selectAuthor() {
     this.userService.setSelectedUser(this.author());
+  }
+
+  selectUser(user: User | undefined) {
+    if (user !== undefined) {
+      this.userService.setSelectedUser(user);
+    }
   }
 
   onImageError(event: Event): void {

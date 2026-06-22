@@ -15,11 +15,11 @@
                         <button class="edit-btn" (click)="toggleEditForm()">✎</button>
                     }
                 </div>
-                <div class="author">
+                <div class="author" routerLink="/user-profile/other" (click)="selectAuthor()">
                     <div class="pfp-placeholder">
                         <img class="pfp" [src]="author()?.profilePicture" alt="pfp" />
                     </div>
-                    <p class="username" routerLink="/user-profile/other" (click)="selectUser()">{{ author()?.username }}</p>
+                    <p class="username">{{ author()?.username }}</p>
                 </div>
                 <div class="date-placeholder">
                     <div class="created">
@@ -54,17 +54,17 @@
                     @for(comment of comments(); track comment._id) {
                     <div class="comment">
                         <div class="user">
-                            <div class="user-pfp-placeholder">
+                            <div class="user-pfp-placeholder"  routerLink="/user-profile/other" (click)="selectUser(mapCommentUser().get(comment._id))">
                                 <img class="user-pfp" [src]="mapCommentUser().get(comment._id)?.profilePicture || defaultPfp" alt="pfp" />
                             </div>
-                            <p class="user-name">{{ mapCommentUser().get(comment._id)?.username }}</p>
+                            <p class="user-name" routerLink="/user-profile/other" (click)="selectUser(mapCommentUser().get(comment._id))">{{ mapCommentUser().get(comment._id)?.username }}</p>
                             <p class="edited-comment">Last modified:</p>
                             <p class="comment-date">{{ comment.updatedAt.slice(0,10) }}</p>
                             <p class="comment-time">{{ comment.updatedAt.slice(11,16)}}</p>
                         </div>
                         <div class="content-placeholder">
                             <p class="content">{{ comment.content }}</p>
-                            @if (author()?._id === mapCommentUser().get(comment._id)?._id) {
+                            @if (currentUser()?._id === mapCommentUser().get(comment._id)?._id) {
                                 <div class="buttons">
                                     <button class="toggle" (click)="toggleEditInput(); setEditingComment(comment._id); resetNewContent()" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">✎</button>
                                     <button class="delete" (click)="deleteComment(comment._id)" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">×</button>
