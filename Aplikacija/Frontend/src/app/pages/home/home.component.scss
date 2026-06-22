@@ -74,8 +74,10 @@
 }
 
 .content {
+  display: flex;
   flex: 1;
   padding: 2rem;
+  flex-direction: column;
 }
 
 h1 {
@@ -87,7 +89,6 @@ h1 {
 }
 
 .filter-search {
-  padding: 10px;
   display: flex;
   flex-direction: row;
 }
@@ -97,15 +98,21 @@ h1 {
   padding: 5px;
   display: flex;
   justify-content: center;
-  width: 80%;
+  width: 70%;
+}
+
+.search-form {
+  width: 100%;
 }
 
 .searchbar {
   margin: 0;
   border: 1px solid black;
-  border-radius: 10px;
+  border-radius: 20px;
   width: 100%;
   padding: 5px;
+  padding-left: 10px;
+  padding-right: 10px;
 }
 
 .filter-container {
@@ -113,18 +120,32 @@ h1 {
   padding: 5px;
   display: flex;
   justify-content: center;
-  width: 20%;
+  width: fit-content;
+  margin-left: auto;
 }
 
 .dropdown-content {
   display: flex;
   flex-direction: column;
   position: absolute;
-  margin-top: 30px;
+  margin-top: 0px;
   background-color: #f1f1f1;
-  min-width: 160px;
-  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  width: fit-content;
   z-index: 1;
+  padding: 7px;
+  padding-top: 35px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  border: 1px solid rgb(50, 50, 50);
+}
+
+label {
+  width: 100%;
+  font-size: 85%;
+  font-weight: 500;
+  margin-bottom: 2px;
+  text-align: center;
 }
 
 .hidden {
@@ -144,6 +165,17 @@ label:hover {
 //   padding: 5px;
 // }
 
+.dropbtn {
+  width: 130px;
+  padding-left: 8px;
+  padding-right: 8px;
+  background-color: whitesmoke;
+  border: 1px solid black;
+  border-radius: 20px;
+  font-weight: 500;
+  z-index: 2;
+}
+
 .post-list-container {
   display: flex;
   flex-direction: column;
@@ -151,51 +183,82 @@ label:hover {
 
 .post-container {
   padding: 20px;
+  padding-top: 15px;
+  padding-bottom: 10px;
   border: 2px solid black;
   border-radius: 40px;
   cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.post-container:hover {
+  box-shadow: 1px 3px 1px 6px rgba(143, 142, 142, 0.476);
 }
 
 .title-user-found {
   display: flex;
   flex-direction: row;
-  padding: 10px;
+  padding: 5px;
+  padding-left: 10px;
+  padding-right: 10px;
+  align-items: center;
 }
 
 .post-title {
   margin: 0;
   font-weight: 900;
   font-size: 140%;
+  margin-right: 10px;
+}
+
+.user-div {
+  margin: 0px;
+  padding: 0px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-div:hover {
+  text-decoration: underline;
+  color: rgb(28, 166, 246)
 }
 
 .pfp-placeholder {
   display: flex;
-  height: 30px;
-  width: 30px;
+  height: fit-content;
+  width: fit-content;
   justify-content: center;
+  margin-right: 5px;
+  border: 0px solid white;
+  border-radius: 20px;
 }
 
 .pfp {
-  height: 25px;
-  width: 25px;
+  height: 30px;
+  width: 30px;
   text-align: center;
+  border: 1px solid white;
+  border-radius: 20px;
 }
 
 .user {
   margin: 0;
+  margin-right: 10px;
 }
 
 .item-found {
   margin: 0;
-  font-size: 80%;
-  color: green;
+  font-size: 120%;
 }
 
 .image-description-date {
   height: 150px;
   display: flex;
   flex-direction: row;
-  padding: 10px;
+  padding: 5px;
+  align-items: center;
 }
 
 .image-placeholder {
@@ -208,7 +271,6 @@ label:hover {
 
 img {
   text-align: center;
-  background-image: url('../../media/post-img-alt.png');
 }
 
 .description-date {
@@ -225,13 +287,16 @@ img {
 }
 
 .date-div {
-  padding: 10px;
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
+  flex-direction: column;
+  justify-content: center;
   height: 10%;
+  width: 30%;
+  margin-left: auto;
 }
 
 .date {
   margin: 0;
+  font-size: 75%;
+  text-align: right;
 }

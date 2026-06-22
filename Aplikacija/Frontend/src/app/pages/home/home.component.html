@@ -7,7 +7,7 @@
     <div class="content">
       <div class="filter-search">
         <div class="search-container">
-          <form>    
+          <form class="search-form">    
             <input
               name="searchTerm"
               [ngModel]="searchTerm()"
@@ -33,13 +33,21 @@
           <div class="post-container" routerLink="/post-details" (click)="selectPost(post)">
             <div class="title-user-found">
               <p class="post-title">{{ post.title }}</p>
-              <div class="pfp-placeholder">
-                <img class="pfp" [src]="mapPostUser().get(post._id)?.profilePicture || defaultPfp" alt="pfp"/>
+              <div class="user-div" routerLink="/user-profile/other" (click)="selectUser(mapPostUser().get(post._id))">
+                <div class="pfp-placeholder">
+                  <img class="pfp" [src]="mapPostUser().get(post._id)?.profilePicture || defaultPfp" alt="pfp"/>
+                </div>
+                <p class="user">{{ mapPostUser().get(post._id)?.username }}</p>
               </div>
-              <p class="user" routerLink="/user-profile/other" (click)="selectUser(mapPostUser().get(post._id))">{{ mapPostUser().get(post._id)?.username }}</p>
-              @if(!post.itemFound) {
-                <p class="item-found">item found</p>
+              @if(post.itemFound) {
+                <p class="item-found">&#x2705;</p>
               }
+              <div class="date-div">
+                <p class="date">Created: {{ post.createdAt?.slice(0,10) }} {{ post.createdAt?.slice(11,16) }}</p>
+                @if (post.createdAt !== post.updatedAt) {
+                  <p class="date">Last edited: {{ post.updatedAt?.slice(0,10) }} {{ post.updatedAt?.slice(11,16) }}</p>
+                }
+              </div>
             </div>
             <div class="image-description-date">
               <div class="image-placeholder">
@@ -48,9 +56,6 @@
               <div class="description-date">
                 <div class="description-div">
                   <p>{{ post.description }}</p>
-                </div>
-                <div class="date-div">
-                  <p class="date">{{ post.createdAt?.slice(0,10) }}</p>
                 </div>
               </div>
             </div>
