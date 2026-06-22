@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, WritableSignal, Signal, afterNextRender, viewChild, ElementRef } from '@angular/core';
+import { Component, inject, OnInit, signal, WritableSignal, Signal, afterNextRender, viewChild, ElementRef, NgZone } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FacultyService, Faculty } from '../../core/services/faculty.service';
@@ -6,7 +6,6 @@ import { HeaderComponent } from '../../shared/components/header.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { AuthService, User as AuthUser } from '../../core/services/auth.service';
 import { FooterComponent } from "../../shared/components/footer.component";
-import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-faculty-management',
@@ -20,7 +19,7 @@ export class FacultyManagementComponent implements OnInit {
   public authService = inject(AuthService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
-  private http = inject(HttpClient);
+  private ngZone = inject(NgZone);
 
   faculties: Signal<Faculty[]> = this.facultyService.faculties;
   errorMessage: WritableSignal<string> = signal('');
@@ -67,7 +66,7 @@ export class FacultyManagementComponent implements OnInit {
       const iconUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png';
       const shadowUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png';
       const iconRetinaUrl = 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png';
-      
+
       this.L.Marker.prototype.options.icon = this.L.icon({
         iconUrl,
         shadowUrl,
@@ -78,8 +77,6 @@ export class FacultyManagementComponent implements OnInit {
         tooltipAnchor: [16, -28],
         shadowSize: [41, 41]
       });
-
-      this.initMap();
     });
   }
 
@@ -99,8 +96,8 @@ export class FacultyManagementComponent implements OnInit {
     const container = this.mapContainer()?.nativeElement;
     if (!container) return;
 
-    // Centriramo na Srbiju sa zoom nivoom 7
-    this.leafletMap = this.L.map(container).setView([44.0165, 21.0059], 7);
+    // Centriramo na Srbiju
+    this.leafletMap = this.L.map(container).setView([44, 21], 6);
 
     this.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -111,35 +108,43 @@ export class FacultyManagementComponent implements OnInit {
 
     this.leafletMap.on('click', (e: any) => {
       const latlng = e.latlng;
-      this.leafletMarker.setLatLng(latlng);
-      this.reverseGeocode(latlng.lat, latlng.lng);
+      this.ngZone.run(() => {
+        this.leafletMarker.setLatLng(latlng);
+        this.reverseGeocode(latlng.lat, latlng.lng);
+      });
     });
 
     this.leafletMarker.on('dragend', (e: any) => {
       const latlng = this.leafletMarker.getLatLng();
-      this.reverseGeocode(latlng.lat, latlng.lng);
+      this.ngZone.run(() => {
+        this.reverseGeocode(latlng.lat, latlng.lng);
+      });
     });
   }
 
   reverseGeocode(lat: number, lng: number): void {
-    this.http.get<any>(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`).subscribe({
-      next: (data) => {
-        if (data && data.address) {
-          const city = data.address.city || data.address.town || data.address.village || data.address.municipality || '';
-          const road = data.address.road || '';
-          const houseNumber = data.address.house_number || '';
-          const address = road ? (houseNumber ? `${road} ${houseNumber}` : road) : '';
-          
-          this.facultyForm.patchValue({
-            city: city,
-            address: address
-          });
-        }
-      },
-      error: (err) => {
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`)
+      .then(res => res.json())
+      .then((data) => {
+        this.ngZone.run(() => {
+          if (data && data.address) {
+            const city = data.address.city || data.address.town || data.address.village || data.address.municipality || '';
+            const road = data.address.road || '';
+            const houseNumber = data.address.house_number || '';
+            const address = road ? (houseNumber ? `${road} ${houseNumber}` : road) : '';
+
+            this.facultyForm.patchValue({
+              city: city,
+              address: address
+            });
+            this.facultyForm.markAsDirty();
+            this.facultyForm.updateValueAndValidity();
+          }
+        });
+      })
+      .catch((err) => {
         console.error('Greška pri reverse geocoding-u:', err);
-      }
-    });
+      });
   }
 
   geocodeAddress(): void {
@@ -148,32 +153,42 @@ export class FacultyManagementComponent implements OnInit {
     if (!city && !address) return;
 
     const query = [address, city].filter(Boolean).join(', ');
-    this.http.get<any[]>(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`).subscribe({
-      next: (data) => {
-        if (data && data.length > 0) {
-          const lat = parseFloat(data[0].lat);
-          const lon = parseFloat(data[0].lon);
-          if (this.leafletMap && this.leafletMarker) {
-            const latlng = [lat, lon];
-            this.leafletMap.setView(latlng, 16);
-            this.leafletMarker.setLatLng(latlng);
+    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`)
+      .then(res => res.json())
+      .then((data: any[]) => {
+        this.ngZone.run(() => {
+          if (data && data.length > 0) {
+            const lat = parseFloat(data[0].lat);
+            const lon = parseFloat(data[0].lon);
+            if (this.leafletMap && this.leafletMarker) {
+              const latlng = [lat, lon];
+              this.leafletMap.setView(latlng, 16);
+              this.leafletMarker.setLatLng(latlng);
+            }
           }
-        }
-      },
-      error: (err) => {
+        });
+      })
+      .catch((err) => {
         console.error('Greška pri geocoding-u:', err);
-      }
-    });
+      });
   }
 
   toggleAddForm(): void {
     this.showAddForm.update(v => !v);
     if (!this.showAddForm()) {
       this.facultyForm.reset();
+      if (this.leafletMap && this.leafletMarker) {
+        this.leafletMap.setView([44.0165, 21.0059], 7);
+        this.leafletMarker.setLatLng([44.0165, 21.0059]);
+      }
     } else {
       setTimeout(() => {
-        if (this.leafletMap) {
+        if (this.L && !this.leafletMap) {
+          this.initMap();
+        } else if (this.leafletMap) {
           this.leafletMap.invalidateSize();
+          this.leafletMap.setView([44.0165, 21.0059], 7);
+          this.leafletMarker.setLatLng([44.0165, 21.0059]);
         }
       }, 100);
     }
@@ -217,7 +232,7 @@ export class FacultyManagementComponent implements OnInit {
     if (this.domainForm.invalid || !facultyToUpdate || !facultyToUpdate._id) return;
 
     const newDomain = this.domainForm.value.newDomain.trim();
-    
+
     this.facultyService.addDomain(facultyToUpdate._id, [newDomain]).subscribe({
       next: () => {
         this.closeDomainModal();
