@@ -19,7 +19,7 @@ export const routes: Routes = [
   { path: 'faculty-management', component: FacultyManagementComponent, canActivate: [adminGuard] },
   { path: 'timeout-management', component: TimeoutManagementComponent, canActivate: [moderatorGuard] },
   { path: 'post-details', component: PostDetailsComponent, canActivate: [authGuard]},
-  { path: 'user-profile', component: UserProfile, canActivate: [authGuard]},
+  { path: 'user-profile', children: [{path: 'myself', component: UserProfile}, {path: 'other', component: UserProfile}], canActivate: [authGuard]},
   { path: 'create-post', component: CreatePostComponent, canActivate: [authGuard]},
   { path: '**', redirectTo: '/welcome' }
 ];

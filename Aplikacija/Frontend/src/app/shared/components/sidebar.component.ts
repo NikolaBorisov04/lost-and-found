@@ -1,7 +1,7 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { UserService } from '../../core/services/user.service';
+import { User, UserService } from '../../core/services/user.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -13,7 +13,7 @@ import { UserService } from '../../core/services/user.service';
         <li>
           <a routerLink="/home" class="menu-item" routerLinkActive="active">Početna</a>
         </li>
-        <li><a routerLink="/user-profile" (click)="onMojiOglasi()" class="menu-item" routerLinkActive="active">Moji oglasi</a></li>
+        <li><a routerLink="/user-profile/myself" (click)="onMojiOglasi()" class="menu-item" routerLinkActive="active">Moji oglasi</a></li>
         <li>
           <a routerLink="/create-post" class="menu-item" routerLinkActive="active">Kreiraj oglas</a>
         </li>
@@ -69,16 +69,35 @@ import { UserService } from '../../core/services/user.service';
     }
   `]
 })
-export class SidebarComponent {
+export class SidebarComponent implements OnInit {
   private authService = inject(AuthService);
   private userService = inject(UserService);
 
   me = this.authService.user;
+  me2 = signal<User | null>(null);
 
   isAdmin = computed(() => this.authService.hasRole('admin'));
   isModerator = computed(() => this.authService.hasRole('moderator'));
 
+  ngOnInit() {
+    this.getUser();
+  }
+
+  getUser() {
+    const authUser = this.me();
+    if (authUser) {
+      this.userService.getUserById(authUser._id).subscribe({
+        next: (response) => {
+          this.me2.set(response.user);
+        },
+        error: (err) => {
+          console.error('Error fetching user ' + err);
+        }
+      })
+    }
+  }
+
   onMojiOglasi() {
-    this.userService.setSelectedUser(this.me());
+    this.userService.setSelectedUser(this.me2());
   }
 }

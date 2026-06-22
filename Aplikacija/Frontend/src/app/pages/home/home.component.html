@@ -36,7 +36,7 @@
               <div class="pfp-placeholder">
                 <img class="pfp" [src]="mapPostUser().get(post._id)?.profilePicture || defaultPfp" alt="pfp"/>
               </div>
-              <p class="user" routerLink="/user-profile" (click)="selectUser(mapPostUser().get(post._id))">{{ mapPostUser().get(post._id)?.username }}</p>
+              <p class="user" routerLink="/user-profile/other" (click)="selectUser(mapPostUser().get(post._id))">{{ mapPostUser().get(post._id)?.username }}</p>
               @if(!post.itemFound) {
                 <p class="item-found">item found</p>
               }
