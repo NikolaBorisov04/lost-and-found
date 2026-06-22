@@ -17,7 +17,6 @@ import { User, UserService } from '../../core/services/user.service';
         <li>
           <a routerLink="/create-post" class="menu-item" routerLinkActive="active">Kreiraj oglas</a>
         </li>
-        <li><a href="#" class="menu-item">Pretraži predmete</a></li>
         @if (isAdmin()) {
           <li>
             <a routerLink="/faculty-management" class="menu-item" routerLinkActive="active">Upravljanje fakultetima</a>
