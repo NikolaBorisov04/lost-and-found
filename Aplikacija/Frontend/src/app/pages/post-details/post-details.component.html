@@ -12,7 +12,7 @@
                 <div class="title-editbtn">
                     <h2 class="post-title">{{ post()?.title }}</h2>
                     @if (currentUser()?._id === post()?.userID) {
-                        <button class="edit-btn" (click)="toggleEditForm()">Edit</button>
+                        <button class="edit-btn" (click)="toggleEditForm()">✎</button>
                     }
                 </div>
                 <div class="author">
@@ -64,15 +64,17 @@
                         </div>
                         <div class="content-placeholder">
                             <p class="content">{{ comment.content }}</p>
-                            <div class="buttons">
-                                <button class="toggle" (click)="toggleEditInput(); setEditingComment(comment._id); resetNewContent()" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">edit</button>
-                                <button class="delete" (click)="deleteComment(comment._id)" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">del</button>
-                            </div>
+                            @if (author()?._id === mapCommentUser().get(comment._id)?._id) {
+                                <div class="buttons">
+                                    <button class="toggle" (click)="toggleEditInput(); setEditingComment(comment._id); resetNewContent()" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">✎</button>
+                                    <button class="delete" (click)="deleteComment(comment._id)" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">×</button>
+                                </div>
+                            }
                         </div>
                         @if (showEditInput() && editingComment() === comment._id) {
                             <div class="edit">
                                 <input class="new-content" [ngModel]="newContent()" (ngModelChange)="newContent.set($event)" placeholder="Novi tekst" />
-                                <button class="commit-edit" (click)="editComment(comment._id, newContent()); toggleEditInput(); resetNewContent()" [disabled]="newContent() === ''">snd</button>
+                                <button class="commit-edit" (click)="editComment(comment._id, newContent()); toggleEditInput(); resetNewContent()" [disabled]="newContent() === ''">►</button>
                             </div>
                         }    
                     </div> 
@@ -85,7 +87,7 @@
                         </p>
                     } @else {
                         <input class="new-comment" [ngModel]="newCommentContent()" (ngModelChange)="newCommentContent.set($event)" placeholder="Napisi komentar" [disabled]="showEditInput()" />
-                        <button class="send" (click)="postNewComment(); resetNewCommentContent()" [disabled]="showEditInput() || newCommentContent() === ''">snd</button>
+                        <button class="send" (click)="postNewComment(); resetNewCommentContent()" [disabled]="showEditInput() || newCommentContent() === ''">►</button>
                     }
                 </div>
             </div>
