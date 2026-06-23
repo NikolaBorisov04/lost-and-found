@@ -12,7 +12,7 @@ router.post('/refresh-token', refreshUserToken);
 router.post('/logout', verifyToken, logoutUser);
 router.get('/getuserbyemail/:email', verifyToken, getUserByEmail);
 router.get('/getuserbyid/:id', verifyToken, getUserById);
-router.get('/getall', verifyAdmin, getAllUsers);
+router.get('/getall', verifyModerator, getAllUsers);
 router.post('/setrank', verifyAdmin, setUserRank);
 router.post('/changepassword', verifyToken, changeUserPassword);
 router.post('/changeusername', verifyToken, changeUsername);
