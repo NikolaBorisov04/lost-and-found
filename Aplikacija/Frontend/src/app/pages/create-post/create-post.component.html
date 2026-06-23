@@ -68,7 +68,7 @@
             <div 
               class="upload-dropzone" 
               (click)="triggerFileInput(fileInput)"
-              [class.has-image]="imagePreview"
+              [class.has-image]="imagePreview()"
             >
               <input 
                 #fileInput 
@@ -78,7 +78,7 @@
                 (change)="onFileSelected($event)"
               />
               
-              @if (!imagePreview) {
+              @if (!imagePreview()) {
                 <div class="upload-placeholder">
                   <span class="upload-icon">📸</span>
                   <p class="upload-text">Kliknite ovde da biste izabrali sliku predmeta</p>
@@ -86,7 +86,7 @@
                 </div>
               } @else {
                 <div class="image-preview-container">
-                  <img [src]="imagePreview" alt="Preview" class="image-preview" />
+                  <img [src]="imagePreview()" alt="Preview" class="image-preview" />
                   <button type="button" class="btn-remove" (click)="removeImage($event)">
                     &times;
                   </button>

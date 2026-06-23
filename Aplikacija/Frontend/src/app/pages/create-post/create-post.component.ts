@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -34,7 +34,7 @@ export class CreatePostComponent {
   isLoading = false;
   errorMessage: string | null = null;
   selectedFile: File | null = null;
-  imagePreview: string | null = null;
+  imagePreview = signal<string | null>(null);
 
   constructor() {
     this.postForm = this.fb.group({
@@ -49,7 +49,7 @@ export class CreatePostComponent {
       this.selectedFile = input.files[0];
       const reader = new FileReader();
       reader.onload = () => {
-        this.imagePreview = reader.result as string;
+        this.imagePreview.set(reader.result as string);
       };
       reader.readAsDataURL(this.selectedFile);
     }
@@ -62,7 +62,7 @@ export class CreatePostComponent {
   removeImage(event: Event): void {
     event.stopPropagation();
     this.selectedFile = null;
-    this.imagePreview = null;
+    this.imagePreview.set(null);
   }
 
   onSubmit(): void {
