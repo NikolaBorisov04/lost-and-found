@@ -105,6 +105,10 @@ const deleteFaculty = async (req, res) => {
             return res.status(400).json({ message: 'Korisnik nije admin (nema datu privilegiju).' });
         }
 
+        if (!admin) {
+            return res.status(404).json({ message: 'Korisnik sa tim email-om ne postoji.' });
+        }
+
         const matching = await admin.comparePassword(password);
         if (!matching) {
             return res.status(400).json({ message: 'Pogresna sifra.' });
@@ -142,7 +146,7 @@ const getFacultyById = async (req, res) => {
         res.status(200).json({ message: 'Fakultet je pronadjen', faculty: faculty});
     }
     catch(error) {
-        res.status(500).json({ message: 'Greska pri dobavljanju fakulteta.', error: error});
+        res.status(500).json({ message: 'Greska pri dobavljanju fakulteta.', error: error.message});
     }
 }
 
