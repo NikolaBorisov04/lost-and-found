@@ -65,6 +65,9 @@ export class UserProfile implements OnInit {
 
   isLoading = signal(false);
 
+  showSetRank = signal(false);
+  rankOption = signal('');
+
   isEditedPost(post: Post): boolean {
     return post.createdAt !== post.updatedAt;
   }
@@ -72,6 +75,7 @@ export class UserProfile implements OnInit {
   ngOnInit(): void {
     this.loadPosts();
     this.getFaculty();
+    this.rankOption.set(this.user()?.rank!);
   }
 
   getFaculty(): void {
@@ -251,6 +255,34 @@ export class UserProfile implements OnInit {
         console.error('Error deleting profile' + err);
       }
     });
+  }
+
+  toggleSetRank(): void {
+    this.showSetRank.set(!this.showSetRank());
+  }
+
+  setRankOption(rank: string) {
+    this.rankOption.set(rank);
+  }
+
+  setRank() {
+    this.isLoading.set(true);
+    const currentUser = this.me();
+    const targetUser = this.user();
+    const newRank = this.rankOption();
+    if (currentUser && targetUser) {
+      this.userService.setUserRank(targetUser._id, newRank).subscribe({
+        next: (response) => {
+          console.log(response.message);
+          this.toggleSetRank();
+          this.isLoading.set(false);
+        },
+        error: (err) => {
+          console.error('Error setting user rank: ' + err);
+          this.errorMessage.set('Doslo je do greske.');
+        }
+      });
+    }
   }
 
 }

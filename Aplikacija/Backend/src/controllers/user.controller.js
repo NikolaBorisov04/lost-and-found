@@ -206,9 +206,9 @@ const getAllUsers = async (req, res) => {
 
 const setUserRank = async (req, res) => {
     try {
-        const {email, newRank} = req.body;
+        const {userID, newRank} = req.body;
 
-        if (!email || !newRank) {
+        if (!userID || !newRank) {
             return res.status(400).json({ message: 'Sva polja su neophodna.' });
         }
 
@@ -220,10 +220,10 @@ const setUserRank = async (req, res) => {
         }*/
 
         // Stavio sam ti ovo pod komentar ovo mzd i nije lose da ipak ima vise admina
-        const user = await User.findOne({ email });
+        const user = await User.findById(userID);
 
         if (!user) {
-            return res.status(400).json({ message: `Korisnik ${email} nije pronadjen` });
+            return res.status(400).json({ message: `Korisnik nije pronadjen` });
         }
 
         user.rank = newRank;

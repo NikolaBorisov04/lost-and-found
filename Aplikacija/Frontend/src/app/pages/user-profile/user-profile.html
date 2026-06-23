@@ -14,7 +14,7 @@
                             <div class="pfp-placeholder">
                                 <img class="pfp" [src]="user()?.profilePicture" alt="pfp"/>
                             </div>
-                            <h2 class="username">{{ user()?.username }}</h2>
+                            <h2 class="username">{{ user()?.username }}</h2>   
                         </div>
                         <div class="email-rank-faculty">
                             <div class="email">
@@ -24,6 +24,9 @@
                             <div class="rank">
                                 <p class="rank-title">Rank:</p>
                                 <p class="rank-value">{{ user()?.rank }}</p>
+                                @if (me()?.rank === 'admin' && me()?._id !== user()?._id && user()?.rank !== 'admin') {
+                                    <button class="set-rank-btn" (click)="toggleSetRank()">Promeni rank</button>
+                                }
                             </div>
                             <div class="faculty">
                                 <p class="faculty-title">Fakultet:</p>
@@ -142,5 +145,23 @@
                 </div>
             </div>
         </form>
+    </div>
+}
+
+@if (showSetRank()) {
+    <div class="overlay">
+        <div class="overlay-dialog-rank">
+            <div class="option" [class.selected]="rankOption() === 'user'" (click)="setRankOption('user')">
+                <p class="option-title">User</p>
+            </div>
+            <div class="option" [class.selected]="rankOption() === 'moderator'" (click)="setRankOption('moderator')">
+                <p class="option-title">Moderator</p>
+            </div>
+            <div class="option" [class.selected]="rankOption() === 'admin'" (click)="setRankOption('admin')">
+                <p class="option-title">Admin</p>
+            </div>
+            <button [ngClass]="isLoading() ? 'loading-rank' : 'confirm-rank'" (click)="setRank()" [disabled]="isLoading()">Potvrdi</button>
+            <button class="cancel-rank" (click)="toggleSetRank()" [disabled]="isLoading()">Nazad</button>
+        </div>
     </div>
 }

@@ -497,3 +497,116 @@
   to { transform: scale(1); opacity: 1; }
 }
 
+.option.selected {
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  background-color: rgba(0, 0, 0, 0.288);
+  transform: scale(1.005);
+  transition: all 0.25s ease;
+}
+
+.option {
+  color: #a8a6a6;
+  border: 1px solid #a8a6a6;
+  background-color: rgba(0, 0, 0, 0.288);
+  transform: scale(1);
+  transition: all 0.15s ease;
+  border-radius: 30px;
+  padding: 0px 20px;
+  margin: 5px;
+  cursor: pointer;
+}
+
+.option, .confirm-rank, .cancel-rank {
+  width: 180px;
+  text-align: center;
+}
+
+.confirm-rank {
+  padding: 7px 18px;
+  padding-top: 13px;
+  border-radius: 50px;
+  font-family: 'Garamond', Times, serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #ffffff;
+  color: #111;
+  flex: 1;
+  width: 95%;
+  margin: 5px;
+
+  &:hover:not(:disabled) {
+    background: transparent;
+    color: #ffffff;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: progress;
+  }
+}
+
+.cancel-rank {
+  padding: 7px 18px;
+  padding-top: 13px;
+  border-radius: 50px;
+  font-family: 'Garamond', Times, serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  flex: 1;
+  width: 95%;
+  margin: 5px;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #ffffff;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.overlay-dialog-rank {
+  background: rgba(15, 15, 15, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  padding: 2.5rem;
+  width: fit-content;
+  animation: scaleUp 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+  align-items: center;
+  justify-content: center;
+}
+
+.set-rank-btn {
+  padding: 1px 6px;
+  padding-top: 4px;
+  border-radius: 20px;
+  font-family: 'Garamond', Times, serif;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  margin-bottom: 3px;
+  margin-left: 10px;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #ffffff;
+  }
+}

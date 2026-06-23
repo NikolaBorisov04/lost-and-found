@@ -93,6 +93,16 @@ export class UserService {
         );
     }
 
+    setUserRank(userID: string, newRank: string): Observable<{message: string, user: User}> {
+        return this.http.post<{message: string, user: User}>(
+            `${this.apiUrl}/setrank`,
+            { userID, newRank },
+            { withCredentials: true }
+        ).pipe(
+            tap(res => this.updateUserInList(res.user))
+        );
+    }
+
     private updateUserInList(updatedUser: User): void {
         this._users.update(users => users.map(u => u._id === updatedUser._id ? updatedUser : u));
         if (this._selectedUser()?._id === updatedUser._id) {
