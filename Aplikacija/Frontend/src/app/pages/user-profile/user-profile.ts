@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, computed, inject, signal, PLATFORM_ID } from '@angular/core';
 import { HeaderComponent } from '../../shared/components/header.component';
 import { FooterComponent } from '../../shared/components/footer.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
@@ -9,7 +9,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { forkJoin, of } from 'rxjs';
 import { Faculty, FacultyService } from '../../core/services/faculty.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'app-user-profile',
@@ -23,6 +23,7 @@ export class UserProfile implements OnInit {
   private authService = inject(AuthService);
   private facultyService = inject(FacultyService);
   private router = inject(Router);
+  private platformId = inject(PLATFORM_ID);
 
   user = this.userService.selectedUser;
   faculty = signal<Faculty | null>(null);
@@ -73,6 +74,19 @@ export class UserProfile implements OnInit {
   }
 
   ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      let currentUser = this.user();
+      if (currentUser) {
+        sessionStorage.setItem('selectedUser', JSON.stringify(currentUser));
+      } else {
+        const savedUser = sessionStorage.getItem('selectedUser');
+        if (savedUser) {
+          currentUser = JSON.parse(savedUser);
+          this.userService.setSelectedUser(currentUser);
+        }
+      }
+    }
+
     this.loadPosts();
     this.getFaculty();
     this.rankOption.set(this.user()?.rank!);

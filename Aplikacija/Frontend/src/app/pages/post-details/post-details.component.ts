@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, PLATFORM_ID } from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
 import { PostService } from '../../core/services/post.service';
 import { HeaderComponent } from '../../shared/components/header.component';
@@ -10,7 +10,7 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { Router, RouterLink } from "@angular/router";
 
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'app-post-details',
@@ -27,6 +27,7 @@ export class PostDetailsComponent implements OnInit {
   private commentService = inject(CommentService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private platformId = inject(PLATFORM_ID);
 
   currentUser = this.authServicePrivate.user;
   post = this.postService.selectedPost;
@@ -68,6 +69,19 @@ export class PostDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      let currentPost = this.post();
+      if (currentPost) {
+        sessionStorage.setItem('selectedPost', JSON.stringify(currentPost));
+      } else {
+        const savedPost = sessionStorage.getItem('selectedPost');
+        if (savedPost) {
+          currentPost = JSON.parse(savedPost);
+          this.postService.setSelectedPost(currentPost);
+        }
+      }
+    }
+
     this.getAuthor();
     this.loadMap();
     this.editForm = this.fb.group({

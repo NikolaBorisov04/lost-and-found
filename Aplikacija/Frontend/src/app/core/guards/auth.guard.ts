@@ -2,50 +2,54 @@ import { inject } from '@angular/core';
 import { Router, CanActivateFn } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-export const authGuard: CanActivateFn = () => {
+export const authGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
+
+  await authService.waitForAuthReady();
 
   if (authService.isAuthenticated()) {
     return true;
   }
   
-  router.navigate(['/login']);
-  return false;
+  return router.createUrlTree(['/login']);
 };
 
-export const adminGuard: CanActivateFn = () => {
+export const adminGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
+
+  await authService.waitForAuthReady();
 
   if (authService.isAuthenticated() && authService.hasRole('admin')) {
     return true;
   }
   
-  router.navigate(['/home']);
-  return false;
+  return router.createUrlTree(['/home']);
 };
 
-export const moderatorGuard: CanActivateFn = () => {
+export const moderatorGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
+
+  await authService.waitForAuthReady();
 
   if (authService.isAuthenticated() && authService.hasRole('moderator')) {
     return true;
   }
   
-  router.navigate(['/home']);
-  return false;
+  return router.createUrlTree(['/home']);
 };
 
-export const noAuthGuard: CanActivateFn = () => {
+export const noAuthGuard: CanActivateFn = async () => {
   const authService = inject(AuthService);
   const router = inject(Router);
+
+  await authService.waitForAuthReady();
 
   if (!authService.isAuthenticated()) {
     return true;
   }
   
-  router.navigate(['/home']);
-  return false;
+  return router.createUrlTree(['/home']);
 };

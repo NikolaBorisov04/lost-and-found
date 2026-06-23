@@ -43,6 +43,7 @@ export class AuthService implements OnDestroy {
   });
 
   private refreshTimer?: any;
+  private authPromise: Promise<void> | null = null;
 
   constructor() {}
 
@@ -91,12 +92,21 @@ export class AuthService implements OnDestroy {
       );
   }
 
-  async initializeAuth(): Promise<void> {
-    try {
-      await firstValueFrom(this.refreshAccessToken());
-    } catch {
-      // Ako refresh propadne znaci vec smo se izlogovali pa ce catcherror to da uvati ne mora ovde nista
+  initializeAuth(): Promise<void> {
+    if (!this.authPromise) {
+      this.authPromise = (async () => {
+        try {
+          await firstValueFrom(this.refreshAccessToken());
+        } catch {
+          // Ako refresh propadne znaci vec smo se izlogovali pa ce catcherror to da uvati ne mora ovde nista
+        }
+      })();
     }
+    return this.authPromise;
+  }
+
+  waitForAuthReady(): Promise<void> {
+    return this.initializeAuth();
   }
 
   private handleAuthResponse(response: AuthResponse): void {
