@@ -63,6 +63,10 @@ export class PostDetailsComponent implements OnInit {
     return comment.createdAt !== comment.updatedAt;
   }
 
+  isValid(): boolean {
+    return this.editForm.get('title')?.valid! || this.editForm.get('description')?.valid! || this.editForm.get('image')?.valid!;
+  }
+
   ngOnInit(): void {
     this.getAuthor();
     this.loadMap();
@@ -243,16 +247,29 @@ export class PostDetailsComponent implements OnInit {
   }
 
   submitChanges(): void {
-    if (this.editForm.valid) {
+    const currentPost = this.post();
+    if (this.isValid() && currentPost) {
       this.errorMessage.set('');
       
       const formData = new FormData();
-      formData.append('title', this.editForm.get('title')?.value);
-      formData.append('description', this.editForm.get('description')?.value);
-      formData.append('image', this.editForm.get('image')?.value);
-      formData.append('postID', this.post()?._id!);
+      if (this.editForm.get('title')?.valid) {
+        formData.append('title', this.editForm.get('title')?.value);  
+      }
+      else {
+        formData.append('title', currentPost.title);
+      }
 
-      console.log('Podaci spremni za backend:', this.editForm.value);
+      if (this.editForm.get('description')?.valid) {
+        formData.append('description', this.editForm.get('description')?.value);  
+      }
+      else {
+        formData.append('description', currentPost.description);
+      }
+
+      formData.append('image', this.editForm.get('image')?.value);
+      formData.append('postID', currentPost._id);
+
+      console.log('Podaci spremni za backend:', formData);
 
       this.postService.editPost(formData).subscribe({
         next: (response) => {

@@ -120,21 +120,11 @@
                 <div class="form-group">
                     <label for="title">Naslov</label>
                     <input type="text" id="title" formControlName="title" placeholder="Unesite naslov..." required>
-                    @if (editForm.get('title')?.touched && editForm.get('title')?.invalid) {
-                        <div class="error">
-                            Naslov je obavezan (min. 3 karaktera).
-                        </div>
-                    }
                 </div>
         
                 <div class="form-group">
                     <label for="description">Opis</label>
                     <textarea id="description" formControlName="description" rows="4" placeholder="Unesite opis..." required></textarea>
-                    @if (editForm.get('description')?.touched && editForm.get('description')?.invalid) {
-                        <div class="error">
-                            Opis je obavezan.
-                        </div>
-                    }
                 </div>
         
                 <div class="form-group">
@@ -160,7 +150,7 @@
                     <p class="error">{{ errorMessage() }}</p>
                 }
         
-                <button type="submit" class="commit" [disabled]="editForm.invalid">Sačuvaj</button>
+                <button type="submit" class="commit" [disabled]="!isValid()">Sačuvaj</button>
             </form>
             <button class="cancel" (click)="toggleEditForm(); errorMessage.set('')">Nazad</button>
         </div>
