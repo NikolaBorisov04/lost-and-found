@@ -456,7 +456,7 @@
     gap: 0.5rem;
 }
 
-.toggle, .delete, .send .commit-edit {
+.toggle, .delete, .delete-admin, .send .commit-edit {
     padding: 6px 14px;
     border-radius: 20px;
     font-size: 0.85rem;
@@ -480,6 +480,21 @@
 }
 
 .delete {
+    background: rgba(220, 53, 69, 0.15);
+    border: 1px solid rgba(220, 53, 69, 0.3);
+    color: #ff6b6b;
+    font-size: 150%;
+    padding: 0px 10px;
+    padding-top: 2px;
+
+    &:hover:not(:disabled) {
+        background: #dc3545;
+        color: #ffffff;
+        border-color: #dc3545;
+    }
+}
+
+.delete-admin {
     background: rgba(220, 53, 69, 0.15);
     border: 1px solid rgba(220, 53, 69, 0.3);
     color: #ff6b6b;

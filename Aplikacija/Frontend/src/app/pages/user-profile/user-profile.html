@@ -42,7 +42,7 @@
                 <div class="posts-container">
                     <h4 class="posts-container-title">Objave ovog korisnika</h4>
                     <div class="posts">
-                        @if(posts() === []) {
+                        @if(posts().length === 0) {
                             <p class="no-posts">Nema objava</p>
                         } @else {
                             @for(post of posts(); track post._id) {

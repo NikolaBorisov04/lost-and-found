@@ -74,6 +74,7 @@ const deleteComment = async (req, res) => {
         const commentContent = comment.content;
         const postID = comment.postID;
         const author = await User.findById(comment.userID);
+        const admin = await User.findById(userID);
         //trazimo po ID zato sto u front uvek treba da se uzme lista komentara (i za post i za usera) i onda uvek imamo commentID
         //a po svemu ostalo mogu da se poklapaju komentari
         // bravo be 👍
@@ -82,7 +83,7 @@ const deleteComment = async (req, res) => {
             return res.status(400).json({ message: `Komentar ne postoji.` });
         }
 
-        if (comment.userID.toString() !== userID.toString()) {
+        if (comment.userID.toString() !== userID.toString() && admin.rank !== 'admin') {
             return res.status(403).json({ message: 'Možeš samo brisati svoje komentare.' });
         }
 
@@ -95,7 +96,6 @@ const deleteComment = async (req, res) => {
         if (author.rank !== 'admin') {
             try {
                 const post = await Post.findById(postID);
-                const admin = await User.findById(userID);
 
                 if (admin.email && post.title) {
                     await sendDeleteCommentNotificationEmail(author.email, commentContent, admin.username, post.title);

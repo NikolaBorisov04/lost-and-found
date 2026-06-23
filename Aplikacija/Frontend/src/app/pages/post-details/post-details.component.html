@@ -18,7 +18,7 @@
                         <button class="edit-btn" (click)="toggleEditForm()">✎</button>
                         <button [ngClass]="this.post()?.itemFound ? 'uncheck' : 'check'" (click)="toggleItemFound()">✓</button>
                     }
-                    @if (isAdmin()) {
+                    @if (isAdmin() || currentUser()?._id === post()?.userID) {
                         <button [ngClass]="currentUser()?._id === post()?.userID ? 'delete-btn' : 'delete-btn-admin'" (click)="toggleDeleteDialog()">⃠</button>
                     }
                 </div>
@@ -71,12 +71,14 @@
                         </div>
                         <div class="content-placeholder">
                             <p class="content">{{ comment.content }}</p>
-                            @if (currentUser()?._id === mapCommentUser().get(comment._id)?._id) {
-                                <div class="buttons">
+                            <div class="buttons">
+                                @if (currentUser()?._id === mapCommentUser().get(comment._id)?._id) {
                                     <button class="toggle" (click)="toggleEditInput(); setEditingComment(comment._id); resetNewContent()" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">✎</button>
-                                    <button class="delete" (click)="deleteComment(comment._id)" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">×</button>
-                                </div>
-                            }
+                                }
+                                @if (isAdmin() || currentUser()?._id === post()?.userID) {
+                                    <button [ngClass]="currentUser()?._id === post()?.userID ? 'delete' : 'delete-admin'" (click)="deleteComment(comment._id)" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">×</button>
+                                }
+                            </div>
                         </div>
                         @if (showEditInput() && editingComment() === comment._id) {
                             <div class="edit">

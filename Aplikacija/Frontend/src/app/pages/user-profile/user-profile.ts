@@ -97,7 +97,7 @@ export class UserProfile implements OnInit {
     this.postService.getUserPosts(currentUser._id).subscribe({
       next: (response) => {
         this.posts.set(response.posts);
-        console.log(response.posts);
+        console.log(this.posts());
       },
       error: (err) => {
         console.error('Error fetching posts ' + err);
