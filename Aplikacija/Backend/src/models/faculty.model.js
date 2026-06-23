@@ -29,6 +29,8 @@ const facultySchema = new mongoose.Schema(
         ]
 });
 
+// Kaskadno brisanje user-a
+
 facultySchema.pre('deleteOne', { document: true, query: false }, async function() {
   const User = mongoose.model("User");
   const users = await User.find({ facultyID: this._id });

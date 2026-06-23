@@ -89,7 +89,6 @@ const getAllFaculties = async (req, res) => {
     }
 }
 
-// Da li da se obrisu svi korisnici sa tog fakulteta kad se obrise fakultet ???
 
 const deleteFaculty = async (req, res) => {
     try {
