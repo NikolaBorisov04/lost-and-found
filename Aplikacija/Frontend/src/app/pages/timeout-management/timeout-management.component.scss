@@ -105,7 +105,8 @@
   color: #ffffff;
   border-radius: 50px;
   width: 100%;
-  padding: 12px 24px;
+  padding: 10px 24px;
+  padding-top: 14px;
   font-size: 1.1rem;
   font-family: 'Garamond', Times, serif;
   transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
@@ -142,7 +143,8 @@
 }
 
 .user-item {
-  padding: 12px 18px;
+  padding: 8px 18px;
+  padding-top: 16px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
@@ -198,7 +200,8 @@
 }
 
 .badge {
-  padding: 3px 8px;
+  padding: 2px 8px;
+  padding-bottom: 4px;
   border-radius: 8px;
   font-size: 0.75rem;
   font-weight: 700;
@@ -264,9 +267,11 @@
   font-weight: 700;
   color: #3498db;
   background: rgba(52, 152, 219, 0.12);
-  padding: 3px 10px;
+  padding: 1px 10px;
+  padding-top: 5px;
   border-radius: 8px;
   border: 1px solid rgba(52, 152, 219, 0.3);
+  margin-left: 5px;
 }
 
 .divider {
@@ -326,7 +331,8 @@
 }
 
 .btn {
-  padding: 10px 22px;
+  padding: 7px 22px;
+  padding-top: 13px;
   border-radius: 50px;
   font-family: 'Garamond', Times, serif;
   font-size: 1rem;

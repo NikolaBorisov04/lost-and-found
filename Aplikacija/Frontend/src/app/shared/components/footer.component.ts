@@ -8,7 +8,7 @@ import { CommonModule } from '@angular/common';
   template: `
   <div class="footer-container">
     <div class="logo-area">
-      <img src="../../media/logo.png" alt="Logo" class="logo-img">
+      <img src="https://res.cloudinary.com/dduuftifj/image/upload/v1782207608/logo_dm7s3q.png" alt="Logo" class="logo-img">
     </div>
     <div class="team-div">
       <p class="team-year">© GIN, 2026</p>
@@ -54,11 +54,9 @@ import { CommonModule } from '@angular/common';
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.05);
       border-radius: 16px;
-      padding: 0.5rem 1.5rem;
-      border: 1px solid rgba(255, 255, 255, 0.08);
       transition: all 0.3s ease;
+      margin-left: auto;
     }
 
     .logo-area:hover {
@@ -67,7 +65,7 @@ import { CommonModule } from '@angular/common';
     }
 
     .logo-img {
-      height: 45px;
+      height: 100px;
       width: auto;
       filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.2)) brightness(1.1);
     }
@@ -76,6 +74,7 @@ import { CommonModule } from '@angular/common';
       display: flex;
       flex-direction: column;
       justify-content: center;
+      margin-left: auto;;
     }
 
     .team-year {
@@ -92,6 +91,7 @@ import { CommonModule } from '@angular/common';
       flex-direction: column;
       justify-content: center;
       font-size: 0.95rem;
+      margin-left: auto;
     }
 
     .developeri {

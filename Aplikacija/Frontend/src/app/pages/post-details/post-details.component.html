@@ -62,7 +62,7 @@
                                 <img class="user-pfp" [src]="mapCommentUser().get(comment._id)?.profilePicture || defaultPfp" alt="pfp" />
                             </div>
                             <p class="user-name" routerLink="/user-profile/other" (click)="selectUser(mapCommentUser().get(comment._id))">{{ mapCommentUser().get(comment._id)?.username }}</p>
-                            <p class="edited-comment">Last modified:</p>
+                            <p class="edited-comment">{{ isEditedComment(comment) ? 'Editovan:' : '' }}</p>
                             <p class="comment-date">{{ comment.updatedAt.slice(0,10) }}</p>
                             <p class="comment-time">{{ comment.updatedAt.slice(11,16)}}</p>
                         </div>

@@ -5,7 +5,7 @@ import { HeaderComponent } from '../../shared/components/header.component';
 import { FooterComponent } from '../../shared/components/footer.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { User, UserService } from '../../core/services/user.service';
-import { Comment as PostComment, CommentService } from '../../core/services/comment.service';
+import { Comment as PostComment, CommentService, Comment } from '../../core/services/comment.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { RouterLink } from "@angular/router";
@@ -51,6 +51,10 @@ export class PostDetailsComponent implements OnInit {
   defaultPostImg = '../../media/post-img-alt.png';
 
   constructor() {}
+
+  isEditedComment(comment: Comment): boolean {
+    return comment.createdAt !== comment.updatedAt;
+  }
 
   ngOnInit(): void {
     this.getAuthor();

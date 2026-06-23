@@ -57,7 +57,8 @@ import { User, UserService } from '../../core/services/user.service';
     }
     .menu-item {
       display: block;
-      padding: 0.85rem 1.25rem;
+      padding: 0.65rem 1.25rem;
+      padding-top: 0.95rem;
       color: rgba(255, 255, 255, 0.75);
       text-decoration: none;
       border-radius: 12px;

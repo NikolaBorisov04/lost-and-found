@@ -10,7 +10,7 @@ export interface Comment {
     content: string,
     userID: string,
     postID: string,
-    creadtedAt: string,
+    createdAt: string,
     updatedAt: string
 }
 

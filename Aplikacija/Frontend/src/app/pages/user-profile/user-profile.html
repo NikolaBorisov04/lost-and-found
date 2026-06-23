@@ -49,7 +49,7 @@
                                 <div class="post" routerLink="/post-details" (click)="selectPost(post)">
                                     <div class="title-date">
                                         <p class="post-title">{{ post.title }}</p>
-                                        <p class="edited-comment">Last modified:</p>
+                                        <p class="edited-comment">{{ isEditedPost(post) ? 'Editovan' : '' }}</p>
                                         <p class="post-date">{{ post.updatedAt?.slice(0,10) }}</p>
                                         <p class="post-time">{{ post.updatedAt?.slice(11,16) }}</p>
                                     </div>

@@ -79,7 +79,8 @@ input {
   color: #ffffff;
   border-radius: 12px;
   width: 100%;
-  padding: 12px 18px;
+  padding: 9px 18px;
+  padding-top: 13px;
   font-size: 1.05rem;
   font-family: 'Garamond', Times, serif;
   transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
@@ -118,7 +119,8 @@ input {
 
 .btn-login {
   width: 100%;
-  padding: 12px 24px;
+  padding: 10px 24px;
+  padding-top: 14px;
   background: rgba(255, 255, 255, 0.9);
   color: #111111;
   border: 1px solid #ffffff;

@@ -65,6 +65,10 @@ export class UserProfile implements OnInit {
 
   isLoading = signal(false);
 
+  isEditedPost(post: Post): boolean {
+    return post.createdAt !== post.updatedAt;
+  }
+
   ngOnInit(): void {
     this.loadPosts();
     this.getFaculty();

@@ -66,7 +66,8 @@ p {
 }
 
 .btn-add {
-  padding: 10px 22px;
+  padding: 8px 22px;
+  padding-top: 12px;
   background: rgba(255, 255, 255, 0.95);
   color: #111111;
   border: 1px solid #ffffff;
@@ -105,6 +106,8 @@ p {
 .table th,
 .table td {
   padding: 1.2rem;
+  padding-bottom: 1rem;
+  padding-top: 1.4rem;
   text-align: left;
   font-family: 'Garamond', Times, serif;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -140,7 +143,8 @@ p {
 
 .btn-action-small,
 .btn-delete-small {
-  padding: 6px 14px;
+  padding: 4px 14px;
+  padding-top: 8px;
   border-radius: 50px;
   font-family: 'Garamond', Times, serif;
   font-size: 0.95rem;
@@ -176,7 +180,8 @@ p {
 
 .domain-tag {
   display: inline-block;
-  padding: 4px 10px;
+  padding: 3px 10px;
+  padding-top: 5px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
@@ -234,7 +239,8 @@ p {
     color: #ffffff;
     border-radius: 12px;
     width: 100%;
-    padding: 12px 18px;
+    padding: 10px 18px;
+    padding-top: 14px;
     font-size: 1.05rem;
     font-family: 'Garamond', Times, serif;
     transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
@@ -262,7 +268,8 @@ p {
 }
 
 .btn-save {
-  padding: 12px 24px;
+  padding: 9px 24px;
+  padding-top: 15px;
   background: rgba(255, 255, 255, 0.95);
   color: #111111;
   border: 1px solid #ffffff;
@@ -291,7 +298,8 @@ p {
 }
 
 .btn-cancel-form {
-  padding: 12px 24px;
+  padding: 9px 24px;
+  padding-top: 15px;
   background: rgba(255, 255, 255, 0.06);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.15);
