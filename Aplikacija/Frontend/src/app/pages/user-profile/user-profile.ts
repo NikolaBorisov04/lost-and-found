@@ -9,10 +9,11 @@ import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { forkJoin, of } from 'rxjs';
 import { Faculty, FacultyService } from '../../core/services/faculty.service';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-user-profile',
-  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, ReactiveFormsModule],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, ReactiveFormsModule, CommonModule],
   templateUrl: './user-profile.html',
   styleUrl: './user-profile.scss',
 })
@@ -59,8 +60,10 @@ export class UserProfile implements OnInit {
   });
 
   editFormValid = computed(() => {
-    return this.file() !== null && this.newUsername()?.length > 0
+    return this.file() !== null || this.newUsername()?.length > 0
   });
+
+  isLoading = signal(false);
 
   ngOnInit(): void {
     this.loadPosts();
@@ -162,7 +165,10 @@ export class UserProfile implements OnInit {
   }
 
   updateUserProfile() {
+    this.isLoading.set(true);
+
     if (!this.editFormValid()) {
+      this.isLoading.set(false);
       console.error('form not valid');
       this.errorMessage.set("Slika i korisnicko ime su neophodni.");
       return;
@@ -172,7 +178,9 @@ export class UserProfile implements OnInit {
     ? this.userService.updateProfilePicture(this.file()!) 
     : of(null);
 
-    const usernameUpdate = this.userService.changeUsername(this.newUsername());
+    const usernameUpdate = this.newUsername()
+    ? this.userService.changeUsername(this.newUsername())
+    : of(null);
 
     forkJoin({
       picture: pictureUpdate,
@@ -181,19 +189,23 @@ export class UserProfile implements OnInit {
       next: (res) => {
         console.log('Profil je uspešno izmenjen!');
         if (res.picture) console.log('Slika:', res.picture.message);
-        console.log('Ime:', res.username.message);
-        this.toggleChangePassword();
+        if (res.username) console.log('Ime:', res.username.message);
+        this.toggleEditProfile();
         this.errorMessage.set(''); 
+        this.isLoading.set(false);
 
       },
       error: (err) => {
         console.error('Greška pri izmeni profila:', err);
         this.errorMessage.set('Doslo je do greske.');
+        this.isLoading.set(false);
       }
     });
   }
 
   updatePassword() {
+    this.isLoading.set(true);
+
     if (this.passwordFormValid()) {
       this.userService.changePassword(this.oldPassword(), this.newPassword1()).subscribe({
         next: (res) => {
@@ -201,19 +213,27 @@ export class UserProfile implements OnInit {
           console.log(res.user);
           this.toggleChangePassword();
           this.errorMessage.set(''); 
+          this.isLoading.set(false);
         },
         error: (err) => {
           console.error('Error changing password ' + err);
           this.errorMessage.set('Uneli ste netacnu sifru.');
+          this.isLoading.set(false);
         }
       });
     }
-    else console.error("passwordForm not valid");
+    else {
+      console.error("passwordForm not valid");
+      this.isLoading.set(false);
+    }
   }
 
   deleteProfile() {
+    this.isLoading.set(true);
+
     if (!this.user()?.email) {
       console.error("email not found");
+      this.isLoading.set(false);
       return;
     }
 

@@ -79,7 +79,7 @@
 
 @if (showEditProfile()) {
     <div class="overlay">
-        <form>
+        <!-- <form> -->
             <div class="overlay-dialog">
                 <div class="input-fields">
                     <div class="drop-zone" 
@@ -102,10 +102,10 @@
                 </div>
                 <div class="button-field">
                     <button class="cancel" (click)="toggleEditProfile(); errorMessage.set('')">Cancel</button>
-                    <button class="confirm" (click)="updateUserProfile()" [disabled]="!editFormValid()">Confirm</button>
+                    <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updateUserProfile()" [disabled]="!editFormValid()">{{isLoading() ? 'Confirming...' : 'Confirm'}}</button>
                 </div>
             </div>
-        </form>
+        <!-- </form> -->
     </div>
 }
 
@@ -124,7 +124,7 @@
                 </div>
                 <div class="button-field">
                     <button class="cancel" (click)="toggleChangePassword(); errorMessage.set('')">Cancel</button>
-                    <button type="submit" class="confirm" (click)="updatePassword()" [disabled]="!passwordFormValid()">Confirm</button>
+                    <button type="submit" [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updatePassword()" [disabled]="!passwordFormValid()">{{isLoading() ? 'Confirming...' : 'Confirm'}}</button>
                 </div>
             </div>
         </form>
@@ -138,7 +138,7 @@
                 <input name="password" class="delete-password-input" type="password" placeholder="password" [(ngModel)]="deletePassword">
                 <div class="button-field">
                     <button class="cancel" (click)="toggleDeleteProfile()">Cancel</button>
-                    <button class="confirm" (click)="toggleDeleteProfile(); deleteProfile()" [disabled]="deletePassword().length === 0">Confirm</button>
+                    <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="deleteProfile()" [disabled]="deletePassword().length === 0">{{isLoading() ? 'Confirming...' : 'Confirm'}}</button>
                 </div>
             </div>
         </form>
