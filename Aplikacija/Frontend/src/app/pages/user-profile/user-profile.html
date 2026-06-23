@@ -114,7 +114,7 @@
 
 @if (showChangePassword()) {
     <div class="overlay">
-        <form (ngSubmit)="updatePassword()">
+        <form>
             <div class="overlay-dialog">
                 <div class="input-fields">
                     <input name="oldPassword" class="password-input" type="password" placeholder="stara sifra" [(ngModel)]="oldPassword" required />

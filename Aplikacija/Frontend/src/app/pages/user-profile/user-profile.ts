@@ -218,7 +218,6 @@ export class UserProfile implements OnInit {
       this.userService.changePassword(this.oldPassword(), this.newPassword1()).subscribe({
         next: (res) => {
           console.log(res.message);
-          console.log(res.user);
           this.toggleChangePassword();
           this.errorMessage.set(''); 
           this.isLoading.set(false);
