@@ -74,7 +74,7 @@ export class PostService {
         );
     }
 
-    setAsFound(postID: string, targetUserID: string): Observable<{ message: string, post: Post}> {
+    toggleItemFound(postID: string, targetUserID: string): Observable<{ message: string, post: Post}> {
         return this.http.post<{ message: string, post: Post }>(
             `${this.apiUrl}/found`,
             { postID, targetUserID },

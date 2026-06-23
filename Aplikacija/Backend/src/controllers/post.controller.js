@@ -169,7 +169,7 @@ const getUserPosts = async (req, res) => {
     }
 }
 
-const setAsFound = async (req, res) => {
+const toggleItemFound = async (req, res) => {
     try {
         const {postID, targetUserID} = req.body;
         const userID = req.user._id;
@@ -194,7 +194,7 @@ const setAsFound = async (req, res) => {
             return res.status(403).json({ message: 'Možeš samo označiti svoje postove kao pronađene.' });
         }
 
-        post.itemFound = true;
+        post.itemFound = !post.itemFound;
         await post.save();
 
         res.status(200).json({ message: 'Postavljena vrednost "found".', post: post });
@@ -204,4 +204,4 @@ const setAsFound = async (req, res) => {
     }
 }
 
-export {createPost, editPost, deletePost, getAllPosts, setAsFound, getUserPosts};
+export {createPost, editPost, deletePost, getAllPosts, toggleItemFound, getUserPosts};

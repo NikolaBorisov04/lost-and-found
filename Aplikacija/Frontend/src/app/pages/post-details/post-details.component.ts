@@ -260,7 +260,7 @@ export class PostDetailsComponent implements OnInit {
     const currentPost = this.post();
     const postAuthor = this.author();
     if (currentPost && postAuthor) {
-      this.postService.setAsFound(currentPost._id, postAuthor._id).subscribe({
+      this.postService.toggleItemFound(currentPost._id, postAuthor._id).subscribe({
         next: (response) => {
           console.log(response.message);
         },
