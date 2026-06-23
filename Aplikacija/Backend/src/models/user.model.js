@@ -4,6 +4,7 @@ import validator from 'validator';
 import jwt from 'jsonwebtoken';
 import { Faculty } from './faculty.model.js';
 import { JWT_SECRET, JWT_REFRESH_SECRET, JWT_EXPIRY, JWT_REFRESH_EXPIRY } from '../config/constants.js';
+import { deleteFromCloudinary } from '../middleware/upload.middleware.js';
 
 const userSchema = new mongoose.Schema(
 {
@@ -132,6 +133,21 @@ userSchema.methods.generateRefreshToken = function() {
 userSchema.pre('deleteOne', { document: true, query: false }, async function() {
   const Post = mongoose.model("Post");
   const Comment = mongoose.model("Comment");
+
+  // Obrisi profilnu sliku sa Cloudinary-a ako nije podrazumevana
+  if (this.profilePicture && !this.profilePicture.includes('default-profile')) {
+    try {
+      const parts = this.profilePicture.split('/upload/');
+      if (parts.length >= 2) {
+        const pathAndFilename = parts[1];
+        const pathWithoutVersion = pathAndFilename.replace(/^v\d+\//, '');
+        const publicId = pathWithoutVersion.substring(0, pathWithoutVersion.lastIndexOf('.')) || pathWithoutVersion;
+        await deleteFromCloudinary(publicId);
+      }
+    } catch (error) {
+      console.error('Greška pri brisanju profilne slike sa Cloudinary:', error);
+    }
+  }
 
   const posts = await Post.find({ userID: this._id });
   for (const post of posts) {
