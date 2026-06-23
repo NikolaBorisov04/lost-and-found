@@ -29,4 +29,12 @@ const facultySchema = new mongoose.Schema(
         ]
 });
 
+facultySchema.pre('deleteOne', { document: true, query: false }, async function() {
+  const User = mongoose.model("User");
+  const users = await User.find({ facultyID: this._id });
+  for (const user of users) {
+    await user.deleteOne();
+  }
+});
+
 export const Faculty = mongoose.model("Faculty", facultySchema);

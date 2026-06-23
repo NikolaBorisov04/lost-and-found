@@ -116,10 +116,7 @@ const deleteFaculty = async (req, res) => {
             return res.status(400).json({ message: `Fakultet nije pronadjen.` });
         }
 
-        const query = await Faculty.deleteOne({ _id: facultyId });
-        if (!query.acknowledged) {
-            return res.status(500).json({ message: 'Greska pri brisanju fakulteta.', query: query });
-        }
+        await faculty.deleteOne();
 
         res.status(200).json({ message: 'Brisanje fakulteta uspesno.' });
     }
