@@ -139,7 +139,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  min-width: 200px;
+  margin-left: auto;
 }
 
 .edit-profile, .change-password, .delete-profile, .cancel, .confirm, .loading {
@@ -148,7 +148,6 @@
   border-radius: 50px;
   font-family: 'Garamond', Times, serif;
   font-size: 1.1rem;
-  font-weight: 600;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
   text-align: center;
@@ -158,6 +157,11 @@
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
+  font-size: 260%;
+  width: fit-content;
+  height: fit-content;
+  padding: 0px 18px;
+  padding-top: 2px;
 
   &:hover {
     background: rgba(255, 255, 255, 0.2);
@@ -169,6 +173,11 @@
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
+  font-size: 190%;
+  padding: 6px 22px;
+  padding-top: 8px;
+  width: fit-content;
+  height: fit-content;
 
   &:hover {
     background: rgba(255, 255, 255, 0.2);
@@ -179,7 +188,12 @@
 .delete-profile {
   background: rgba(220, 53, 69, 0.15);
   border: 1px solid rgba(220, 53, 69, 0.3);
-  color: #ff6b6b;
+  color: #e5e4e4;
+  font-size: 150%;
+  width: fit-content;
+  height: fit-content;
+  padding: 4px 32px;
+  padding-bottom: 10px;
 
   &:hover {
     background: #dc3545;
