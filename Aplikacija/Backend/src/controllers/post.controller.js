@@ -1,5 +1,6 @@
 import { Post } from '../models/post.model.js';
 import { User } from '../models/user.model.js';
+import { Comment } from '../models/comment.model.js';
 import { uploadToCloudinary } from '../middleware/upload.middleware.js';
 import { sendDeletePostNotificationEmail } from '../services/mailer.js';
 
@@ -127,6 +128,8 @@ const deletePost = async (req, res) => {
         if (!query.acknowledged) {
             return res.status(400).json({ message: 'Neuspesno brisanje posta.' });
         }
+
+        await Comment.deleteMany({ postID });
 
         if (userID !== targetUserID && userRank === 'admin') {
             try {
