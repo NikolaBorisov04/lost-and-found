@@ -127,4 +127,21 @@ userSchema.methods.generateRefreshToken = function() {
   );
 };
 
+userSchema.pre('deleteOne', { document: true, query: false }, async function() {
+  const Post = mongoose.model("Post");
+  const Comment = mongoose.model("Comment");
+
+  // Brišemo sve postove korisnika pojedinačno kako bi se pokrenuo kaskadni lanac na nivou posta
+  const posts = await Post.find({ userID: this._id });
+  for (const post of posts) {
+    await post.deleteOne();
+  }
+
+  // Brišemo sve komentare koje je ovaj korisnik napisao
+  const comments = await Comment.find({ userID: this._id });
+  for (const comment of comments) {
+    await comment.deleteOne();
+  }
+});
+
 export const User = mongoose.model("User", userSchema);
