@@ -18,6 +18,9 @@
                         <button class="edit-btn" (click)="toggleEditForm()">✎</button>
                         <button [ngClass]="this.post()?.itemFound ? 'uncheck' : 'check'" (click)="toggleItemFound()">✓</button>
                     }
+                    @if (isAdmin()) {
+                        <button [ngClass]="currentUser()?._id === post()?.userID ? 'delete-btn' : 'delete-btn-admin'" (click)="toggleDeleteDialog()">⃠</button>
+                    }
                 </div>
                 <div class="author" routerLink="/user-profile/other" (click)="selectAuthor()">
                     <div class="pfp-placeholder">
@@ -162,3 +165,14 @@
     </div>
 }
 
+@if (showDeleteDialog()) {
+    <div class="overlay">
+        <div class="dialog">
+            <p [ngClass]="errorMessage() !== '' ? 'error' : 'are-you-sure'">{{errorMessage() !== '' ? 'Doslo je do greske' : 'Da li ste sigurni da zelite da obrisete ovu objavu?'}}</p>
+            <div class="del-btns">
+                <button class="no" (click)="toggleDeleteDialog()">Ne</button>
+                <button class="yes" (click)="deletePost()">Da</button>
+            </div>
+        </div>
+    </div>
+}

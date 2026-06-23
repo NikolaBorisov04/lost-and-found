@@ -1,7 +1,7 @@
 import { Comment } from "../models/comment.model.js";
 import { Post } from "../models/post.model.js";
 import { User } from "../models/user.model.js";
-import { sendCommentNotificationEmail } from "../services/mailer.js";
+import { sendCommentNotificationEmail, sendDeleteCommentNotificationEmail } from "../services/mailer.js";
 
 const createComment = async (req, res) => {
     try {
@@ -71,6 +71,9 @@ const deleteComment = async (req, res) => {
         }
 
         const comment = await Comment.findOne({ _id: commentID }); 
+        const commentContent = comment.content;
+        const postID = comment.postID;
+        const author = await User.findById(comment.userID);
         //trazimo po ID zato sto u front uvek treba da se uzme lista komentara (i za post i za usera) i onda uvek imamo commentID
         //a po svemu ostalo mogu da se poklapaju komentari
         // bravo be 👍
@@ -87,6 +90,20 @@ const deleteComment = async (req, res) => {
 
         if (!query.acknowledged) {
             return res.status(500).json({ message: 'Greska prilikom brisanja komentara.' });
+        }
+
+        if (author.rank !== 'admin') {
+            try {
+                const post = await Post.findById(postID);
+                const admin = await User.findById(userID);
+
+                if (admin.email && post.title) {
+                    await sendDeleteCommentNotificationEmail(author.email, commentContent, admin.username, post.title);
+                }
+            }
+            catch (mailError) {
+                console.error('Greška tokom pripreme i slanja email obaveštenja:', mailError);
+            }
         }
 
         res.status(200).json({ message: 'Uspesno obrisan komentar.' });

@@ -8,7 +8,7 @@ import { User, UserService } from '../../core/services/user.service';
 import { Comment as PostComment, CommentService, Comment } from '../../core/services/comment.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { RouterLink } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 
 import { CommonModule } from '@angular/common';
 
@@ -26,6 +26,7 @@ export class PostDetailsComponent implements OnInit {
   private userService = inject(UserService);
   private commentService = inject(CommentService);
   private fb = inject(FormBuilder);
+  private router = inject(Router);
 
   currentUser = this.authServicePrivate.user;
   post = this.postService.selectedPost;
@@ -47,10 +48,16 @@ export class PostDetailsComponent implements OnInit {
   editForm!: FormGroup;
   errorMessage = signal('');
 
+  showDeleteDialog = signal(false);
+
   defaultPfp = 'https://res.cloudinary.com/dduuftifj/image/upload/v1781659053/default-profile_xb2wwu.png';
   defaultPostImg = '../../media/post-img-alt.png';
 
   constructor() {}
+
+  isAdmin(): boolean {
+    return this.currentUser()?.rank === 'admin';
+  }
 
   isEditedComment(comment: Comment): boolean {
     return comment.createdAt !== comment.updatedAt;
@@ -270,6 +277,29 @@ export class PostDetailsComponent implements OnInit {
         },
         error: (err) => {
           console.error('Error marking post as found: ' + err);
+        }
+      });
+    }
+  }
+
+  toggleDeleteDialog(): void {
+    this.showDeleteDialog.set(!this.showDeleteDialog());
+  }
+
+  deletePost() {
+    let currentPost = this.post(); 
+    let currentAuthor = this.author();
+
+    if (currentPost && currentAuthor) {
+      this.postService.deletePost(currentPost._id, currentAuthor._id).subscribe({
+        next: (response) => {
+          console.log(response.message);
+          this.router.navigate(['/home']);
+
+        },
+        error: (err) => {
+          this.errorMessage.set(err);
+          console.log(err);
         }
       });
     }
