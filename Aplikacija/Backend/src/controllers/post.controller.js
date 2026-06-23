@@ -1,6 +1,7 @@
 import { Post } from '../models/post.model.js';
 import { User } from '../models/user.model.js';
 import { uploadToCloudinary } from '../middleware/upload.middleware.js';
+import { sendDeletePostNotificationEmail } from '../services/mailer.js';
 
 const createPost = async (req, res) => {
     try {
@@ -111,6 +112,7 @@ const deletePost = async (req, res) => {
         }
 
         const existingPost = await Post.findOne(searchQuery);
+        const postTitle = existingPost.title;
 
         if (!existingPost) {
             return res.status(400).json({ message: `Objava ne postoji.` });
@@ -124,6 +126,20 @@ const deletePost = async (req, res) => {
 
         if (!query.acknowledged) {
             return res.status(400).json({ message: 'Neuspesno brisanje posta.' });
+        }
+
+        if (userID !== targetUserID && userRank === 'admin') {
+            try {
+                const admin = await User.findById(userID);
+                const toUser = await User.findById(targetUserID);
+
+                if (admin.username && toUser.email) {
+                    await sendDeletePostNotificationEmail(toUser.email, postTitle, admin.username);
+                }
+            }
+            catch (mailError) {
+                console.error('Greška tokom pripreme i slanja email obaveštenja:', mailError);
+            }
         }
 
         res.status(200).json({ message: 'Post uspesno obrisan.' });

@@ -65,11 +65,14 @@ export class PostService {
         );
     }
 
-    deletePost(postID: string, targetUserID: string): Observable<any> {
-        return this.http.delete(`${this.apiUrl}/delete`, {
-            body: { postID, targetUserID },
-            withCredentials: true
-        }).pipe(
+    deletePost(postID: string, targetUserID: string): Observable<{message: string}> {
+        return this.http.delete<{message: string}>(
+            `${this.apiUrl}/delete`,
+            {
+                body: { postID, targetUserID },
+                withCredentials: true
+            }
+        ).pipe(
             tap(() => this._posts.update(posts => posts.filter(p => p._id !== postID)))
         );
     }
