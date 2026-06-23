@@ -5,7 +5,7 @@ import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { UserService } from '../../core/services/user.service';
 import { Post, PostService } from '../../core/services/post.service';
 import { AuthService } from '../../core/services/auth.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { forkJoin, of } from 'rxjs';
 import { Faculty, FacultyService } from '../../core/services/faculty.service';
@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-user-profile',
-  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, ReactiveFormsModule, CommonModule],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, ReactiveFormsModule, CommonModule, RouterLink],
   templateUrl: './user-profile.html',
   styleUrl: './user-profile.scss',
 })

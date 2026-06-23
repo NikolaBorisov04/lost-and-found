@@ -46,7 +46,7 @@
                             <p class="no-posts">Nema objava</p>
                         } @else {
                             @for(post of posts(); track post._id) {
-                                <div class="post" routerLink=".post-details" (click)="selectPost(post)">
+                                <div class="post" routerLink="/post-details" (click)="selectPost(post)">
                                     <div class="title-date">
                                         <p class="post-title">{{ post.title }}</p>
                                         <p class="edited-comment">Last modified:</p>
