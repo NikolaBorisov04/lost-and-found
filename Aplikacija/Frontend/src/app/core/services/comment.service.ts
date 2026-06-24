@@ -1,9 +1,7 @@
-import { Injectable, inject, signal, computed } from "@angular/core";
+import { Injectable, inject, signal } from "@angular/core";
 import { environment } from "../../../environments/environment";
 import { HttpClient } from "@angular/common/http";
 import { Observable, tap } from "rxjs";
-import { HtmlParser } from "@angular/compiler";
-import { HttpTestingController } from "@angular/common/http/testing";
 
 export interface Comment {
     _id: string,
@@ -40,7 +38,7 @@ export class CommentService {
 
     createComment(content: string, userID: string, postID: string): Observable<{message: string, comment: Comment}> {
         return this.http.post<{message: string, comment: Comment}> (
-            `${this.apiUrl}/create`, 
+            `${this.apiUrl}/create`,
             { content: content, userID: userID, postID: postID },
             { withCredentials: true }
         ).pipe(
