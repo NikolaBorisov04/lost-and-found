@@ -8,7 +8,7 @@
     <div class="content">
       <div class="filter-search">
         <div class="search-container">
-          <form class="search-form">    
+          <form class="search-form">
             <input
               name="searchTerm"
               [ngModel]="searchTerm()"
@@ -32,7 +32,7 @@
             <input type="checkbox" [checked]="hideFound()" (change)="hideFound.set($any($event.target).checked)">
             <span class="slider round"></span>
           </label>
-          <span class="toggle-label" (click)="hideFound.set(!hideFound())">Sakrij pronađene</span>
+          <span class="toggle-label" (click)="hideFound.set(!hideFound())">{{'hide-found' | translate}}</span>
         </div>
       </div>
 
