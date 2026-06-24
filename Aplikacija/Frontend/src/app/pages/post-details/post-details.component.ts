@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, inject, signal, PLATFORM_ID, effect } from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
 import { PostService } from '../../core/services/post.service';
 import { HeaderComponent } from '../../shared/components/header.component';
@@ -54,7 +54,16 @@ export class PostDetailsComponent implements OnInit {
   defaultPfp = 'https://res.cloudinary.com/dduuftifj/image/upload/v1781659053/default-profile_xb2wwu.png';
   defaultPostImg = '../../media/post-img-alt.png';
 
-  constructor() {}
+  constructor() {
+    effect(() => {
+      const currentPost = this.post();
+      if (isPlatformBrowser(this.platformId)) {
+        if (currentPost) {
+          sessionStorage.setItem('selectedPost', JSON.stringify(currentPost));
+        }
+      }
+    });
+  }
 
   isAdmin(): boolean {
     return this.currentUser()?.rank === 'admin';

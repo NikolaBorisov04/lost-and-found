@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, computed, inject, signal, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, PLATFORM_ID, effect } from '@angular/core';
 import { HeaderComponent } from '../../shared/components/header.component';
 import { FooterComponent } from '../../shared/components/footer.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
@@ -66,6 +66,17 @@ export class UserProfile implements OnInit {
 
   isLoading = signal(false);
 
+  constructor() {
+    effect(() => {
+      const currentUser = this.user();
+      if (isPlatformBrowser(this.platformId)) {
+        if (currentUser) {
+          sessionStorage.setItem('selectedUser', JSON.stringify(currentUser));
+        }
+      }
+    });
+  }
+
   showSetRank = signal(false);
   rankOption = signal('');
 
@@ -111,7 +122,7 @@ export class UserProfile implements OnInit {
     const currentUser = this.user();
 
     if (!currentUser) return;
-    
+
     this.postService.getUserPosts(currentUser._id).subscribe({
       next: (response) => {
         this.posts.set(response.posts);
@@ -196,8 +207,8 @@ export class UserProfile implements OnInit {
       return;
     }
 
-    const pictureUpdate = this.file() 
-    ? this.userService.updateProfilePicture(this.file()!) 
+    const pictureUpdate = this.file()
+    ? this.userService.updateProfilePicture(this.file()!)
     : of(null);
 
     const usernameUpdate = this.newUsername()
@@ -212,10 +223,34 @@ export class UserProfile implements OnInit {
         console.log('Profil je uspešno izmenjen!');
         if (res.picture) console.log('Slika:', res.picture.message);
         if (res.username) console.log('Ime:', res.username.message);
-        this.toggleEditProfile();
-        this.errorMessage.set(''); 
-        this.isLoading.set(false);
 
+        const currentUser = this.user();
+        if (currentUser) {
+          this.userService.getUserById(currentUser._id).subscribe({
+            next: (response) => {
+              this.userService.setSelectedUser(response.user);
+              if (isPlatformBrowser(this.platformId)) {
+                sessionStorage.setItem('selectedUser', JSON.stringify(response.user));
+                localStorage.setItem('user', JSON.stringify(response.user));
+                localStorage.setItem('currentUser', JSON.stringify(response.user));
+                sessionStorage.setItem('user', JSON.stringify(response.user));
+                sessionStorage.setItem('currentUser', JSON.stringify(response.user));
+              }
+              this.toggleEditProfile();
+              this.errorMessage.set('');
+              this.isLoading.set(false);
+            },
+            error: (err) => {
+              console.error('Greška pri dobavljanju osveženog profila:', err);
+              this.errorMessage.set('Doslo je do greske pri osvezavanju profila.');
+              this.isLoading.set(false);
+            }
+          });
+        } else {
+          this.toggleEditProfile();
+          this.errorMessage.set('');
+          this.isLoading.set(false);
+        }
       },
       error: (err) => {
         console.error('Greška pri izmeni profila:', err);
@@ -233,7 +268,7 @@ export class UserProfile implements OnInit {
         next: (res) => {
           console.log(res.message);
           this.toggleChangePassword();
-          this.errorMessage.set(''); 
+          this.errorMessage.set('');
           this.isLoading.set(false);
         },
         error: (err) => {
