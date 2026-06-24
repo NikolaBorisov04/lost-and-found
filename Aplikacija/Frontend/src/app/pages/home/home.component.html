@@ -31,7 +31,7 @@
 
       <div class="post-list-container">
         @for(post of filteredAndSortedPosts(); track post._id) {
-          <div class="post-container" routerLink="/post-details" (click)="selectPost(post)">
+          <div class="post-container" [class.found]="post.itemFound" routerLink="/post-details" (click)="selectPost(post)">
             <div class="title-user-found">
               <p class="post-title">{{ post.title }}</p>
               <div class="user-div" routerLink="/user-profile/other" (click)="selectUser(mapPostUser().get(post._id))">
@@ -41,7 +41,7 @@
                 <p class="user">{{ mapPostUser().get(post._id)?.username }}</p>
               </div>
               @if(post.itemFound) {
-                <p class="item-found">&#x2705;</p>
+                <span class="found-badge">Pronađeno</span>
               }
               <div class="date-div">
                 <p class="date">Created: {{ post.createdAt?.slice(0,10) }} {{ post.createdAt?.slice(11,16) }}</p>

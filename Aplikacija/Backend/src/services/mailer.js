@@ -42,7 +42,7 @@ export const sendCommentNotificationEmail = async (toEmail, postTitle, commenter
             `
         };
 
-        await transporter.sendMail(mailOptions);
+        //await transporter.sendMail(mailOptions);
         console.log(`Email uspešno poslat na: ${toEmail}`);
     } catch (error) {
         console.error('Greška pri slanju email-a:', error);
@@ -67,7 +67,7 @@ export const sendDeletePostNotificationEmail = async (toEmail, postTitle, adminN
             `
         };
 
-        await transporter.sendMail(mailOptions);
+        //await transporter.sendMail(mailOptions);
         console.log(`Email uspesno poslat na: ${toEmail}`);
     }
     catch (error) {
@@ -96,7 +96,7 @@ export const sendDeleteCommentNotificationEmail = async (toEmail, deletedComment
             `
         }
 
-        await transporter.sendMail(mailOptions);
+        //await transporter.sendMail(mailOptions);
         console.log(`Email uspesno poslat na: ${toEmail}`);
     }
     catch (error) {

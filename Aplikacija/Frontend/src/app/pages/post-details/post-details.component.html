@@ -7,12 +7,12 @@
 
         <div class="content-area">
         @if (post()) {
-        <div class="post">
+        <div class="post" [class.found]="post()?.itemFound">
             <div class="details">
                 <div class="title-editbtn">
                     <h2 class="post-title">{{ post()?.title }}</h2>
                     @if (post()?.itemFound) {
-                        <p class="item-found">&#x2705;</p>
+                        <span class="found-badge">Pronađeno</span>
                     }
                     @if (currentUser()?._id === post()?.userID) {
                         <button class="edit-btn" (click)="toggleEditForm()">✎</button>

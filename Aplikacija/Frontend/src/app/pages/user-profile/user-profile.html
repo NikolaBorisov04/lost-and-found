@@ -49,9 +49,12 @@
                             <p class="no-posts">Nema objava</p>
                         } @else {
                             @for(post of posts(); track post._id) {
-                                <div class="post" routerLink="/post-details" (click)="selectPost(post)">
+                                <div class="post" [class.found]="post.itemFound" routerLink="/post-details" (click)="selectPost(post)">
                                     <div class="title-date">
                                         <p class="post-title">{{ post.title }}</p>
+                                        @if (post.itemFound) {
+                                            <span class="found-badge">Pronađeno</span>
+                                        }
                                         <p class="edited-comment">{{ isEditedPost(post) ? 'Editovan' : '' }}</p>
                                         <p class="post-date">{{ post.updatedAt?.slice(0,10) }}</p>
                                         <p class="post-time">{{ post.updatedAt?.slice(11,16) }}</p>

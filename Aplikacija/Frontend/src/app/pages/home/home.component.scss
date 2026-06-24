@@ -195,6 +195,18 @@ label {
       text-shadow: 0 0 15px rgba(255,255,255,0.25);
     }
   }
+
+  &.found {
+    border: 2px solid rgba(46, 204, 113, 0.7);
+    box-shadow: 0 10px 30px rgba(46, 204, 113, 0.25);
+    background: rgba(46, 204, 113, 0.08);
+
+    &:hover {
+      border-color: rgba(46, 204, 113, 0.95);
+      box-shadow: 0 15px 35px rgba(46, 204, 113, 0.4);
+      background: rgba(46, 204, 113, 0.12);
+    }
+  }
 }
 
 .title-user-found {
@@ -264,17 +276,22 @@ label {
   color: #ffffff;
 }
 
-.item-found {
+.found-badge {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 0.9rem;
+  font-family: 'Garamond', Times, serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #2ecc71;
   background: rgba(46, 204, 113, 0.15);
-  border: 1px solid #2ecc71;
-  padding: 4px 10px;
-  border-radius: 12px;
-  display: flex;
+  border: 1px solid rgba(46, 204, 113, 0.3);
+  padding: 4px 12px;
+  border-radius: 50px;
+  box-shadow: 0 0 10px rgba(46, 204, 113, 0.1);
+  letter-spacing: 0.5px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 10px rgba(46, 204, 113, 0.2);
 }
 
 .image-description-date {
