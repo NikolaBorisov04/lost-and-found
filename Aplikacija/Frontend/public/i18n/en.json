@@ -24,7 +24,7 @@
     "password-match-error": "New password fields must match!",
     "confirming": "Confirming...",
     "confirm": "Confirm",
-    "timeout-title": "Restriction management and temporary turn downs (Timeout &amp; Ban)",
+    "timeout-title": "Restriction management and temporary turn downs (Timeout & Ban)",
     "timeout-desc": "Search community users and apply restrictions for inappropriate behaviour.",
     "no-users": "no users found.",
     "user": "User:",

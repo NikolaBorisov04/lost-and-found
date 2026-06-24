@@ -24,7 +24,7 @@
     "password-match-error": "Polja za novu sifru se moraju poklapati!",
     "confirming": "Potvrdjujemo...",
     "confirm": "Potvrdi",
-    "timeout-title": "Upravljanje zabranama i privremenim utišavanjem (Timeout &amp; Ban)",
+    "timeout-title": "Upravljanje zabranama i privremenim utišavanjem (Timeout & Ban)",
     "timeout-desc": "Pretražite korisnike portala i primenite restrikcije zbog neadekvatnog ponašanja.",
     "no-users": "Nema pronađenih korisnika.",
     "user": "Korisnik:",
