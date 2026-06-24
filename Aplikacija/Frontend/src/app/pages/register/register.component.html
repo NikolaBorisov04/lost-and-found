@@ -1,11 +1,11 @@
 <div class="background-image"></div>
 <div class="register-container">
   <div class="register-box">
-    <h2>Registracija</h2>
+    <h2>{{ "signup" | translate }}</h2>
 
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
       <div class="form-group">
-        <label for="username">Korisničko ime:</label>
+        <label for="username">{{ "register-username" | translate }}</label>
         <input
           id="username"
           type="text"
@@ -15,10 +15,10 @@
         @if (registerForm.get('username')?.touched && registerForm.get('username')?.invalid) {
           <div class="error">
             @if (registerForm.get('username')?.hasError('required')) {
-              <span>Korisničko ime je obavezno</span>
+              <span>{{ "mandatory-username" | translate }}</span>
             }
             @if (registerForm.get('username')?.hasError('minlength')) {
-              <span>Korisničko ime mora imati barem 3 karaktera</span>
+              <span>{{ "min-username" | translate }}</span>
             }
           </div>
         }
@@ -35,17 +35,17 @@
         @if (registerForm.get('email')?.touched && registerForm.get('email')?.invalid) {
           <div class="error">
             @if (registerForm.get('email')?.hasError('required')) {
-              <span>Email je obavezan</span>
+              <span>{{ "mandatory-email" | translate }}</span>
             }
             @if (registerForm.get('email')?.hasError('email')) {
-              <span>Neispravan format email adrese</span>
+              <span>{{ "invalid-email" | translate }}</span>
             }
           </div>
         }
       </div>
 
       <div class="form-group">
-        <label for="password">Lozinka:</label>
+        <label for="password">{{ "register-password" | translate }}</label>
         <input
           id="password"
           type="password"
@@ -55,17 +55,17 @@
         @if (registerForm.get('password')?.touched && registerForm.get('password')?.invalid) {
           <div class="error">
             @if (registerForm.get('password')?.hasError('required')) {
-              <span>Lozinka je obavezna</span>
+              <span>{{ "mandatory-password" | translate }}</span>
             }
             @if (registerForm.get('password')?.hasError('minlength')) {
-              <span>Lozinka mora imati barem 6 karaktera</span>
+              <span>{{ "min-password" | translate }}</span>
             }
           </div>
         }
       </div>
 
       <div class="form-group">
-        <label for="confirmPassword">Potvrdite lozinku:</label>
+        <label for="confirmPassword">{{ "confirm-password" | translate }}</label>
         <input
           id="confirmPassword"
           type="password"
@@ -75,10 +75,10 @@
         @if (registerForm.get('confirmPassword')?.touched && (registerForm.get('confirmPassword')?.invalid || registerForm.errors?.['passwordMismatch'])) {
           <div class="error">
             @if (registerForm.get('confirmPassword')?.hasError('required')) {
-              <span>Molimo potvrdite lozinku</span>
+              <span>{{ "pls-confirm-password" | translate }}</span>
             }
             @if (registerForm.errors?.['passwordMismatch']) {
-              <span>Lozinke se ne podudaraju</span>
+              <span>{{ "password-match-error" | translate }}</span>
             }
           </div>
         }
@@ -89,12 +89,12 @@
       }
 
       <button type="submit" [disabled]="!registerForm.valid || isLoading" class="btn-register">
-        {{ isLoading ? 'Registracija u toku...' : 'Registruj se' }}
+        {{ isLoading ? "registering" : "register" | translate }}
       </button>
     </form>
 
     <p class="login-link">
-      Već imate nalog? <a routerLink="/login">Prijavite se ovde</a>
+      {{ "already-registered" | translate }} <a routerLink="/login">{{ "login-here" | translate }}</a>
     </p>
   </div>
 </div>

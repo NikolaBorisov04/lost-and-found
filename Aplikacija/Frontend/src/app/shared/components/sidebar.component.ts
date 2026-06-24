@@ -2,31 +2,35 @@ import { Component, inject, computed, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { User, UserService } from '../../core/services/user.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe],
   template: `
     <div class="sidebar">
       <ul class="menu">
         <li>
-          <a routerLink="/home" class="menu-item" routerLinkActive="active">Početna</a>
+          <a routerLink="/home" class="menu-item" routerLinkActive="active">{{ "home" | translate }}</a>
         </li>
-        <li><a routerLink="/user-profile/myself" (click)="onMojiOglasi()" class="menu-item" routerLinkActive="active">Moji oglasi</a></li>
+        <li><a routerLink="/user-profile/myself" (click)="onMojiOglasi()" class="menu-item" routerLinkActive="active">{{ "my-profile" | translate }}</a></li>
         <li>
-          <a routerLink="/create-post" class="menu-item" routerLinkActive="active">Kreiraj oglas</a>
+          <a routerLink="/create-post" class="menu-item" routerLinkActive="active">{{ "create-post" | translate }}</a>
         </li>
         @if (isAdmin()) {
           <li>
-            <a routerLink="/faculty-management" class="menu-item" routerLinkActive="active">Upravljanje fakultetima</a>
+            <a routerLink="/faculty-management" class="menu-item" routerLinkActive="active">{{ "faculty-management" | translate }}</a>
           </li>
         }
         @if (isModerator()) {
           <li>
-            <a routerLink="/timeout-management" class="menu-item" routerLinkActive="active">Upravljanje zabranama</a>
+            <a routerLink="/timeout-management" class="menu-item" routerLinkActive="active">{{ "timeout-management" | translate }}</a>
           </li>
         }
+        <li style="margin-top: 60px">
+          <button (click)="toggleLanguage()">{{ "language" | translate }}</button>
+        </li>
       </ul>
     </div>
   `,
@@ -54,6 +58,7 @@ import { User, UserService } from '../../core/services/user.service';
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+      height: 100%;
     }
     .menu-item {
       display: block;
@@ -82,11 +87,36 @@ import { User, UserService } from '../../core/services/user.service';
       border-left-color: #ffffff;
       box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
     }
+    button {
+      margin-top: auto;
+      padding: 10px 18px;
+      padding-top: 14px;
+      background: rgba(15, 15, 15, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border-radius: 50px;
+      font-family: 'Garamond', Times, serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 11;
+      transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+      width: 100%;
+
+      &:hover {
+        border-color: #ffffff;
+        background: rgba(20, 20, 20, 0.8);
+      }
+    }
   `]
 })
 export class SidebarComponent implements OnInit {
   private authService = inject(AuthService);
   private userService = inject(UserService);
+  private translation = inject(TranslateService);
 
   me = this.authService.user;
   me2 = signal<User | null>(null);
@@ -114,5 +144,15 @@ export class SidebarComponent implements OnInit {
 
   onMojiOglasi() {
     this.userService.setSelectedUser(this.me2());
+  }
+
+  toggleLanguage() {
+    const currentLanguage = this.translation.currentLang();
+    if (currentLanguage === 'sr') {
+      this.translation.use('en');
+    }
+    else {
+      this.translation.use('sr');
+    }
   }
 }

@@ -10,10 +10,11 @@ import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { forkJoin, of } from 'rxjs';
 import { Faculty, FacultyService } from '../../core/services/faculty.service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-user-profile',
-  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, ReactiveFormsModule, CommonModule, RouterLink],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, ReactiveFormsModule, CommonModule, RouterLink, TranslatePipe],
   templateUrl: './user-profile.html',
   styleUrl: './user-profile.scss',
 })

@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   template: `
   <div class="footer-container">
     <div class="logo-area">
@@ -14,7 +15,7 @@ import { CommonModule } from '@angular/common';
       <p class="team-year">© GIN, 2026</p>
     </div>
     <div class="dev-container">
-      <p class="developeri">Developeri:</p>
+      <p class="developeri">{{ 'devs' | translate }}</p>
       <div class="devs">
         <div class="names">
           <p class="devname">Aleksa Milivojević</p>
@@ -22,9 +23,9 @@ import { CommonModule } from '@angular/common';
           <p class="devname">Iva Milosavljević</p>
         </div>
         <div class="contact">
-          <p class="devcontact">kontakt: aleksa.milivojevic&#64;elfak.rs</p>
-          <p class="devcontact">kontakt: nikolaborisov&#64;elfak.rs</p>
-          <p class="devcontact">kontakt: iva.milosavljevic&#64;elfak.rs</p>
+          <p class="devcontact">{{ "contact" | translate }} aleksa.milivojevic&#64;elfak.rs</p>
+          <p class="devcontact">{{ "contact" | translate }} nikolaborisov&#64;elfak.rs</p>
+          <p class="devcontact">{{ "contact" | translate }} iva.milosavljevic&#64;elfak.rs</p>
         </div>
       </div>
     </div>

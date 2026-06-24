@@ -8,11 +8,12 @@ import { FormsModule } from '@angular/forms';
 import { User, UserService } from '../../core/services/user.service';
 import { RouterLink } from "@angular/router";
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [HeaderComponent, SidebarComponent, FooterComponent, FormsModule, RouterLink],
+  imports: [HeaderComponent, SidebarComponent, FooterComponent, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })

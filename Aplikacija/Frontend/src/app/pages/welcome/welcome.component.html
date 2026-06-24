@@ -3,23 +3,23 @@
   <!-- Hero Section -->
   <section class="hero-section">
     <h1>Lost & Found</h1>
-    <p class="subtitle">Dobrodošli u našu zajednicu</p>
-    <p class="description">Pronađite svoje izgubljene predmete ili prijavite ono što ste pronašli!</p>
+    <p class="subtitle">{{ 'welcome-welcome' | translate }}</p>
+    <p class="description">{{ "welcome-desc" | translate }}</p>
 
     <div class="actions">
-      <a routerLink="/login" class="btn btn-primary">Prijava</a>
-      <a routerLink="/register" class="btn btn-secondary">Registracija</a>
+      <a routerLink="/login" class="btn btn-primary">{{ "login" | translate }}</a>
+      <a routerLink="/register" class="btn btn-secondary">{{ "signup" | translate }}</a>
     </div>
 
     <div class="scroll-indicator">
-      <span>Saznaj više</span>
+      <span>{{ "learn-more" | translate }}</span>
       <div class="arrow"></div>
     </div>
   </section>
 
   <!-- Workflow Section -->
   <section class="workflow-section">
-    <h2 class="section-title reveal">Kako funkcioniše?</h2>
+    <h2 class="section-title reveal">{{ "how-it-works" | translate }}</h2>
     
     <div class="steps-container">
       <!-- Step 1 -->
@@ -30,8 +30,8 @@
           </svg>
         </div>
         <div class="step-content">
-          <h3>1. Objavi izgubljeno</h3>
-          <p>Kada izgubiš nešto, postaviš oglas koji vide isključivo osoblje, studenti i profesori tvog fakulteta. Tvoj oglas ostaje u sigurnom krugu zajednice.</p>
+          <h3>{{ "step-1" | translate }}</h3>
+          <p>{{ "step-1-desc" | translate }}</p>
         </div>
       </div>
 
@@ -43,8 +43,8 @@
           </svg>
         </div>
         <div class="step-content">
-          <h3>2. Komuniciraj i pronađi</h3>
-          <p>Putem komentara pod postom možeš lako i brzo komunicirati sa ostalim korisnicima koji su potencijalno pronašli tvoj izgubljeni predmet.</p>
+          <h3>{{ "step-2" | translate }}</h3>
+          <p>{{ "step-2-desc" | translate }}</p>
         </div>
       </div>
 
@@ -56,16 +56,16 @@
           </svg>
         </div>
         <div class="step-content">
-          <h3>3. Označi kao nađeno</h3>
-          <p>Nakon uspešnog povratka svog predmeta, označi svoj oglas kao "nađen" i time stavi do znanja zajednici da je potraga uspešno završena.</p>
+          <h3>{{ "step-3" | translate }}</h3>
+          <p>{{ "step-3-desc" | translate }}</p>
         </div>
       </div>
     </div>
 
     <div class="register-promo reveal">
-      <h3>Spremni da započnete?</h3>
-      <p>Pridružite se zajednici svog fakulteta i pomozite kolegama, ili brzo pronađite svoje stvari.</p>
-      <a routerLink="/register" class="btn btn-secondary promo-btn">Kreiraj Nalog</a>
+      <h3>{{ "ready" | translate }}</h3>
+      <p>{{ "ready-desc" | translate }}</p>
+      <a routerLink="/register" class="btn btn-secondary promo-btn">{{ "create-acc" | translate }}</a>
     </div>
   </section>
 </div>

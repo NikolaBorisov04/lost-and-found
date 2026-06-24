@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { HeaderComponent } from '../../shared/components/header.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { FooterComponent } from '../../shared/components/footer.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-timeout-management',
@@ -15,7 +16,8 @@ import { FooterComponent } from '../../shared/components/footer.component';
     FormsModule,
     HeaderComponent,
     SidebarComponent,
-    FooterComponent
+    FooterComponent,
+    TranslatePipe
   ],
   templateUrl: './timeout-management.component.html',
   styleUrl: './timeout-management.component.scss'

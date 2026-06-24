@@ -7,8 +7,8 @@
     
     <div class="content">
       <div class="management-container">
-        <h2>Upravljanje zabranama i privremenim utišavanjem (Timeout &amp; Ban)</h2>
-        <p class="subtitle">Pretražite korisnike portala i primenite restrikcije zbog neadekvatnog ponašanja.</p>
+        <h2>{{ "timeout-title" | translate }}</h2>
+        <p class="subtitle">{{ "timeout-desc" | translate }}</p>
 
         @if (successMessage()) {
           <div class="alert alert-success">
@@ -56,7 +56,7 @@
                   </div>
                 </div>
               } @empty {
-                <p class="no-users">Nema pronađenih korisnika.</p>
+                <p class="no-users">{{ "no-users" | translate }}</p>
               }
             </div>
           </div>
@@ -65,19 +65,19 @@
           <div class="details-col">
             @if (selectedUser(); as user) {
               <div class="user-details-card">
-                <h3 class="details-header">Korisnik: {{ user.username }}</h3>
+                <h3 class="details-header">{{ "user" | translate }} {{ user.username }}</h3>
                 <div class="user-meta">
                   <p><strong>Email:</strong> {{ user.email }}</p>
-                  <p><strong>Uloga:</strong> <span class="role-badge">{{ user.rank }}</span></p>
+                  <p><strong>{{ "rank" | translate }}</strong> <span class="role-badge">{{ user.rank }}</span></p>
                 </div>
 
                 <hr class="divider" />
 
                 <!-- Ban Status -->
                 <div class="restriction-section">
-                  <h4>Trajni Ban</h4>
+                  <h4>{{ "permanent-ban" | translate }}</h4>
                   <p class="section-desc">
-                    Banovanje će odmah onemogućiti korisnika da se uloguje na portal.
+                    {{ "ban-desc" | translate }}
                   </p>
                   <div class="action-row">
                     <span [class.banned-text]="user.isBanned" [class.active-text]="!user.isBanned" class="status-text">
@@ -99,27 +99,27 @@
 
                 <!-- Timeout Status & Form -->
                 <div class="restriction-section">
-                  <h4>Privremeno Utišavanje (Timeout)</h4>
+                  <h4>{{ "timeout" | translate }}</h4>
                   @if (isUserTimedOut(user)) {
                     <div class="timeout-alert">
-                      <p class="timeout-header">⚠️ KORISNIK JE UTIŠAN</p>
-                      <p><strong>Ističe:</strong> {{ user.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}</p>
-                      <p><strong>Razlog:</strong> {{ user.timeoutReason }}</p>
+                      <p class="timeout-header">{{ "timeout-set" | translate }}</p>
+                      <p><strong>{{ "expires" | translate }}</strong> {{ user.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}</p>
+                      <p><strong>{{ "reason" | translate }}</strong> {{ user.timeoutReason }}</p>
                       <button 
                         (click)="liftTimeout()" 
                         class="btn btn-lift-timeout"
                         [disabled]="isLoading()"
                       >
-                        Ukloni Timeout Pre Vremena
+                        {{ "remove-timeout" | translate }}
                       </button>
                     </div>
                   } @else {
-                    <p class="active-text text-bold">✓ Korisnik trenutno nema aktivna vremenska ograničenja.</p>
+                    <p class="active-text text-bold">{{ "no-timeouts" | translate }}</p>
                   }
 
                   <form [formGroup]="timeoutForm" (ngSubmit)="onTimeoutSubmit()" class="timeout-form">
                     <div class="form-group">
-                      <label for="duration"><strong>Trajanje ograničenja (u satima):</strong></label>
+                      <label for="duration"><strong>{{ "timeout-span" | translate }}</strong></label>
                       <input 
                         id="duration" 
                         type="number" 
@@ -129,7 +129,7 @@
                     </div>
 
                     <div class="form-group">
-                      <label for="reason"><strong>Razlog utišavanja:</strong></label>
+                      <label for="reason"><strong>{{ "timeout-reason" | translate }}</strong></label>
                       <textarea 
                         id="reason" 
                         formControlName="reason" 
@@ -144,7 +144,7 @@
                       [disabled]="timeoutForm.invalid || isLoading()" 
                       class="btn btn-submit-timeout"
                     >
-                      Postavi Timeout
+                      {{ "set-timeout" | translate }}
                     </button>
                   </form>
                 </div>
@@ -152,7 +152,7 @@
               </div>
             } @else {
               <div class="placeholder-box">
-                Izaberite korisnika iz liste sa leve strane da biste upravljali restrikcijama.
+                {{ "choose-user" | translate }}
               </div>
             }
           </div>

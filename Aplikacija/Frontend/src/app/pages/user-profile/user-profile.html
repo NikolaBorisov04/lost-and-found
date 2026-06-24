@@ -22,14 +22,14 @@
                                 <p class="email-value">{{ user()?.email }}</p>
                             </div>
                             <div class="rank">
-                                <p class="rank-title">Rank:</p>
+                                <p class="rank-title">{{ "rank" | translate}}</p>
                                 <p class="rank-value">{{ user()?.rank }}</p>
                                 @if (me()?.rank === 'admin' && me()?._id !== user()?._id && user()?.rank !== 'admin') {
-                                    <button class="set-rank-btn" (click)="toggleSetRank()">Promeni rank</button>
+                                    <button class="set-rank-btn" (click)="toggleSetRank()">{{ "change-rank" | translate }}</button>
                                 }
                             </div>
                             <div class="faculty">
-                                <p class="faculty-title">Fakultet:</p>
+                                <p class="faculty-title">{{ "faculty-name" | translate }}</p>
                                 <p class="faculty-value">{{ faculty()?.name }}</p>
                             </div>
                         </div>
@@ -43,10 +43,10 @@
                     }
                 </div>
                 <div class="posts-container">
-                    <h4 class="posts-container-title">Objave ovog korisnika</h4>
+                    <h4 class="posts-container-title">{{ "user-posts" | translate }}</h4>
                     <div class="posts">
                         @if(posts().length === 0) {
-                            <p class="no-posts">Nema objava</p>
+                            <p class="no-posts">{{ "no-posts" | translate }}</p>
                         } @else {
                             @for(post of posts(); track post._id) {
                                 <div class="post" [class.found]="post.itemFound" routerLink="/post-details" (click)="selectPost(post)">
@@ -75,7 +75,7 @@
             </div>
         }@else {
             <div class="no-user">
-                <p>Korisnik nije pronađen.</p>
+                <p>{{ "no-user" | translate }}</p>
             </div>
         }
         </div>
@@ -96,7 +96,7 @@
                         (click)="fileInput.click()">
 
                         @if (!imagePreview()) {
-                            <span class="drop-text">Prevuci sliku ovde ili klikni za odabir</span>
+                            <span class="drop-text">{{ "drop-box-text" | translate }}</span>
                         } @else {
                             <img [src]="imagePreview()" alt="Pregled slike" class="image-preview">
                         }
@@ -107,7 +107,7 @@
                     <p class="error-message">{{ errorMessage() }}</p>
                 </div>
                 <div class="button-field">
-                    <button class="cancel" (click)="toggleEditProfile(); errorMessage.set('')">Cancel</button>
+                    <button class="cancel" (click)="toggleEditProfile(); errorMessage.set('')">{{ "cancle" | translate }}</button>
                     <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updateUserProfile()" [disabled]="!editFormValid()">{{isLoading() ? 'Confirming...' : 'Confirm'}}</button>
                 </div>
             </div>
@@ -124,13 +124,13 @@
                     <input name="newPassword1" class="password-input" type="password" placeholder="nova sifra" [(ngModel)]="newPassword1" required />
                     <input name="newPassword2" class="password-input" type="password" placeholder="nova sifra" [(ngModel)]="newPassword2" required />
                     @if(newPassword1().length>0 && newPassword2().length>0 && !passwordsMatch()) {
-                        <p class="error">Polja za novu sifru se moraju poklapati!</p>
+                        <p class="error">{{ "password-match-error" | translate }}</p>
                     }
                     <p class="error-message">{{ errorMessage() }}</p>
                 </div>
                 <div class="button-field">
-                    <button class="cancel" (click)="toggleChangePassword(); errorMessage.set('')">Cancel</button>
-                    <button type="submit" [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updatePassword()" [disabled]="!passwordFormValid()">{{isLoading() ? 'Confirming...' : 'Confirm'}}</button>
+                    <button class="cancel" (click)="toggleChangePassword(); errorMessage.set('')">{{ "cancel" | translate }}</button>
+                    <button type="submit" [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updatePassword()" [disabled]="!passwordFormValid()">{{isLoading() ? "confirming" : "confirm" | translate }}</button>
                 </div>
             </div>
         </form>
@@ -143,8 +143,8 @@
             <div class="overlay-dialog">
                 <input name="password" class="delete-password-input" type="password" placeholder="password" [(ngModel)]="deletePassword">
                 <div class="button-field">
-                    <button class="cancel" (click)="toggleDeleteProfile()">Cancel</button>
-                    <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="deleteProfile()" [disabled]="deletePassword().length === 0">{{isLoading() ? 'Confirming...' : 'Confirm'}}</button>
+                    <button class="cancel" (click)="toggleDeleteProfile()">{{ "cancel" | translate }}</button>
+                    <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="deleteProfile()" [disabled]="deletePassword().length === 0">{{ isLoading() ? "confirming" : "confirm" | translate }}</button>
                 </div>
             </div>
         </form>
@@ -163,8 +163,8 @@
             <div class="option" [class.selected]="rankOption() === 'admin'" (click)="setRankOption('admin')">
                 <p class="option-title">Admin</p>
             </div>
-            <button [ngClass]="isLoading() ? 'loading-rank' : 'confirm-rank'" (click)="setRank()" [disabled]="isLoading()">Potvrdi</button>
-            <button class="cancel-rank" (click)="toggleSetRank()" [disabled]="isLoading()">Nazad</button>
+            <button [ngClass]="isLoading() ? 'loading-rank' : 'confirm-rank'" (click)="setRank()" [disabled]="isLoading()">{{ isLoading()? "confirming" : "confirm" | translate }}</button>
+            <button class="cancel-rank" (click)="toggleSetRank()" [disabled]="isLoading()">{{ "cancel" | translate }}</button>
         </div>
     </div>
 }

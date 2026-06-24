@@ -11,11 +11,12 @@ import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { Router, RouterLink } from "@angular/router";
 
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-post-details',
   standalone: true,
-  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, RouterLink, CommonModule, ReactiveFormsModule],
+  imports: [HeaderComponent, FooterComponent, SidebarComponent, FormsModule, RouterLink, CommonModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './post-details.component.html',
   styleUrl: './post-details.component.scss',
 })

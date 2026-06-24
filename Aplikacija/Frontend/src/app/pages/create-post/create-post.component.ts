@@ -9,6 +9,7 @@ import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { FooterComponent } from '../../shared/components/footer.component';
 
 import { AuthService } from '../../core/services/auth.service';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-create-post',
@@ -19,7 +20,8 @@ import { AuthService } from '../../core/services/auth.service';
     RouterLink,
     HeaderComponent,
     SidebarComponent,
-    FooterComponent
+    FooterComponent,
+    TranslatePipe
   ],
   templateUrl: './create-post.component.html',
   styleUrl: './create-post.component.scss'

@@ -23,8 +23,8 @@
             <div [class.hidden]="!showFilterOptions()" class="dropdown-content">
               <label (click)="setSort('A-Z')">A-Z</label>
               <label (click)="setSort('Z-A')">Z-A</label>
-              <label (click)="setSort('newest')">datum opadajuce</label>
-              <label (click)="setSort('oldest')">datum rastuce</label>
+              <label (click)="setSort('newest')">{{ "date-new-first" | translate }}</label>
+              <label (click)="setSort('oldest')">{{ "date-old-first" | translate }}</label>
             </div>
         </div>
         <div class="toggle-container">
@@ -51,9 +51,9 @@
                 <span class="found-badge">Pronađeno</span>
               }
               <div class="date-div">
-                <p class="date">Created: {{ post.createdAt?.slice(0,10) }} {{ post.createdAt?.slice(11,16) }}</p>
+                <p class="date">{{ "created" | translate }} {{ post.createdAt?.slice(0,10) }} {{ post.createdAt?.slice(11,16) }}</p>
                 @if (post.createdAt !== post.updatedAt) {
-                  <p class="date">Last edited: {{ post.updatedAt?.slice(0,10) }} {{ post.updatedAt?.slice(11,16) }}</p>
+                  <p class="date">{{ "last-edited" | translate }} {{ post.updatedAt?.slice(0,10) }} {{ post.updatedAt?.slice(11,16) }}</p>
                 }
               </div>
             </div>
@@ -71,7 +71,7 @@
             </div>
           </div>
         } @empty {
-          <p class="no-posts">Nema pronađenih postova.</p>
+          <p class="no-posts">{{ "no-posts" | translate }}</p>
         }
       </div>
     </div>

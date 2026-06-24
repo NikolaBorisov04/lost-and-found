@@ -15,17 +15,17 @@
         @if (loginForm.get('email')?.touched && loginForm.get('email')?.invalid) {
           <div class="error">
             @if (loginForm.get('email')?.hasError('required')) {
-              <span>Email je obavezan</span>
+              <span>{{ "mandatory-email" | translate }}</span>
             }
             @if (loginForm.get('email')?.hasError('email')) {
-              <span>Neispravan format email adrese</span>
+              <span>{{ "email-format-err" | translate }}</span>
             }
           </div>
         }
       </div>
 
       <div class="form-group">
-        <label for="password">Lozinka:</label>
+        <label for="password">{{ "register-password" | translate }}</label>
         <input
           id="password"
           type="password"
@@ -35,7 +35,7 @@
         @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
           <div class="error">
             @if (loginForm.get('password')?.hasError('required')) {
-              <span>Lozinka je obavezna</span>
+              <span>{{ "mandatory-password" | translate }}</span>
             }
           </div>
         }
@@ -46,12 +46,12 @@
       }
 
       <button type="submit" [disabled]="!loginForm.valid || isLoading" class="btn-login">
-        {{ isLoading ? 'Prijava u toku...' : 'Prijavi se' }}
+        {{ isLoading ? "logging-in" : "log-in" | translate }}
       </button>
     </form>
 
     <p class="register-link">
-      Nemate nalog? <a routerLink="/register">Registrujte se ovde</a>
+      {{ "no-acc" | translate }} <a routerLink="/register">{{ "register-here" | translate }}</a>
     </p>
   </div>
 </div>

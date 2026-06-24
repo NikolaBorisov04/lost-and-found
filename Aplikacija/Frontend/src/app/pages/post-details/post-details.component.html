@@ -30,13 +30,13 @@
                 </div>
                 <div class="date-placeholder">
                     <div class="created">
-                        <p class="postavljeno">Postavljeno:</p>
+                        <p class="postavljeno">{{ "posted" | translate }}</p>
                         <p class="date-created">{{ post()?.createdAt?.slice(0,10) }}</p>
                         <p class="time-created">{{ post()?.createdAt?.slice(11,16)}}</p>
                     </div>
                     @if (post()?.updatedAt !== post()?.createdAt) {
                     <div class="edited">
-                        <p class="izmenjeno">Zadnji put izmenjeno:</p>
+                        <p class="izmenjeno">{{ "last-edited" | translate }}</p>
                         <p class="date-edited">{{ post()?.updatedAt?.slice(0,10) }}</p>
                         <p class="time-edited">{{ post()?.updatedAt?.slice(11,16)}}</p>
                     </div>
@@ -56,7 +56,7 @@
             <div class="comments">
                 <div class="comment-list">
                     @if (comments().length === 0) {
-                    <p class="no-comments">Nema komentara</p>
+                    <p class="no-comments">{{ "no-comments" | translate }}</p>
                     }
                     @for(comment of comments(); track comment._id) {
                     <div class="comment">
@@ -65,7 +65,7 @@
                                 <img class="user-pfp" [src]="mapCommentUser().get(comment._id)?.profilePicture || defaultPfp" alt="pfp" />
                             </div>
                             <p class="user-name" routerLink="/user-profile/other" (click)="selectUser(mapCommentUser().get(comment._id))">{{ mapCommentUser().get(comment._id)?.username }}</p>
-                            <p class="edited-comment">{{ isEditedComment(comment) ? 'Editovan:' : '' }}</p>
+                            @if(isEditedComment(comment)) {<p class="edited-comment">{{ "edited" | translate }}</p>}
                             <p class="comment-date">{{ comment.updatedAt.slice(0,10) }}</p>
                             <p class="comment-time">{{ comment.updatedAt.slice(11,16)}}</p>
                         </div>
@@ -82,7 +82,7 @@
                         </div>
                         @if (showEditInput() && editingComment() === comment._id) {
                             <div class="edit">
-                                <input class="new-content" [ngModel]="newContent()" (ngModelChange)="newContent.set($event)" placeholder="Novi tekst" />
+                                <input class="new-content" [ngModel]="newContent()" (ngModelChange)="newContent.set($event)" placeholder="Novi komentar" />
                                 <button class="commit-edit" (click)="editComment(comment._id, newContent()); toggleEditInput(); resetNewContent()" [disabled]="newContent() === ''">►</button>
                             </div>
                         }
@@ -96,7 +96,7 @@
                         </div>
                     } @else if (authService.isTimedOut()) {
                         <p style="color: #ff4d4f; font-weight: bold; padding: 10px; margin: 0; text-align: center; width: 100%;">
-                            Pisanje komentara je onemogućeno zbog aktivnog vremenskog ograničenja do {{ authService.user()?.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}.
+                            {{ "disabled-commenting" | translate }} {{ authService.user()?.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}.
                         </p>
                     } @else {
                         <input class="new-comment" [ngModel]="newCommentContent()" (ngModelChange)="newCommentContent.set($event)" placeholder="Napisi komentar" [disabled]="showEditInput()" />
@@ -107,7 +107,7 @@
         </div>
         } @else {
         <div class="no-post">
-            <p>Post nije pronađen.</p>
+            <p>{{ "post-not-found" | translate }}</p>
         </div>
         }
         </div>
@@ -122,7 +122,7 @@
             <form [formGroup]="editForm" (ngSubmit)="submitChanges()">
 
                 <div class="form-group">
-                    <label for="title">Naslov</label>
+                    <label for="title">{{ "title" | translate }}</label>
                     <input type="text" id="title" formControlName="title" placeholder="Unesite naslov..." required>
                 </div>
 
@@ -132,8 +132,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Slika</label>
-                    <div class="drop-zone"
+                    <label>{{ "image" | translate }}</label>
+                    <div class="drop-zone" 
                         [class.drop-zone--hover]="isHovered()"
                         (dragover)="onDragOver($event)"
                         (dragleave)="onDragLeave()"
@@ -141,7 +141,7 @@
                         (click)="fileInput.click()">
 
                         @if (!imagePreview()) {
-                            <span class="drop-text">Prevuci sliku ovde ili klikni za odabir</span>
+                            <span class="drop-text">{{ "drop-box-text" | translate }}</span>
                         } @else {
                             <img [src]="imagePreview()" alt="Pregled slike" class="image-preview">
                         }
@@ -151,12 +151,12 @@
                 </div>
 
                 @if (errorMessage().length > 0) {
-                    <p class="error">{{ errorMessage() }}</p>
+                    <p class="error">{{ "error" | translate }}</p>
                 }
-
-                <button type="submit" class="commit" [disabled]="!isValid()">Sačuvaj</button>
+        
+                <button type="submit" class="commit" [disabled]="!isValid()">{{ "confirm" | translate }}</button>
             </form>
-            <button class="cancel" (click)="toggleEditForm(); errorMessage.set('')">Nazad</button>
+            <button class="cancel" (click)="toggleEditForm(); errorMessage.set('')">{{ "cancel" | translate }}</button>
         </div>
     </div>
 }
@@ -164,10 +164,10 @@
 @if (showDeleteDialog()) {
     <div class="overlay">
         <div class="dialog">
-            <p [ngClass]="errorMessage() !== '' ? 'error' : 'are-you-sure'">{{errorMessage() !== '' ? 'Doslo je do greske' : 'Da li ste sigurni da zelite da obrisete ovu objavu?'}}</p>
+            <p [ngClass]="errorMessage() !== '' ? 'error' : 'are-you-sure'">{{errorMessage() !== '' ? "error" : "delete-q" | translate }}</p>
             <div class="del-btns">
-                <button class="no" (click)="toggleDeleteDialog()">Ne</button>
-                <button class="yes" (click)="deletePost()">Da</button>
+                <button class="no" (click)="toggleDeleteDialog()">{{ "no" | translate }}</button>
+                <button class="yes" (click)="deletePost()">{{ "yes" | translate }}</button>
             </div>
         </div>
     </div>

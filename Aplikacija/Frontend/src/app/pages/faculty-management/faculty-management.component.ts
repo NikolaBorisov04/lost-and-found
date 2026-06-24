@@ -6,11 +6,12 @@ import { HeaderComponent } from '../../shared/components/header.component';
 import { SidebarComponent } from '../../shared/components/sidebar.component';
 import { AuthService, User as AuthUser } from '../../core/services/auth.service';
 import { FooterComponent } from "../../shared/components/footer.component";
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-faculty-management',
   standalone: true,
-  imports: [ReactiveFormsModule, HeaderComponent, SidebarComponent, FooterComponent],
+  imports: [ReactiveFormsModule, HeaderComponent, SidebarComponent, FooterComponent, TranslatePipe],
   templateUrl: './faculty-management.component.html',
   styleUrl: './faculty-management.component.scss'
 })
