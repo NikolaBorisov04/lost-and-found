@@ -29,7 +29,7 @@
               type="text" 
               [ngModel]="searchTerm()" 
               (ngModelChange)="searchTerm.set($event)"
-              placeholder="Pretraži po korisničkom imenu ili email-u..." 
+              placeholder="{{ 'search-user' | translate }}" 
               class="search-input"
             />
 
@@ -134,7 +134,7 @@
                         id="reason" 
                         formControlName="reason" 
                         rows="3" 
-                        placeholder="Npr. Neprikladno ponašanje u komentarima"
+                        placeholder="{{'to-reason' | translate}}"
                         class="reason-textarea"
                       ></textarea>
                     </div>

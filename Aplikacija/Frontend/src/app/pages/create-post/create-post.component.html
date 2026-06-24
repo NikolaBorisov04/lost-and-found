@@ -32,7 +32,7 @@
                 id="title"
                 type="text"
                 formControlName="title"
-                placeholder="Npr. Crni kožni novčanik sa dokumentima"
+                placeholder="{{'title-eg' | translate}}"
                 [class.invalid]="postForm.get('title')?.touched && postForm.get('title')?.invalid"
               />
             </div>
@@ -51,7 +51,7 @@
                 id="description"
                 formControlName="description"
                 rows="5"
-                placeholder="Detaljno opišite predmet, gde i kada je izgubljen, i kako Vas kontaktirati..."
+                placeholder="{{'item-desc-eg' | translate}}"
                 [class.invalid]="postForm.get('description')?.touched && postForm.get('description')?.invalid"
               ></textarea>
             </div>

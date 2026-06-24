@@ -11,7 +11,7 @@
           id="email"
           type="email"
           formControlName="email"
-          placeholder="Unesite vaš email"
+          placeholder="{{'enter-email' | translate}}"
         />
         @if (loginForm.get('email')?.touched && loginForm.get('email')?.invalid) {
           <div class="error">
@@ -31,7 +31,7 @@
           id="password"
           type="password"
           formControlName="password"
-          placeholder="Unesite vašu lozinku"
+          placeholder="{{'enter-pass' | translate}}"
         />
         @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
           <div class="error">

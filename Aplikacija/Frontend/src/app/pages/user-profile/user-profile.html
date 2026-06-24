@@ -91,7 +91,7 @@
                     <div class="drop-zone" 
                         [class.drop-zone--hover]="isHovered()"
                         (dragover)="onDragOver($event)"
-                        (dragleave)="onDragLeave()"
+                        (dragleave)="onDragLeave()"placeholder
                         (drop)="onDrop($event)"
                         (click)="fileInput.click()">
 
@@ -103,7 +103,7 @@
 
                         <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" style="display: none;">
                     </div>
-                    <input name="username" class="username-input" type="text" placeholder="novi username" [(ngModel)]="newUsername"/>
+                    <input name="username" class="username-input" type="text" placeholder="{{'new-username' | translate }}" [(ngModel)]="newUsername"/>
                     @if (errorMessage().length > 0) {<p class="error-message">{{ errorMessage() | translate}}</p>}
                 </div>
                 <div class="button-field">
@@ -120,9 +120,9 @@
         <form>
             <div class="overlay-dialog">
                 <div class="input-fields">
-                    <input name="oldPassword" class="password-input" type="password" placeholder="stara sifra" [(ngModel)]="oldPassword" required />
-                    <input name="newPassword1" class="password-input" type="password" placeholder="nova sifra" [(ngModel)]="newPassword1" required />
-                    <input name="newPassword2" class="password-input" type="password" placeholder="nova sifra" [(ngModel)]="newPassword2" required />
+                    <input name="oldPassword" class="password-input" type="password" placeholder="{{'old-pass' | translate}}" [(ngModel)]="oldPassword" required />
+                    <input name="newPassword1" class="password-input" type="password" placeholder="{{'new-pas' | translate}}" [(ngModel)]="newPassword1" required />
+                    <input name="newPassword2" class="password-input" type="password" placeholder="{{'new-pas' | translate}}" [(ngModel)]="newPassword2" required />
                     @if(newPassword1().length>0 && newPassword2().length>0 && !passwordsMatch()) {
                         <p class="error">{{ "password-match-error" | translate }}</p>
                     }
@@ -141,7 +141,7 @@
     <div class="overlay">
         <form>
             <div class="overlay-dialog">
-                <input name="password" class="delete-password-input" type="password" placeholder="password" [(ngModel)]="deletePassword">
+                <input name="password" class="delete-password-input" type="password" placeholder="{{'password' | translate}}" [(ngModel)]="deletePassword">
                 <div class="button-field">
                     <button class="cancel" (click)="toggleDeleteProfile()">{{ "cancel" | translate }}</button>
                     <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="deleteProfile()" [disabled]="deletePassword().length === 0">{{ isLoading() ? "confirming" : "confirm" | translate }}</button>

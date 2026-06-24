@@ -82,7 +82,7 @@
                         </div>
                         @if (showEditInput() && editingComment() === comment._id) {
                             <div class="edit">
-                                <input class="new-content" [ngModel]="newContent()" (ngModelChange)="newContent.set($event)" placeholder="Novi komentar" />
+                                <input class="new-content" [ngModel]="newContent()" (ngModelChange)="newContent.set($event)" placeholder="{{'new-comment' | translate}}" />
                                 <button class="commit-edit" (click)="editComment(comment._id, newContent()); toggleEditInput(); resetNewContent()" [disabled]="newContent() === ''">►</button>
                             </div>
                         }
@@ -99,7 +99,7 @@
                             {{ "disabled-commenting" | translate }} {{ authService.user()?.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}.
                         </p>
                     } @else {
-                        <input class="new-comment" [ngModel]="newCommentContent()" (ngModelChange)="newCommentContent.set($event)" placeholder="Napisi komentar" [disabled]="showEditInput()" />
+                        <input class="new-comment" [ngModel]="newCommentContent()" (ngModelChange)="newCommentContent.set($event)" placeholder="{{'content' | translate}}" [disabled]="showEditInput()" />
                         <button class="send" (click)="postNewComment(); resetNewCommentContent()" [disabled]="showEditInput() || newCommentContent() === ''">►</button>
                     }
                 </div>
@@ -123,12 +123,12 @@
 
                 <div class="form-group">
                     <label for="title">{{ "title" | translate }}</label>
-                    <input type="text" id="title" formControlName="title" placeholder="Unesite naslov..." required>
+                    <input type="text" id="title" formControlName="title" placeholder="{{'enter-title': translate}" required>
                 </div>
 
                 <div class="form-group">
                     <label for="description">Opis</label>
-                    <textarea id="description" formControlName="description" rows="4" placeholder="Unesite opis..." required></textarea>
+                    <textarea id="description" formControlName="description" rows="4" placeholder="{{'enter-desc' | translate}}" required></textarea>
                 </div>
 
                 <div class="form-group">

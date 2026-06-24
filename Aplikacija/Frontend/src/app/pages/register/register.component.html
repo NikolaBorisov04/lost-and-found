@@ -11,7 +11,7 @@
           id="username"
           type="text"
           formControlName="username"
-          placeholder="Unesite vaše korisničko ime"
+          placeholder="{{'enter-username' | translate}}"
         />
         @if (registerForm.get('username')?.touched && registerForm.get('username')?.invalid) {
           <div class="error">
@@ -31,7 +31,7 @@
           id="email"
           type="email"
           formControlName="email"
-          placeholder="Unesite vaš email"
+          placeholder="{{'enter-email' | translate}}"
         />
         @if (registerForm.get('email')?.touched && registerForm.get('email')?.invalid) {
           <div class="error">
@@ -51,7 +51,7 @@
           id="password"
           type="password"
           formControlName="password"
-          placeholder="Unesite lozinku"
+          placeholder="{{'enter-password' | translate}}"
         />
         @if (registerForm.get('password')?.touched && registerForm.get('password')?.invalid) {
           <div class="error">
@@ -71,7 +71,7 @@
           id="confirmPassword"
           type="password"
           formControlName="confirmPassword"
-          placeholder="Potvrdite vašu lozinku"
+          placeholder="{{'confirm-pass' | translate}}"
         />
         @if (registerForm.get('confirmPassword')?.touched && (registerForm.get('confirmPassword')?.invalid || registerForm.errors?.['passwordMismatch'])) {
           <div class="error">

@@ -14,7 +14,7 @@
               [ngModel]="searchTerm()"
               (ngModelChange)="searchTerm.set($event)"
               class="searchbar"
-              placeholder="Pretrazite postove po naslovu..."
+              placeholder="{{'search-bar' | translate}}"
             />
           </form>
         </div>
