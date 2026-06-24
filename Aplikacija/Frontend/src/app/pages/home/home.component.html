@@ -19,7 +19,7 @@
           </form>
         </div>
         <div class="filter-container">
-          <button class="dropbtn" (click)="toggleFilterOptions()">{{ chosenFilter() }}</button>
+          <button class="dropbtn" (click)="toggleFilterOptions()">{{ chosenFilter() | translate }}</button>
             <div [class.hidden]="!showFilterOptions()" class="dropdown-content">
               <label (click)="setSort('A-Z')">A-Z</label>
               <label (click)="setSort('Z-A')">Z-A</label>
@@ -48,7 +48,7 @@
                 <p class="user">{{ mapPostUser().get(post._id)?.username }}</p>
               </div>
               @if(post.itemFound) {
-                <span class="found-badge">Pronađeno</span>
+                <span class="found-badge">{{'found-badge' | translate}}</span>
               }
               <div class="date-div">
                 <p class="date">{{ "created" | translate }} {{ post.createdAt?.slice(0,10) }} {{ post.createdAt?.slice(11,16) }}</p>

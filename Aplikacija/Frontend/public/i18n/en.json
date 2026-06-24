@@ -160,5 +160,8 @@
     "eg": "e.g.",
     "domain": "enter.domain.com",
     "title-eg": "E.g. Black leather wallet with documents",
-    "item-desc-eg": "Write details about item features, where and when was it found and how can people contact you..."
+    "item-desc-eg": "Write details about item features, where and when was it found and how can people contact you...",
+    "oldest": "oldest first",
+    "newest": "newest first",
+    "found-badge": "Found"
 }

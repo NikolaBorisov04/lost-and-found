@@ -160,5 +160,8 @@
     "eg": "npr",
     "domain": "unesite.domen.rs",
     "title-eg": "Npr. Crni kožni novčanik sa dokumentima",
-    "item-desc-eg": "Detaljno opišite predmet, gde i kada je izgubljen, i kako Vas kontaktirati..."
+    "item-desc-eg": "Detaljno opišite predmet, gde i kada je izgubljen, i kako Vas kontaktirati...",
+    "oldest": "datum rastuce",
+    "newest": "datum opadajuce",
+    "found-badge": "Pronađeno"
 }

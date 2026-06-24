@@ -41,8 +41,8 @@ export class HomeComponent implements OnInit {
     switch(this.sortOption()) {
       case 'A-Z': return 'A-Z';
       case 'Z-A': return 'Z-A';
-      case 'oldest': return 'datum rastuce';
-      case 'newest': return 'datum opadajuce';
+      case 'oldest': return 'oldest';
+      case 'newest': return 'newest';
     }
   });
   // computed signal ti je mng bolji fazon nego pipe, brzi je mng jer je lazy na maks i ima opasno kesiranje,

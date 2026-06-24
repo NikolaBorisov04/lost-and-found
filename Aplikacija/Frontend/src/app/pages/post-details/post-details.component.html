@@ -12,7 +12,7 @@
                 <div class="title-editbtn">
                     <h2 class="post-title">{{ post()?.title }}</h2>
                     @if (post()?.itemFound) {
-                        <span class="found-badge">Pronađeno</span>
+                        <span class="found-badge">{{'found-badge'| translate}}</span>
                     }
                     @if (currentUser()?._id === post()?.userID) {
                         <button class="edit-btn" (click)="toggleEditForm()">✎</button>
