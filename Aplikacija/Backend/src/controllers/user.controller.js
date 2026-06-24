@@ -191,7 +191,7 @@ const getUserById = async (req, res) => {
 
 const getAllUsers = async (req, res) => {
     try {
-        const users = await User.find();
+        const users = await User.find({rank: 'user'});
 
         if (!users) {
             return res.status(400).json({ message: 'Nije pronadjen ni jedan korisnik.' });
