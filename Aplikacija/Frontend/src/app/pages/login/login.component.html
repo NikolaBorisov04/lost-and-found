@@ -43,7 +43,7 @@
       </div>
 
       @if (errorMessage) {
-        <span class="error-message">{{ errorMessage }}</span>
+        <span class="error-message">{{ errorMessage | translate }}</span>
       }
 
       <button type="submit" [disabled]="!loginForm.valid || isLoading" class="btn-login">

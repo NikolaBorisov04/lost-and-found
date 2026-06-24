@@ -88,7 +88,7 @@ export class FacultyManagementComponent implements OnInit {
   loadFaculties(): void {
     this.facultyService.getAllFaculties().subscribe({
       error: (err) => {
-        this.errorMessage.set(err.error?.message || 'Greška pri učitavanju fakulteta.');
+        this.errorMessage.set('faculty-loading-err');
       }
     });
   }

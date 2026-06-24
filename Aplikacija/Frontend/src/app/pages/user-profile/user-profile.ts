@@ -204,7 +204,7 @@ export class UserProfile implements OnInit {
     if (!this.editFormValid()) {
       this.isLoading.set(false);
       console.error('form not valid');
-      this.errorMessage.set("Slika i korisnicko ime su neophodni.");
+      this.errorMessage.set("empty-edit-error");
       return;
     }
 
@@ -243,7 +243,7 @@ export class UserProfile implements OnInit {
             },
             error: (err) => {
               console.error('Greška pri dobavljanju osveženog profila:', err);
-              this.errorMessage.set('Doslo je do greske pri osvezavanju profila.');
+              this.errorMessage.set('refresh-profile-error');
               this.isLoading.set(false);
             }
           });
@@ -255,7 +255,7 @@ export class UserProfile implements OnInit {
       },
       error: (err) => {
         console.error('Greška pri izmeni profila:', err);
-        this.errorMessage.set('Doslo je do greske.');
+        this.errorMessage.set('error');
         this.isLoading.set(false);
       }
     });
@@ -274,7 +274,7 @@ export class UserProfile implements OnInit {
         },
         error: (err) => {
           console.error('Error changing password ' + err);
-          this.errorMessage.set('Uneli ste netacnu sifru.');
+          this.errorMessage.set('incorrect-password');
           this.isLoading.set(false);
         }
       });
@@ -328,7 +328,7 @@ export class UserProfile implements OnInit {
         },
         error: (err) => {
           console.error('Error setting user rank: ' + err);
-          this.errorMessage.set('Doslo je do greske.');
+          this.errorMessage.set('error');
         }
       });
     }

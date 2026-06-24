@@ -126,5 +126,17 @@
     "my-profile": "My profile",
     "create-post": "Create posts",
     "timeout-management": "Timeout management",
-    "language": "Switch to Serbian"
+    "language": "Switch to Serbian",
+    "empty-edit-error": "Image or username must be set.",
+    "refresh-profile-error": "An error occured while refreshing profile.",
+    "incorrect-password": "Password you entered is incorrect.",
+    "user-loading-err": "An error occured loading users",
+    "set-timeout-err": "An error occured setting timeout.",
+    "set-ban-err": "An error occured changing ban status.",
+    "register-err": "Registration was unsuccesfull. Check your credentials.",
+    "login-err": "Login was unsuccesfull. Check your credentials.",
+    "banned-err": "Your account has been permanently banned by admin.",
+    "faculty-loading-err": "An error occured while loading faculties.",
+    "timeout-active-err": "You are unable to post since you are under a temporary restriction (timeout).",
+    "post-create-err": "An error occured creating your post."
 }

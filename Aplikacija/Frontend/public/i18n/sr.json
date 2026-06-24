@@ -126,5 +126,17 @@
     "my-profile": "Moji profil",
     "create-post": "Kreiraj oglas",
     "timeout-management": "Upravljanje zabranama",
-    "language": "Predji na Engleski"
+    "language": "Predji na Engleski",
+    "empty-edit-error": "Slika ili korisnicko ime su neophodni.",
+    "refresh-profile-error": "Doslo je do greske pri osvezavanju profila.",
+    "incorrect password": "Uneli ste netacnu sifru.",
+    "user-loading-err": "Greška pri učitavanju korisnika.",
+    "set-timeout-err": "Greška pri postavljanju vremenskog ograničenja.",
+    "set-ban-err": "Greška pri promeni ban statusa.",
+    "register-err": "Registracija nije uspela. Proverite vaše podatke.",
+    "login-err": "Prijava nije uspela. Proverite vaše podatke.",
+    "banned-err": "Vas nalog je trajno banovan od strane admina.",
+    "faculty-loading-err": "Greška pri učitavanju fakulteta.",
+    "timeout-active-err": "Nemate pravo da kreirate oglase jer vam je nalog pod vremenskim ograničenjem (timeout).",
+    "post-create-err": "Došlo je do greške prilikom kreiranja oglasa."
 }

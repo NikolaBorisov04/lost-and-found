@@ -16,7 +16,7 @@
         <form [formGroup]="postForm" (ngSubmit)="onSubmit()" class="post-form">
           @if (errorMessage) {
             <div class="alert alert-danger">
-              <span class="icon">⚠️</span> {{ errorMessage }}
+              <span class="icon">⚠️</span> {{ errorMessage | translate }}
             </div>
           }
           @if (authService.isTimedOut()) {

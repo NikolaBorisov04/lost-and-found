@@ -51,7 +51,7 @@ export class RegisterComponent {
       },
       error: (error) => {
         this.isLoading = false;
-        this.errorMessage = error.error?.message || 'Registracija nije uspela. Proverite vaše podatke.';
+        this.errorMessage = 'register-err';
         this.registerForm.get('password')?.setValue('');
         this.registerForm.get('confirmPassword')?.setValue('');
       }

@@ -14,7 +14,7 @@
         <p>{{ "feculty-management-desc" | translate }}</p>
 
         @if (errorMessage()) {
-          <div class="error-banner">{{ errorMessage() }}</div>
+          <div class="error-banner">{{ errorMessage() | translate }}</div>
         }
 
         <div class="faculties-container">

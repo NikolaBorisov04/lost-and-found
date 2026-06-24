@@ -42,9 +42,9 @@ export class LoginComponent {
       error: (error) => {
         this.isLoading = false;
         if (error.status === 403) {
-          this.errorMessage = 'Your account has been permanently banned by an administrator.';
+          this.errorMessage = 'banned-err';
         } else {
-          this.errorMessage = error.error?.message || 'Prijava nije uspela. Proverite vaše podatke.';
+          this.errorMessage = 'login-err';
         }
         this.loginForm.get('password')?.setValue('');
       }

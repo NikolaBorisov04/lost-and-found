@@ -61,7 +61,7 @@ export class TimeoutManagementComponent implements OnInit {
         this.users.set(res.users);
       },
       error: (err) => {
-        this.errorMessage.set(err.error?.message || 'Greška pri učitavanju korisnika.');
+        this.errorMessage.set('user-loading-err');
       }
     });
   }
@@ -96,7 +96,7 @@ export class TimeoutManagementComponent implements OnInit {
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.message || 'Greška pri postavljanju vremenskog ograničenja.');
+        this.errorMessage.set('set-timeout-err');
       }
     });
   }
@@ -142,7 +142,7 @@ export class TimeoutManagementComponent implements OnInit {
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.message || 'Greška pri promeni ban statusa.');
+        this.errorMessage.set('set-ban-err');
       }
     });
   }

@@ -104,10 +104,10 @@
                         <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" style="display: none;">
                     </div>
                     <input name="username" class="username-input" type="text" placeholder="novi username" [(ngModel)]="newUsername"/>
-                    <p class="error-message">{{ errorMessage() }}</p>
+                    @if (errorMessage().length > 0) {<p class="error-message">{{ errorMessage() | translate}}</p>}
                 </div>
                 <div class="button-field">
-                    <button class="cancel" (click)="toggleEditProfile(); errorMessage.set('')">{{ "cancle" | translate }}</button>
+                    <button class="cancel" (click)="toggleEditProfile(); errorMessage.set('')">{{ "cancel" | translate }}</button>
                     <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updateUserProfile()" [disabled]="!editFormValid()">{{isLoading() ? 'Confirming...' : 'Confirm'}}</button>
                 </div>
             </div>
@@ -126,7 +126,7 @@
                     @if(newPassword1().length>0 && newPassword2().length>0 && !passwordsMatch()) {
                         <p class="error">{{ "password-match-error" | translate }}</p>
                     }
-                    <p class="error-message">{{ errorMessage() }}</p>
+                    @if (errorMessage().length > 0) { <p class="error-message">{{ errorMessage() | translate }}</p> }
                 </div>
                 <div class="button-field">
                     <button class="cancel" (click)="toggleChangePassword(); errorMessage.set('')">{{ "cancel" | translate }}</button>

@@ -70,7 +70,7 @@ export class CreatePostComponent {
   onSubmit(): void {
     if (this.postForm.invalid) return;
     if (this.authService.isTimedOut()) {
-      this.errorMessage = 'Nemate pravo da kreirate oglase jer vam je nalog pod vremenskim ograničenjem (timeout).';
+      this.errorMessage = 'timeout-active-err';
       return;
     }
 
@@ -91,7 +91,7 @@ export class CreatePostComponent {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Došlo je do greške prilikom kreiranja oglasa.';
+        this.errorMessage = 'post-create-err';
       }
     });
   }
