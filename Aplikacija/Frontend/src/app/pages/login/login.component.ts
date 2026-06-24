@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-login',
@@ -15,6 +15,7 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private translation = inject(TranslateService);
 
   loginForm: FormGroup;
   isLoading = false;
@@ -48,5 +49,15 @@ export class LoginComponent {
         this.loginForm.get('password')?.setValue('');
       }
     });
+  }
+
+  toggleLanguage() {
+    const currentLanguage = this.translation.currentLang();
+    if (currentLanguage === 'sr') {
+      this.translation.use('en');
+    }
+    else {
+      this.translation.use('sr');
+    }
   }
 }

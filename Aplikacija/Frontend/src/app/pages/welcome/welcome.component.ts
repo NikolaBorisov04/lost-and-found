@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-welcome',
@@ -12,6 +12,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class WelcomeComponent implements OnInit {
   private platformId = inject(PLATFORM_ID);
+  private translation = inject(TranslateService);
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -29,6 +30,16 @@ export class WelcomeComponent implements OnInit {
         const elements = document.querySelectorAll('.reveal');
         elements.forEach(el => observer.observe(el));
       }, 100);
+    }
+  }
+
+  toggleLanguage() {
+    const currentLanguage = this.translation.currentLang();
+    if (currentLanguage === 'sr') {
+      this.translation.use('en');
+    }
+    else {
+      this.translation.use('sr');
     }
   }
 }

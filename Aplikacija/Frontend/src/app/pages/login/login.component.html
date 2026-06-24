@@ -1,7 +1,8 @@
 <div class="background-image"></div>
 <div class="login-container">
+  <button class="lang" (click)="toggleLanguage()">Sr/En</button>
   <div class="login-box">
-    <h2>Prijava</h2>
+    <h2>{{ "login" | translate }}</h2>
 
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <div class="form-group">
