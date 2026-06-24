@@ -529,6 +529,32 @@
     border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.comments-locked-badge {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: rgba(46, 204, 113, 0.1);
+    border: 1px dashed rgba(255, 0, 0, 0.4);
+    padding: 12px 20px;
+    border-radius: 50px;
+    width: 100%;
+    box-sizing: border-box;
+
+    .lock-icon {
+        font-size: 1.2rem;
+    }
+
+    .lock-text {
+        margin: 0;
+        font-family: 'Garamond', Times, serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2ecc71;
+    }
+}
+
 .new-comment {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.2);
@@ -717,7 +743,7 @@ input:focus, textarea:focus {
     color: rgba(255, 255, 255, 0.6);
     position: relative;
     box-sizing: border-box;
-  
+
     &:hover, &.drop-zone--hover {
       background: rgba(255, 255, 255, 0.08);
       border-color: #ffffff;
@@ -725,19 +751,19 @@ input:focus, textarea:focus {
       transform: scale(1.02);
     }
 }
-  
+
 .drop-text {
     font-family: 'Garamond', Times, serif;
     font-size: 1.1rem;
 }
-  
+
 .image-preview {
     max-width: 100%;
     max-height: 100%;
     border-radius: 10px;
     object-fit: contain;
 }
-  
+
 /* Validacija i dugme */
 .error {
     color: #ff3860;

@@ -72,7 +72,7 @@
                         <div class="content-placeholder">
                             <p class="content">{{ comment.content }}</p>
                             <div class="buttons">
-                                @if (currentUser()?._id === mapCommentUser().get(comment._id)?._id) {
+                                @if (currentUser()?._id === mapCommentUser().get(comment._id)?._id && !post()?.itemFound) {
                                     <button class="toggle" (click)="toggleEditInput(); setEditingComment(comment._id); resetNewContent()" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">✎</button>
                                 }
                                 @if (isAdmin() || currentUser()?._id === post()?.userID) {
@@ -85,12 +85,16 @@
                                 <input class="new-content" [ngModel]="newContent()" (ngModelChange)="newContent.set($event)" placeholder="Novi tekst" />
                                 <button class="commit-edit" (click)="editComment(comment._id, newContent()); toggleEditInput(); resetNewContent()" [disabled]="newContent() === ''">►</button>
                             </div>
-                        }    
-                    </div> 
+                        }
+                    </div>
                 }
                 </div>
                 <div class="new-comment-div">
-                    @if (authService.isTimedOut()) {
+                    @if (post()?.itemFound) {
+                        <div class="comments-locked-badge">
+                            <p class="lock-text">Komentari su zatvoreni jer je predmet pronađen.</p>
+                        </div>
+                    } @else if (authService.isTimedOut()) {
                         <p style="color: #ff4d4f; font-weight: bold; padding: 10px; margin: 0; text-align: center; width: 100%;">
                             Pisanje komentara je onemogućeno zbog aktivnog vremenskog ograničenja do {{ authService.user()?.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}.
                         </p>
@@ -116,20 +120,20 @@
     <div class="overlay">
         <div class="edit-form">
             <form [formGroup]="editForm" (ngSubmit)="submitChanges()">
-                
+
                 <div class="form-group">
                     <label for="title">Naslov</label>
                     <input type="text" id="title" formControlName="title" placeholder="Unesite naslov..." required>
                 </div>
-        
+
                 <div class="form-group">
                     <label for="description">Opis</label>
                     <textarea id="description" formControlName="description" rows="4" placeholder="Unesite opis..." required></textarea>
                 </div>
-        
+
                 <div class="form-group">
                     <label>Slika</label>
-                    <div class="drop-zone" 
+                    <div class="drop-zone"
                         [class.drop-zone--hover]="isHovered()"
                         (dragover)="onDragOver($event)"
                         (dragleave)="onDragLeave()"
@@ -149,7 +153,7 @@
                 @if (errorMessage().length > 0) {
                     <p class="error">{{ errorMessage() }}</p>
                 }
-        
+
                 <button type="submit" class="commit" [disabled]="!isValid()">Sačuvaj</button>
             </form>
             <button class="cancel" (click)="toggleEditForm(); errorMessage.set('')">Nazad</button>

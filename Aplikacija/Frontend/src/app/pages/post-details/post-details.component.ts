@@ -149,6 +149,10 @@ export class PostDetailsComponent implements OnInit {
   }
 
   editComment(commentID: string, newContent: string): void {
+    if (this.post()?.itemFound) {
+      console.error('Izmena komentara je onemogućena jer je predmet pronađen.');
+      return;
+    }
     this.commentService.editComment(commentID, newContent).subscribe({
       next: () => {
         this.loadMap();
@@ -175,9 +179,14 @@ export class PostDetailsComponent implements OnInit {
       console.error('Korisnik je utišan.');
       return;
     }
+    const currentPost = this.post();
+    if (currentPost?.itemFound) {
+      console.error('Komentarisanje je onemogućeno jer je predmet pronađen.');
+      return;
+    }
     var content = this.newCommentContent();
     var uid = this.currentUser()?._id;
-    var pid = this.post()?._id;
+    var pid = currentPost?._id;
     console.log(content);
     console.log(uid);
     console.log(pid);

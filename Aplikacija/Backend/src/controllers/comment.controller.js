@@ -12,9 +12,14 @@ const createComment = async (req, res) => {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
         }
 
-        //ne proveravamo dal vec postoji takav jer realno ne treba da bude zabranjeno da se postavi dva puta isti komentar
-        //svakako se razlikuju po commentID
-        // tako je 👍
+        const post = await Post.findById(postID);
+        if (!post) {
+            return res.status(404).json({ message: 'Post ne postoji.' });
+        }
+
+        if (post.itemFound) {
+            return res.status(400).json({ message: 'Nije moguće komentarisati objavu jer je predmet pronađen.' });
+        }
 
         const newComment = await Comment.create({
             content,
@@ -22,18 +27,15 @@ const createComment = async (req, res) => {
             postID
         });
 
-        // Pronalazak posta, vlasnika posta i komentatora radi slanja mejla
+        // Pronalazak vlasnika posta i komentatora radi slanja mejla
         try {
-            const post = await Post.findById(postID);
-            if (post) {
-                const postOwner = await User.findById(post.userID);
-                const commenter = await User.findById(userID);
+            const postOwner = await User.findById(post.userID);
+            const commenter = await User.findById(userID);
 
-                // Šaljemo email samo ako vlasnik posta nije sam komentator
-                if (postOwner && postOwner.email && postOwner._id.toString() !== userID.toString()) {
-                    const commenterName = commenter ? commenter.username : 'Neko';
-                    await sendCommentNotificationEmail(postOwner.email, post.title, commenterName, content);
-                }
+            // Šaljemo email samo ako vlasnik posta nije sam komentator
+            if (postOwner && postOwner.email && postOwner._id.toString() !== userID.toString()) {
+                const commenterName = commenter ? commenter.username : 'Neko';
+                await sendCommentNotificationEmail(postOwner.email, post.title, commenterName, content);
             }
         } catch (mailError) {
             console.error('Greška tokom pripreme i slanja email obaveštenja:', mailError);
@@ -75,9 +77,6 @@ const deleteComment = async (req, res) => {
         const postID = comment.postID;
         const author = await User.findById(comment.userID);
         const admin = await User.findById(userID);
-        //trazimo po ID zato sto u front uvek treba da se uzme lista komentara (i za post i za usera) i onda uvek imamo commentID
-        //a po svemu ostalo mogu da se poklapaju komentari
-        // bravo be 👍
 
         if (!comment) {
             return res.status(400).json({ message: `Komentar ne postoji.` });
@@ -220,12 +219,17 @@ const editComment = async (req, res) => {
             return res.status(400).json({ message: `Komentar ne postoji.` });
         }
 
+        const post = await Post.findById(comment.postID);
+        if (post && post.itemFound) {
+            return res.status(400).json({ message: 'Nije moguće menjati komentare na objavi jer je predmet pronađen.' });
+        }
+
         if (comment.userID.toString() !== userID.toString()) {
             return res.status(403).json({ message: 'Možeš samo menjati svoje komentare.' });
         }
 
         comment.content = newContent;
-        comment.save();
+        await comment.save();
 
         res.status(200).json({ message: 'Uspesno izmenjen komentar.', comment: comment });
     }
