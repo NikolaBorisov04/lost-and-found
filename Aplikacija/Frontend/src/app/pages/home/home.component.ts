@@ -32,8 +32,9 @@ export class HomeComponent implements OnInit {
   errorMessage = signal('');
 
   searchTerm = signal('');
-  sortOption = signal<'A-Z' | 'Z-A' | 'oldest' | 'newest' | 'none'>('none');
+  sortOption = signal<'A-Z' | 'Z-A' | 'oldest' | 'newest'>('newest');
   showFilterOptions = signal(false);
+  hideFound = signal(false);
 
   chosenFilter = computed(() => {
     switch(this.sortOption()) {
@@ -41,7 +42,6 @@ export class HomeComponent implements OnInit {
       case 'Z-A': return 'Z-A';
       case 'oldest': return 'datum rastuce';
       case 'newest': return 'datum opadajuce';
-      default: return 'Sortiraj';
     }
   });
   // computed signal ti je mng bolji fazon nego pipe, brzi je mng jer je lazy na maks i ima opasno kesiranje,
@@ -58,6 +58,10 @@ export class HomeComponent implements OnInit {
       );
     }
 
+    if (this.hideFound()) {
+      result = result.filter(p => !p.itemFound);
+    }
+
     // Sort opcije
     switch(this.sortOption()) {
       case 'A-Z':
@@ -70,7 +74,12 @@ export class HomeComponent implements OnInit {
         result.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
         break;
       case 'newest':
-        result.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        result.sort((a, b) => {
+          if (a.itemFound !== b.itemFound) {
+            return a.itemFound ? 1 : -1;
+          }
+          return (b.createdAt || '').localeCompare(a.createdAt || '');
+        });
         break;
     }
 
@@ -103,7 +112,7 @@ export class HomeComponent implements OnInit {
             })
           )
         )
-        
+
         return forkJoin(requests);
       })
     )

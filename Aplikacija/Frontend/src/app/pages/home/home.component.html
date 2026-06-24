@@ -27,6 +27,13 @@
               <label (click)="setSort('oldest')">datum rastuce</label>
             </div>
         </div>
+        <div class="toggle-container">
+          <label class="switch">
+            <input type="checkbox" [checked]="hideFound()" (change)="hideFound.set($any($event.target).checked)">
+            <span class="slider round"></span>
+          </label>
+          <span class="toggle-label" (click)="hideFound.set(!hideFound())">Sakrij pronađene</span>
+        </div>
       </div>
 
       <div class="post-list-container">
