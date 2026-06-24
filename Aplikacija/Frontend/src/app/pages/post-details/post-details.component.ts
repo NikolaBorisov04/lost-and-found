@@ -73,6 +73,11 @@ export class PostDetailsComponent implements OnInit {
     return comment.createdAt !== comment.updatedAt;
   }
 
+  canDeleteComment(comment: Comment): boolean {
+    if (this.isAdmin()) return true;
+    return this.currentUser()?._id === this.mapCommentUser().get(comment._id)?._id;
+  }
+
   isValid(): boolean {
     return this.editForm.get('title')?.valid! || this.editForm.get('description')?.valid! || this.editForm.get('image')?.valid!;
   }

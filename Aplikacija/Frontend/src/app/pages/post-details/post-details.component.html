@@ -75,8 +75,8 @@
                                 @if (currentUser()?._id === mapCommentUser().get(comment._id)?._id && !post()?.itemFound) {
                                     <button class="toggle" (click)="toggleEditInput(); setEditingComment(comment._id); resetNewContent()" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">✎</button>
                                 }
-                                @if (isAdmin() || currentUser()?._id === post()?.userID) {
-                                    <button [ngClass]="currentUser()?._id === post()?.userID ? 'delete' : 'delete-admin'" (click)="deleteComment(comment._id)" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">×</button>
+                                @if (canDeleteComment(comment)) {
+                                    <button [ngClass]="currentUser()?._id === mapCommentUser().get(comment._id)?._id ? 'delete' : 'delete-admin'" (click)="deleteComment(comment._id)" [disabled]="(showEditInput() && (editingComment() !== comment._id)) || authService.isTimedOut()">×</button>
                                 }
                             </div>
                         </div>
