@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed, effect, untracked, ElementRef, viewChild } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, effect, untracked } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { AuthService, User } from '../../core/services/auth.service';
 import { CommonModule } from '@angular/common';
@@ -29,8 +29,6 @@ export class TimeoutManagementComponent implements OnInit {
   users = signal<User[]>([]);
   searchTerm = signal('');
   selectedUser = signal<User | null>(null);
-
-  sentinel = viewChild<ElementRef>('sentinel');
 
   page = signal<number>(1);
   hasMore = signal<boolean>(true);
@@ -69,28 +67,6 @@ export class TimeoutManagementComponent implements OnInit {
         }, 300);
       });
     }, { allowSignalWrites: true });
-
-    effect((onCleanup) => {
-      const element = this.sentinel()?.nativeElement;
-      if (!element) return;
-
-      const observer = new IntersectionObserver((entries) => {
-        const entry = entries[0];
-        if (entry.isIntersecting) {
-          untracked(() => {
-            this.loadUsers();
-          });
-        }
-      }, {
-        root: element.closest('.user-list')
-      });
-
-      observer.observe(element);
-
-      onCleanup(() => {
-        observer.disconnect();
-      });
-    });
   }
 
   ngOnInit(): void {
@@ -113,6 +89,15 @@ export class TimeoutManagementComponent implements OnInit {
         this.errorMessage.set('user-loading-err');
       }
     });
+  }
+
+  onScroll(event: Event): void {
+    const element = event.target as HTMLElement;
+    const threshold = 15; // px od dna, nisam mogao drugacije
+    const isAtBottom = element.scrollHeight - element.scrollTop - element.clientHeight <= threshold;
+    if (isAtBottom) {
+      this.loadUsers();
+    }
   }
 
   resetAndLoad(): void {

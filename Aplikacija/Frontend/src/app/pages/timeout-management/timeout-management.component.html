@@ -33,7 +33,7 @@
               class="search-input"
             />
 
-            <div class="user-list">
+            <div class="user-list" (scroll)="onScroll($event)">
               @for (user of filteredUsers(); track user._id) {
                 <div 
                   (click)="selectUser(user)" 
@@ -65,7 +65,6 @@
                   <div class="loading-spinner"></div>
                 </div>
               }
-              <div #sentinel class="sentinel"></div>
             </div>
           </div>
 
