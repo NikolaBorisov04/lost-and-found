@@ -294,14 +294,16 @@ export class UserProfile implements OnInit {
       return;
     }
 
-    this.authService.logout();
-    this.router.navigate(['/welcome']);
     this.userService.deleteUser(this.user()!.email, this.deletePassword()).subscribe({
       next: (res) => {
         console.log(res.message);
+        this.authService.logout();
+        this.router.navigate(['/welcome']);
       },
       error: (err) => {
         console.error('Error deleting profile' + err);
+        this.isLoading.set(false);
+        this.errorMessage.set("incorrect-password");
       }
     });
   }

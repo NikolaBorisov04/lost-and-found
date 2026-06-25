@@ -145,8 +145,9 @@
         <form>
             <div class="overlay-dialog">
                 <input name="password" class="delete-password-input" type="password" placeholder="{{'password' | translate}}" [(ngModel)]="deletePassword">
+                @if (errorMessage().length > 0) { <p class="error">{{ errorMessage() | translate }}</p> }
                 <div class="button-field">
-                    <button class="cancel" (click)="toggleDeleteProfile()">{{ "cancel" | translate }}</button>
+                    <button class="cancel" (click)="toggleDeleteProfile(); errorMessage.set(''); deletePassword.set('')">{{ "cancel" | translate }}</button>
                     <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="deleteProfile()" [disabled]="deletePassword().length === 0">{{ isLoading() ? ("confirming" | translate) : "confirm" | translate }}</button>
                 </div>
             </div>
