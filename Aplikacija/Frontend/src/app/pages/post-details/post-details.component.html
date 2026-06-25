@@ -82,7 +82,7 @@
                         </div>
                         @if (showEditInput() && editingComment() === comment._id) {
                             <div class="edit">
-                                <input class="new-content" [ngModel]="newContent()" (ngModelChange)="newContent.set($event)" placeholder="{{'new-comment' | translate}}" />
+                                <input class="new-content" [ngModel]="newContent()" (ngModelChange)="newContent.set($event)" placeholder="{{'new-content' | translate}}" />
                                 <button class="commit-edit" (click)="editComment(comment._id, newContent()); toggleEditInput(); resetNewContent()" [disabled]="newContent() === ''">►</button>
                             </div>
                         }
