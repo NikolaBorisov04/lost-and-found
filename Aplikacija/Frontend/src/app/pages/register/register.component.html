@@ -78,7 +78,7 @@
             @if (registerForm.get('confirmPassword')?.hasError('required')) {
               <span>{{ "pls-confirm-password" | translate }}</span>
             }
-            @if (registerForm.errors?.['passwordMismatch']) {
+            @if (registerForm.errors?.['passwordMismatch'] && registerForm.get('confirmPassword')?.value.length > 0) {
               <span>{{ "password-match-error" | translate }}</span>
             }
           </div>
