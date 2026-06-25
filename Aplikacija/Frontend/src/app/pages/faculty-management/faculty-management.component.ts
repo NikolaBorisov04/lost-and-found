@@ -51,7 +51,7 @@ export class FacultyManagementComponent implements OnInit {
       name: ['', Validators.required],
       city: ['', Validators.required],
       address: ['', Validators.required],
-      allowedDomains: ['', Validators.required]
+      allowedDomains: ['', [Validators.required, Validators.pattern(/^[a-z0-9.-]+\.[a-z]{2,}$/)]]
     });
 
     this.deleteConfirmForm = this.fb.group({

@@ -78,6 +78,11 @@
               <label for="allowedDomains">{{ "domains:" | translate }}</label>
               <input id="allowedDomains" type="text" formControlName="allowedDomains" placeholder="{{'eg' | translate}}. elfak.ni.ac.rs, elfak.rs" />
             </div>
+            @if (facultyForm.get('allowedDomains')?.errors?.['pattern'] && facultyForm.get('allowedDomains')?.touched) {
+              <span class="error-text">
+                {{ "invalid-domain" | translate }}
+              </span>
+            }
             <div class="actions">
               <button type="submit" [disabled]="facultyForm.invalid" class="btn-save">{{ "register-faculty" | translate }}</button>
               <button type="button" (click)="toggleAddForm()" class="btn-cancel-form">{{ "cancel" | translate }}</button>
