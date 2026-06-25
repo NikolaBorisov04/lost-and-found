@@ -236,32 +236,6 @@ const setUserRank = async (req, res) => {
     }
 }
 
-// Profilna bi se onda cuvala kao Uint8Array
-
-// const setUserPfp = (req, res) => {
-//     try {
-//         const {email, image} = req.body;
-
-//         if (!email || !image) {
-//             return res.status(400).json({ message: 'Sva polja su neophodna.' });
-//         }
-
-//         const user = await User.findOne({ email });
-
-//         if (!user) {
-//             return res.status(400).json({ message: 'Korisnik nije pronadjen.' });
-//         }
-
-//         user.profilePicture = Uint8Array(image);
-//         user.save();
-
-//         res.status(200).json({ message: 'Profilna slika uspesno postavljena.' });
-//     }
-//     catch (error) {
-//         res.status(500).json({ message: 'Greska pri postavljanju slike.', error: error.message });
-//     }
-// }
-
 const changeUserPassword = async (req, res) => {
     try {
         const {oldPassword, newPassword} = req.body;
