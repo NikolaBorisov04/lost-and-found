@@ -104,7 +104,7 @@
         <form [formGroup]="deleteConfirmForm" (ngSubmit)="confirmDelete()">
           <div class="form-group">
             <label for="confirmPassword">{{ "your-password" | translate }}</label>
-            <input id="confirmPassword" type="password" formControlName="password" placeholder="{{'enter-pas' | translate}}" autofocus />
+            <input id="confirmPassword" type="password" formControlName="password" placeholder="{{'enter-password' | translate}}" autofocus />
             @if (deleteError()) {
               <span class="error-text">{{ deleteError() }}</span>
             }
