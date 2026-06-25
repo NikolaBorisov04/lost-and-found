@@ -120,11 +120,14 @@
         <form>
             <div class="overlay-dialog">
                 <div class="input-fields">
-                    <input name="oldPassword" class="password-input" type="password" placeholder="{{'old-pass' | translate}}" [(ngModel)]="oldPassword" required />
+                    <input name="oldPassword" class="password-input" type="password" placeholder="{{'old-pas' | translate}}" [(ngModel)]="oldPassword" required />
                     <input name="newPassword1" class="password-input" type="password" placeholder="{{'new-pas' | translate}}" [(ngModel)]="newPassword1" required />
-                    <input name="newPassword2" class="password-input" type="password" placeholder="{{'new-pas' | translate}}" [(ngModel)]="newPassword2" required />
+                    <input name="newPassword2" class="password-input" type="password" placeholder="{{'confirm-pass' | translate}}" [(ngModel)]="newPassword2" required />
                     @if(newPassword1().length>0 && newPassword2().length>0 && !passwordsMatch()) {
                         <p class="error">{{ "password-match-error" | translate }}</p>
+                    }
+                    @if (newPassword1().length > 0 && newPassword1().length < 6) {
+                        <p class="error">{{ "min-password" | translate }}</p>
                     }
                     @if (errorMessage().length > 0) { <p class="error-message">{{ errorMessage() | translate }}</p> }
                 </div>
