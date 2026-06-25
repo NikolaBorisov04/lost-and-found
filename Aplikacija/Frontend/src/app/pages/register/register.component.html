@@ -90,7 +90,7 @@
       }
 
       <button type="submit" [disabled]="!registerForm.valid || isLoading" class="btn-register">
-        {{ isLoading ? "registering" : "register" | translate }}
+        {{ isLoading ? ("registering" | translate) : "register" | translate }}
       </button>
     </form>
 

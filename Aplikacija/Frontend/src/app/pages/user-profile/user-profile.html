@@ -133,7 +133,7 @@
                 </div>
                 <div class="button-field">
                     <button class="cancel" (click)="toggleChangePassword(); errorMessage.set('')">{{ "cancel" | translate }}</button>
-                    <button type="submit" [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updatePassword()" [disabled]="!passwordFormValid()">{{isLoading() ? "confirming" : "confirm" | translate }}</button>
+                    <button type="submit" [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updatePassword()" [disabled]="!passwordFormValid()">{{isLoading() ? ("confirming" | translate) : "confirm" | translate }}</button>
                 </div>
             </div>
         </form>
@@ -147,7 +147,7 @@
                 <input name="password" class="delete-password-input" type="password" placeholder="{{'password' | translate}}" [(ngModel)]="deletePassword">
                 <div class="button-field">
                     <button class="cancel" (click)="toggleDeleteProfile()">{{ "cancel" | translate }}</button>
-                    <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="deleteProfile()" [disabled]="deletePassword().length === 0">{{ isLoading() ? "confirming" : "confirm" | translate }}</button>
+                    <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="deleteProfile()" [disabled]="deletePassword().length === 0">{{ isLoading() ? ("confirming" | translate) : "confirm" | translate }}</button>
                 </div>
             </div>
         </form>
@@ -166,7 +166,7 @@
             <div class="option" [class.selected]="rankOption() === 'admin'" (click)="setRankOption('admin')">
                 <p class="option-title">Admin</p>
             </div>
-            <button [ngClass]="isLoading() ? 'loading-rank' : 'confirm-rank'" (click)="setRank()" [disabled]="isLoading()">{{ isLoading()? "confirming" : "confirm" | translate }}</button>
+            <button [ngClass]="isLoading() ? 'loading-rank' : 'confirm-rank'" (click)="setRank()" [disabled]="isLoading()">{{ isLoading()? ("confirming" | translate) : "confirm" | translate }}</button>
             <button class="cancel-rank" (click)="toggleSetRank()" [disabled]="isLoading()">{{ "cancel" | translate }}</button>
         </div>
     </div>

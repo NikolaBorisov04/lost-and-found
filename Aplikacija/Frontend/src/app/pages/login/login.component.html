@@ -47,7 +47,7 @@
       }
 
       <button type="submit" [disabled]="!loginForm.valid || isLoading" class="btn-login">
-        {{ isLoading ? "logging-in" : "log-in" | translate }}
+        {{ isLoading ? ("logging-in" | translate) : "log-in" | translate }}
       </button>
     </form>
 
