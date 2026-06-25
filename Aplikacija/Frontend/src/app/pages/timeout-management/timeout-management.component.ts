@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, effect, untracked, ElementRef, viewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { AuthService, User } from '../../core/services/auth.service';
 import { CommonModule } from '@angular/common';
@@ -30,24 +30,66 @@ export class TimeoutManagementComponent implements OnInit {
   searchTerm = signal('');
   selectedUser = signal<User | null>(null);
 
+  sentinel = viewChild<ElementRef>('sentinel');
+
+  page = signal<number>(1);
+  hasMore = signal<boolean>(true);
+  usersLoading = signal<boolean>(false);
+  private searchTimeout: any;
+  private isInitialRun = true;
+
   timeoutForm: FormGroup;
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
 
   filteredUsers = computed(() => {
-    const term = this.searchTerm().toLowerCase().trim();
     const currentId = this.authService.user()?._id;
-    return this.users().filter(u => 
-      u._id !== currentId && 
-      (u.username.toLowerCase().includes(term) || u.email.toLowerCase().includes(term))
-    );
+    return this.users().filter(u => u._id !== currentId);
   });
 
   constructor() {
     this.timeoutForm = this.fb.group({
       durationInHours: [1, [Validators.required, Validators.min(1)]],
       reason: ['', [Validators.required, Validators.minLength(5)]]
+    });
+
+    effect(() => {
+      const term = this.searchTerm();
+      untracked(() => {
+        if (this.isInitialRun) {
+          this.isInitialRun = false;
+          return;
+        }
+        if (this.searchTimeout) {
+          clearTimeout(this.searchTimeout);
+        }
+        this.searchTimeout = setTimeout(() => {
+          this.resetAndLoad();
+        }, 300);
+      });
+    }, { allowSignalWrites: true });
+
+    effect((onCleanup) => {
+      const element = this.sentinel()?.nativeElement;
+      if (!element) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        if (entry.isIntersecting) {
+          untracked(() => {
+            this.loadUsers();
+          });
+        }
+      }, {
+        root: element.closest('.user-list')
+      });
+
+      observer.observe(element);
+
+      onCleanup(() => {
+        observer.disconnect();
+      });
     });
   }
 
@@ -56,14 +98,28 @@ export class TimeoutManagementComponent implements OnInit {
   }
 
   loadUsers(): void {
-    this.authService.getAllUsers().subscribe({
+    if (this.usersLoading() || !this.hasMore()) return;
+
+    this.usersLoading.set(true);
+    this.authService.getAllUsers(this.page(), 10, this.searchTerm()).subscribe({
       next: (res) => {
-        this.users.set(res.users);
+        this.usersLoading.set(false);
+        this.users.update(current => [...current, ...res.users]);
+        this.hasMore.set(res.hasMore);
+        this.page.update(p => p + 1);
       },
       error: (err) => {
+        this.usersLoading.set(false);
         this.errorMessage.set('user-loading-err');
       }
     });
+  }
+
+  resetAndLoad(): void {
+    this.page.set(1);
+    this.users.set([]);
+    this.hasMore.set(true);
+    this.loadUsers();
   }
 
   selectUser(user: User): void {
@@ -130,7 +186,7 @@ export class TimeoutManagementComponent implements OnInit {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    const action$ = user.isBanned 
+    const action$ = user.isBanned
       ? this.authService.unbanUser(user._id)
       : this.authService.banUser(user._id);
 

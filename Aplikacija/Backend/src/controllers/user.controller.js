@@ -191,13 +191,29 @@ const getUserById = async (req, res) => {
 
 const getAllUsers = async (req, res) => {
     try {
-        const users = await User.find({rank: 'user'});
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const search = req.query.search || '';
 
-        if (!users) {
-            return res.status(400).json({ message: 'Nije pronadjen ni jedan korisnik.' });
+        const query = { rank: 'user' };
+        if (search) {
+            const searchRegex = new RegExp(search.trim(), 'i');
+            query.$or = [
+                { username: searchRegex },
+                { email: searchRegex }
+            ];
         }
 
-        res.status(200).json({ users: users });
+        const skip = (page - 1) * limit;
+
+        const users = await User.find(query)
+            .skip(skip)
+            .limit(limit);
+
+        const total = await User.countDocuments(query);
+        const hasMore = skip + users.length < total;
+
+        res.status(200).json({ users, hasMore });
     }
     catch (error) {
         res.status(500).json({ message: 'Greska pri dobavljanju korisnika.', error: error.message });

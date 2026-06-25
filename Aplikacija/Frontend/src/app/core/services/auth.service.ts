@@ -172,8 +172,11 @@ export class AuthService implements OnDestroy {
     return this.http.put<any>(`${this.apiUrl}/api/v1/user/admin/users/${userId}/unban`, {}, { withCredentials: true });
   }
 
-  getAllUsers(): Observable<{ users: User[] }> {
-    return this.http.get<{ users: User[] }>(`${this.apiUrl}/api/v1/user/getall`, { withCredentials: true });
+  getAllUsers(page: number = 1, limit: number = 10, search: string = ''): Observable<{ users: User[], hasMore: boolean }> {
+    return this.http.get<{ users: User[], hasMore: boolean }>(
+      `${this.apiUrl}/api/v1/user/getall?page=${page}&limit=${limit}&search=${encodeURIComponent(search)}`,
+      { withCredentials: true }
+    );
   }
 }
 

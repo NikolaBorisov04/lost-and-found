@@ -56,8 +56,16 @@
                   </div>
                 </div>
               } @empty {
-                <p class="no-users">{{ "no-users" | translate }}</p>
+                @if (!usersLoading()) {
+                  <p class="no-users">{{ "no-users" | translate }}</p>
+                }
               }
+              @if (usersLoading()) {
+                <div class="loading-spinner-container">
+                  <div class="loading-spinner"></div>
+                </div>
+              }
+              <div #sentinel class="sentinel"></div>
             </div>
           </div>
 
