@@ -106,7 +106,7 @@
     "save-domain": "Save domain",
     "create-new-post": "Create new post",
     "create-post-desc": "Share information about an item you found so other can help you find the owner.",
-    "timeout-warning": "Your account has an active timeout. You cant posts until",
+    "timeout-warning": "Your account has an active timeout. You cant post until",
     "item-name": "Item name",
     "mandatory-title": "Title is mandatory.",
     "min-title": "Title must be at least 5 characters long.",
