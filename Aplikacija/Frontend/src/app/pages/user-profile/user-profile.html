@@ -108,7 +108,7 @@
                 </div>
                 <div class="button-field">
                     <button class="cancel" (click)="toggleEditProfile(); errorMessage.set('')">{{ "cancel" | translate }}</button>
-                    <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updateUserProfile()" [disabled]="!editFormValid()">{{isLoading() ? 'Confirming...' : 'Confirm'}}</button>
+                    <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updateUserProfile()" [disabled]="!editFormValid()">{{isLoading() ? ('confirming...' | translate) : 'confirm' | translate }}</button>
                 </div>
             </div>
         <!-- </form> -->
