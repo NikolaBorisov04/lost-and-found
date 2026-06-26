@@ -40,10 +40,8 @@ export class HomeComponent implements OnInit {
 
   chosenFilter = computed(() => this.sortOption());
 
-  // Zadržano radi 100% kompatibilnosti sa tvojim HTML-om bez menjanja templejtskih promenljivih
   filteredAndSortedPosts = computed(() => this.posts());
 
-  // Automatski mapira populisanog userID-ja iz posta u Mapu, tako da tvoj HTML i dalje može da koristi mapPostUser().get(post._id)
   mapPostUser = computed(() => {
     const map = new Map<string, User>();
     this.posts().forEach(post => {
@@ -55,7 +53,6 @@ export class HomeComponent implements OnInit {
   });
 
   constructor() {
-    // Reaktivni efekat: Kada korisnik promeni search, sort ili hideFound filtere, automatski resetujemo paginaciju i povlačimo prvu stranicu
     effect(() => {
       this.searchTerm();
       this.sortOption();
@@ -69,7 +66,6 @@ export class HomeComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  // Resetuje stanje na nulu prilikom svake promene filtera parametara
   resetAndLoad(): void {
     this.page.set(1);
     this.hasMore.set(true);
@@ -77,7 +73,6 @@ export class HomeComponent implements OnInit {
     this.loadPosts();
   }
 
-  // Glavna funkcija za asinkrono povlačenje postova sa backend-a
   loadPosts(): void {
     if (this.isLoading() || !this.hasMore()) return;
 
@@ -106,7 +101,6 @@ export class HomeComponent implements OnInit {
     });
   }
 
-  // HostListener osluškuje skrolovanje prozora i okida učitavanje sledeći page kada stigneš blizu dna
   @HostListener('window:scroll', [])
   onWindowScroll(): void {
     const threshold = 150; // Pikseli od dna stranice kada želimo da okinemo load
