@@ -41,9 +41,19 @@ export const verifyToken = async (req, res, next) => {
 
     const decoded = jwt.verify(token, JWT_SECRET);
 
-    const user = await User.findById(decoded._id).select('isBanned');
+    const user = await User.findById(decoded._id).select('isBanned timeoutExpires timeoutReason');
     if (!user || user.isBanned) {
       return res.status(403).json({ message: 'Vaš nalog je suspendovan ili ne postoji.' });
+    }
+
+    if (user.timeoutExpires && user.timeoutExpires > new Date()) {
+      if (req.method !== 'GET') {
+        return res.status(403).json({
+          message: 'Vaš nalog je pod vremenskim ograničenjem.',
+          timeoutExpires: user.timeoutExpires,
+          timeoutReason: user.timeoutReason || 'Nema obrazloženja.'
+        });
+      }
     }
 
     req.user = decoded;

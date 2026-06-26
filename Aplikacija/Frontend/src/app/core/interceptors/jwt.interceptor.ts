@@ -31,6 +31,20 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
           return throwError(() => error);
         }
         if (
+          error.status === 403 &&
+          (error.error?.timeoutExpires ||
+           error.error?.message?.toLowerCase().includes('timeout') ||
+           error.error?.message?.toLowerCase().includes('vremenskom'))
+        ) {
+          authService.refreshAccessToken().subscribe({
+            error: () => {
+              authService.logout();
+              router.navigate(['/login']);
+            }
+          });
+          return throwError(() => error);
+        }
+        if (
           error.status === 401 &&
           !isAuthEndpoint(req.url)
         ) {

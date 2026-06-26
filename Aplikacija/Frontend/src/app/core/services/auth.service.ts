@@ -1,4 +1,4 @@
-import { Injectable, PLATFORM_ID, inject, signal, computed, OnDestroy } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject, signal, computed, OnDestroy, effect } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap, firstValueFrom } from 'rxjs';
@@ -43,12 +43,20 @@ export class AuthService implements OnDestroy {
   });
 
   private refreshTimer?: any;
+  private timeoutCheckTimer?: any;
+  private timeoutPollingTimer?: any;
   private authPromise: Promise<void> | null = null;
 
-  constructor() {}
+  constructor() {
+    effect(() => {
+      const currUser = this.user();
+      this.manageTimeoutTimers(currUser);
+    });
+  }
 
   ngOnDestroy(): void {
     this.stopRefreshTimer();
+    this.clearTimeoutTimers();
   }
 
   login(credentials: LoginRequest): Observable<AuthResponse> {
@@ -136,6 +144,40 @@ export class AuthService implements OnDestroy {
     if (this.refreshTimer) {
       clearInterval(this.refreshTimer);
       this.refreshTimer = undefined;
+    }
+  }
+
+  private manageTimeoutTimers(user: User | null): void {
+    this.clearTimeoutTimers();
+
+    if (!user || !user.timeoutExpires) return;
+
+    const expiresTime = new Date(user.timeoutExpires).getTime();
+    const delay = expiresTime - Date.now();
+
+    if (delay <= 0) return;
+
+    if (this.isBrowser) {
+      this.timeoutCheckTimer = setTimeout(() => {
+        this.refreshAccessToken().subscribe();
+      }, delay);
+
+      this.timeoutPollingTimer = setInterval(() => {
+        this.refreshAccessToken().subscribe({
+          error: () => this.clearTimeoutTimers()
+        });
+      }, 15000);
+    }
+  }
+
+  private clearTimeoutTimers(): void {
+    if (this.timeoutCheckTimer) {
+      clearTimeout(this.timeoutCheckTimer);
+      this.timeoutCheckTimer = undefined;
+    }
+    if (this.timeoutPollingTimer) {
+      clearInterval(this.timeoutPollingTimer);
+      this.timeoutPollingTimer = undefined;
     }
   }
 
