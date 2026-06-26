@@ -34,7 +34,6 @@ export class PostDetailsComponent implements OnInit {
   post = this.postService.selectedPost;
   author = signal<User | null>(null);
   comments = signal<PostComment[]>([]);
-  //Prebacio sam ga da bude signal pa sam malo izmenjao ovo
 
   showEditInput = signal(false);
   newContent = signal('');
@@ -105,11 +104,15 @@ export class PostDetailsComponent implements OnInit {
       image: [null, [Validators.required]]
     });
   }
-  // Ovo ti je cistije umesto da imas detectChanges()
+
   getAuthor(): void {
     const currentPost = this.post();
-    if (currentPost) {
-      this.userService.getUserById(currentPost.userID).subscribe({
+    if (currentPost && currentPost.userID) {
+      const userId = typeof currentPost.userID === 'object'
+        ? (currentPost.userID as any)._id
+        : currentPost.userID;
+
+      this.userService.getUserById(userId).subscribe({
         next: (response) => {
           this.author.set(response.user);
         },
@@ -130,15 +133,19 @@ export class PostDetailsComponent implements OnInit {
 
         if (!response.comments || response.comments.length === 0) return of ([]);
 
-        const requests = response.comments.map(comment =>
-          this.userService.getUserById(comment.userID).pipe(
+        const requests = response.comments.map(comment => {
+          const userId = typeof comment.userID === 'object' && comment.userID
+            ? (comment.userID as any)._id
+            : comment.userID;
+
+          return this.userService.getUserById(userId).pipe(
             map(response => ({commentId: comment._id, user: response.user})),
             catchError(err => {
               console.error('Error fetching users ' + err)
-              return of ({commentId: comment._id, user: {username: 'unknown', profilePicture: undefined}});
+              return of ({commentId: comment._id, user: {username: 'unknown', profilePicture: undefined} as any});
             })
-          )
-        )
+          );
+        });
 
         return forkJoin(requests);
       })
@@ -288,17 +295,17 @@ export class PostDetailsComponent implements OnInit {
     const currentPost = this.post();
     if (this.isValid() && currentPost) {
       this.errorMessage.set('');
-      
+
       const formData = new FormData();
       if (this.editForm.get('title')?.valid) {
-        formData.append('title', this.editForm.get('title')?.value);  
+        formData.append('title', this.editForm.get('title')?.value);
       }
       else {
         formData.append('title', currentPost.title);
       }
 
       if (this.editForm.get('description')?.valid) {
-        formData.append('description', this.editForm.get('description')?.value);  
+        formData.append('description', this.editForm.get('description')?.value);
       }
       else {
         formData.append('description', currentPost.description);
@@ -342,7 +349,7 @@ export class PostDetailsComponent implements OnInit {
   }
 
   deletePost() {
-    let currentPost = this.post(); 
+    let currentPost = this.post();
     let currentAuthor = this.author();
 
     if (currentPost && currentAuthor) {
@@ -350,7 +357,6 @@ export class PostDetailsComponent implements OnInit {
         next: (response) => {
           console.log(response.message);
           this.router.navigate(['/home']);
-
         },
         error: (err) => {
           this.errorMessage.set(err);
