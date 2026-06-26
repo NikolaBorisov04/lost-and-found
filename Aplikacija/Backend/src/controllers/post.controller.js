@@ -52,6 +52,12 @@ const createPost = async (req, res) => {
 const editPost = async (req, res) => {
     try {
         const {postID, title, description} = req.body;
+        const userID = req.user._id;
+
+        const requestingUser = await User.findById(userID);
+        if (requestingUser && requestingUser.timeoutExpires && requestingUser.timeoutExpires > new Date()) {
+            return res.status(403).json({ message: 'Nemate pravo na ovu akciju jer vam je nalog privremeno utišan.' });
+        }
 
         if (!postID || !description || !title) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
@@ -99,6 +105,11 @@ const deletePost = async (req, res) => {
         const {postID, targetUserID} = req.body;
         const userID = req.user._id;
         const userRank = req.user.rank;
+
+        const requestingUser = await User.findById(userID);
+        if (requestingUser && requestingUser.timeoutExpires && requestingUser.timeoutExpires > new Date()) {
+            return res.status(403).json({ message: 'Nemate pravo na ovu akciju jer vam je nalog privremeno utišan.' });
+        }
 
         if (!postID) {
             return res.status(400).json({ message: 'Sva polja su obavezna. '});
@@ -229,6 +240,11 @@ const toggleItemFound = async (req, res) => {
         const {postID, targetUserID} = req.body;
         const userID = req.user._id;
         const userRank = req.user.rank;
+
+        const requestingUser = await User.findById(userID);
+        if (requestingUser && requestingUser.timeoutExpires && requestingUser.timeoutExpires > new Date()) {
+            return res.status(403).json({ message: 'Nemate pravo na ovu akciju jer vam je nalog privremeno utišan.' });
+        }
 
         if (!postID) {
             return res.status(400).json({ message: 'Sva polja su nepohodna.' });

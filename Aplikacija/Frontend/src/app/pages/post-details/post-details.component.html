@@ -15,11 +15,11 @@
                         <span class="found-badge">{{'found-badge'| translate}}</span>
                     }
                     @if (currentUser()?._id === post()?.userID) {
-                        <button class="edit-btn" (click)="toggleEditForm()">✎</button>
-                        <button [ngClass]="this.post()?.itemFound ? 'uncheck' : 'check'" (click)="toggleItemFound()">✓</button>
+                        <button class="edit-btn" (click)="toggleEditForm()" [disabled]="authService.isTimedOut()">✎</button>
+                        <button [ngClass]="this.post()?.itemFound ? 'uncheck' : 'check'" (click)="toggleItemFound()" [disabled]="authService.isTimedOut()">✓</button>
                     }
                     @if (isAdmin() || currentUser()?._id === post()?.userID) {
-                        <button [ngClass]="currentUser()?._id === post()?.userID ? 'delete-btn' : 'delete-btn-admin'" (click)="toggleDeleteDialog()">⃠</button>
+                        <button [ngClass]="currentUser()?._id === post()?.userID ? 'delete-btn' : 'delete-btn-admin'" (click)="toggleDeleteDialog()" [disabled]="currentUser()?._id === post()?.userID && authService.isTimedOut()">⃠</button>
                     }
                 </div>
                 <div class="author" routerLink="/user-profile/other" (click)="selectAuthor()">

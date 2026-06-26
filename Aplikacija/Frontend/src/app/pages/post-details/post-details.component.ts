@@ -289,6 +289,10 @@ export class PostDetailsComponent implements OnInit {
 
   submitChanges(): void {
     const currentPost = this.post();
+    if (this.authService.isTimedOut()) {
+      console.error('Korisnik je utišan.');
+      return;
+    }
     if (this.isValid() && currentPost) {
       this.errorMessage.set('');
 
@@ -323,6 +327,10 @@ export class PostDetailsComponent implements OnInit {
   }
 
   toggleItemFound() {
+    if (this.authService.isTimedOut()) {
+      console.error('Korisnik je utišan.');
+      return;
+    }
     const currentPost = this.post();
     const postAuthor = this.author();
     if (currentPost && postAuthor) {
@@ -345,6 +353,10 @@ export class PostDetailsComponent implements OnInit {
     let currentAuthor = this.author();
 
     if (currentPost && currentAuthor) {
+      if (this.currentUser()?._id === currentAuthor._id && this.authService.isTimedOut()) {
+        console.error('Korisnik je utišan.');
+        return;
+      }
       this.postService.deletePost(currentPost._id, currentAuthor._id).subscribe({
         next: (response) => {
           this.router.navigate(['/home']);
