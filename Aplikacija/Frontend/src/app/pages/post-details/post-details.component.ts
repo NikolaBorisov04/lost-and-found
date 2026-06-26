@@ -156,7 +156,6 @@ export class PostDetailsComponent implements OnInit {
           newMap.set(result.commentId, result.user);
         })
         this.mapCommentUser.set(newMap);
-        console.log(this.mapCommentUser());
       }
     });
   }
@@ -200,9 +199,6 @@ export class PostDetailsComponent implements OnInit {
     var content = this.newCommentContent();
     var uid = this.currentUser()?._id;
     var pid = currentPost?._id;
-    console.log(content);
-    console.log(uid);
-    console.log(pid);
     if (content !== '' && uid !== undefined && pid !== undefined) {
       this.commentService.createComment(content, uid, pid).subscribe({
         next: () => {
@@ -314,11 +310,8 @@ export class PostDetailsComponent implements OnInit {
       formData.append('image', this.editForm.get('image')?.value);
       formData.append('postID', currentPost._id);
 
-      console.log('Podaci spremni za backend:', formData);
-
       this.postService.editPost(formData).subscribe({
         next: (response) => {
-          console.log(response.message);
           this.toggleEditForm();
         },
         error: (err) => {
@@ -335,7 +328,6 @@ export class PostDetailsComponent implements OnInit {
     if (currentPost && postAuthor) {
       this.postService.toggleItemFound(currentPost._id, postAuthor._id).subscribe({
         next: (response) => {
-          console.log(response.message);
         },
         error: (err) => {
           console.error('Error marking post as found: ' + err);
@@ -355,12 +347,11 @@ export class PostDetailsComponent implements OnInit {
     if (currentPost && currentAuthor) {
       this.postService.deletePost(currentPost._id, currentAuthor._id).subscribe({
         next: (response) => {
-          console.log(response.message);
           this.router.navigate(['/home']);
         },
         error: (err) => {
           this.errorMessage.set(err);
-          console.log(err);
+          console.error(err);
         }
       });
     }

@@ -110,10 +110,9 @@ export class UserProfile implements OnInit {
       this.facultyService.getFacultyById(currentUser.facultyID!).subscribe({
         next: (response) => {
           this.faculty.set(response.faculty);
-          console.log(this.faculty());
         },
         error: (err) => {
-          console.log('Error fetching faculty ' + err);
+          console.error('Error fetching faculty ' + err);
         }
       })
     }
@@ -127,7 +126,6 @@ export class UserProfile implements OnInit {
     this.postService.getUserPosts(currentUser._id).subscribe({
       next: (response) => {
         this.posts.set(response.posts);
-        console.log(this.posts());
       },
       error: (err) => {
         console.error('Error fetching posts ' + err);
@@ -189,7 +187,6 @@ export class UserProfile implements OnInit {
     }
 
     this.file.set(file);
-    console.log('setovan file');
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -221,10 +218,6 @@ export class UserProfile implements OnInit {
       username: usernameUpdate
     }).subscribe({
       next: (res) => {
-        console.log('Profil je uspešno izmenjen!');
-        if (res.picture) console.log('Slika:', res.picture.message);
-        if (res.username) console.log('Ime:', res.username.message);
-
         const currentUser = this.user();
         if (currentUser) {
           this.userService.getUserById(currentUser._id).subscribe({
@@ -267,7 +260,6 @@ export class UserProfile implements OnInit {
     if (this.passwordFormValid()) {
       this.userService.changePassword(this.oldPassword(), this.newPassword1()).subscribe({
         next: (res) => {
-          console.log(res.message);
           this.toggleChangePassword();
           this.errorMessage.set('');
           this.isLoading.set(false);
@@ -296,7 +288,6 @@ export class UserProfile implements OnInit {
 
     this.userService.deleteUser(this.user()!.email, this.deletePassword()).subscribe({
       next: (res) => {
-        console.log(res.message);
         this.authService.logout();
         this.router.navigate(['/welcome']);
       },
@@ -324,7 +315,6 @@ export class UserProfile implements OnInit {
     if (currentUser && targetUser) {
       this.userService.setUserRank(targetUser._id, newRank).subscribe({
         next: (response) => {
-          console.log(response.message);
           this.toggleSetRank();
           this.isLoading.set(false);
         },
