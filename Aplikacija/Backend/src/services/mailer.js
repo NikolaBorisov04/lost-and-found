@@ -7,7 +7,6 @@ dotenv.config();
 const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'sandbox.smtp.mailtrap.io',
     port: Number(process.env.SMTP_PORT) || 2525,
-    secure: false,
     auth: {
         user: process.env.SMTP_USER,
         pass: process.env.SMTP_PASS
@@ -25,7 +24,7 @@ transporter.verify((error, success) => {
 export const sendCommentNotificationEmail = async (toEmail, postTitle, commenterName, commentContent) => {
     try {
         const mailOptions = {
-            from: '"Lost & Found" <nikolaborisov@elfak.rs>',
+            from: '"Lost & Found" <no-reply@lostandfound.rs>',
             to: toEmail,
             subject: 'Novi komentar na Vašem oglasu!',
             html: `
@@ -42,7 +41,7 @@ export const sendCommentNotificationEmail = async (toEmail, postTitle, commenter
             `
         };
 
-        //await transporter.sendMail(mailOptions);
+        await transporter.sendMail(mailOptions);
         console.log(`Email uspešno poslat na: ${toEmail}`);
     } catch (error) {
         console.error('Greška pri slanju email-a:', error);
@@ -52,7 +51,7 @@ export const sendCommentNotificationEmail = async (toEmail, postTitle, commenter
 export const sendDeletePostNotificationEmail = async (toEmail, postTitle, adminName) => {
     try {
         const mailOptions = {
-            from: '"Lost & Found" <nikolaborisov@elfak.rs>',
+            from: '"Lost & Found" <no-reply@lostandfound.rs>',
             to: toEmail,
             subject: 'Admin je obrisao Vasu objavu',
             html: `
@@ -67,7 +66,7 @@ export const sendDeletePostNotificationEmail = async (toEmail, postTitle, adminN
             `
         };
 
-        //await transporter.sendMail(mailOptions);
+        await transporter.sendMail(mailOptions);
         console.log(`Email uspesno poslat na: ${toEmail}`);
     }
     catch (error) {
@@ -78,7 +77,7 @@ export const sendDeletePostNotificationEmail = async (toEmail, postTitle, adminN
 export const sendDeleteCommentNotificationEmail = async (toEmail, deletedComment, adminName, postTitle) => {
     try {
         const mailOptions = {
-            from: '"Lost & Found" <nikolaborisov@elfak.rs>',
+            from: '"Lost & Found" <no-reply@lostandfound.rs>',
             to: toEmail,
             subject: 'Admin je obrisao Vas komentar',
             html: `
@@ -96,7 +95,7 @@ export const sendDeleteCommentNotificationEmail = async (toEmail, deletedComment
             `
         }
 
-        //await transporter.sendMail(mailOptions);
+        await transporter.sendMail(mailOptions);
         console.log(`Email uspesno poslat na: ${toEmail}`);
     }
     catch (error) {
