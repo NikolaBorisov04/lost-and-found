@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from "@angular/core";
+import { Injectable, inject, signal, computed } from "@angular/core";
 import { environment } from "../../../environments/environment";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable, tap } from "rxjs";
@@ -25,14 +25,21 @@ export class PostService {
     readonly posts = this._posts.asReadonly();
 
     private _selectedPost = signal<Post | null>(null);
-    readonly selectedPost = this._selectedPost.asReadonly();
+    readonly selectedPost = computed(() => {
+        const post = this._selectedPost();
+        if (!post) return null;
+        return {
+            ...post,
+            userID: post.userID && typeof post.userID === 'object' ? post.userID._id : post.userID
+        };
+    });
 
     setSelectedPost(post: Post | null): void {
         this._selectedPost.set(post);
     }
 
     getSelectedPost(): Post | null {
-        return this._selectedPost();
+        return this.selectedPost();
     }
 
     createPost(title: string, description: string, userID: string): Observable<any> {
