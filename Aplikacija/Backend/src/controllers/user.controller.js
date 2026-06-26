@@ -11,10 +11,17 @@ const registerUser = async (req, res) => {
             return res.status(400).json({message: 'Sva polja su obavezna.'});
         }
 
-        const existingUser = await User.findOne({ email });
+        const existingUser = await User.findOne({
+            $or: [{ email }, { username }]
+        });
 
         if (existingUser) {
-            return res.status(400).json({message: 'Korisnik sa tim emailom već postoji.'});
+            if (existingUser.email === email) {
+                return res.status(400).json({ message: 'Korisnik sa tim emailom već postoji.' });
+            }
+            if (existingUser.username === username) {
+                return res.status(400).json({ message: 'Korisničko ime je već zauzeto.' });
+            }
         }
 
         const newUser = await User.create({
@@ -300,8 +307,13 @@ const changeUsername = async (req, res) => {
             return res.status(400).json({ message: 'Korisnik nije pronadjen.' });
         }
 
+        const existingUsername = await User.findOne({ username: newUsername, _id: { $ne: id } });
+        if (existingUsername) {
+            return res.status(400).json({ message: 'Korisničko ime je već zauzeto.' });
+        }
+
         user.username = newUsername;
-        user.save();
+        await user.save();
 
         res.status(200).json({ message: 'Username uspesno promenjen.', user: user });
     }
