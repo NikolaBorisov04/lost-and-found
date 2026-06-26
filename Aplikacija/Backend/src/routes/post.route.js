@@ -8,8 +8,8 @@ const router = Router();
 router.post('/create', verifyToken, uploadPostImage, createPost);
 router.post('/editpost', verifyToken, uploadPostImage, editPost);
 router.delete('/delete', verifyToken, deletePost);
-router.get('/getall', getAllPosts);
-router.get('/getuserposts/:userID', getUserPosts);
+router.get('/getall', verifyToken, getAllPosts);
+router.get('/getuserposts/:userID', verifyToken, getUserPosts);
 router.post('/found', verifyToken, toggleItemFound);
 
 export default router;
