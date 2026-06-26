@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Post } from '../models/post.model.js';
 import { User } from '../models/user.model.js';
 import { uploadToCloudinary } from '../middleware/upload.middleware.js';
@@ -18,11 +19,14 @@ const createPost = async (req, res) => {
             return res.status(400).json({ message: `Objavu ${title} ste već kreirali.` });
         }
 
+        const postId = new mongoose.Types.ObjectId();
         let imageUrl = '';
         if (req.file) {
             try {
                 const uploadResult = await uploadToCloudinary(req.file.buffer, {
+                    public_id: `post_${postId}`,
                     folder: 'posts',
+                    overwrite: true,
                     width: 800,
                     height: 600,
                     crop: 'fill',
@@ -37,6 +41,7 @@ const createPost = async (req, res) => {
         }
 
         const newPost = await Post.create({
+            _id: postId,
             title,
             description,
             userID,
@@ -73,7 +78,9 @@ const editPost = async (req, res) => {
         if (req.file) {
             try {
                 const uploadResult = await uploadToCloudinary(req.file.buffer, {
+                    public_id: `post_${postID}`,
                     folder: 'posts',
+                    overwrite: true,
                     width: 800,
                     height: 600,
                     crop: 'fill',
