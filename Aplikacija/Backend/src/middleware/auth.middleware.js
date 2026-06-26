@@ -31,7 +31,7 @@ export const checkTimeout = async (req, res, next) => {
   }
 };
 
-export const verifyToken = (req, res, next) => {
+export const verifyToken = async (req, res, next) => {
   try {
     const token = req.cookies.accessToken;
 
@@ -40,6 +40,12 @@ export const verifyToken = (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, JWT_SECRET);
+
+    const user = await User.findById(decoded._id).select('isBanned');
+    if (!user || user.isBanned) {
+      return res.status(403).json({ message: 'Vaš nalog je suspendovan ili ne postoji.' });
+    }
+
     req.user = decoded;
     next();
   } catch (error) {
@@ -50,7 +56,7 @@ export const verifyToken = (req, res, next) => {
   }
 };
 
-export const verifyAdmin = (req, res, next) => {
+export const verifyAdmin = async (req, res, next) => {
   try {
     const token = req.cookies.accessToken;
 
@@ -64,6 +70,11 @@ export const verifyAdmin = (req, res, next) => {
       return res.status(403).json({ message: 'Samo admin može pristupiti ovom resursu.' });
     }
 
+    const user = await User.findById(decoded._id).select('isBanned');
+    if (!user || user.isBanned) {
+      return res.status(403).json({ message: 'Vaš nalog je suspendovan ili ne postoji.' });
+    }
+
     req.user = decoded;
     next();
   } catch (error) {
@@ -74,7 +85,7 @@ export const verifyAdmin = (req, res, next) => {
   }
 };
 
-export const verifyModerator = (req, res, next) => {
+export const verifyModerator = async (req, res, next) => {
   try {
     const token = req.cookies.accessToken;
 
@@ -86,6 +97,11 @@ export const verifyModerator = (req, res, next) => {
 
     if (decoded.rank !== 'moderator' && decoded.rank !== 'admin') {
       return res.status(403).json({ message: 'Potreban je moderator ili admin pristup.' });
+    }
+
+    const user = await User.findById(decoded._id).select('isBanned');
+    if (!user || user.isBanned) {
+      return res.status(403).json({ message: 'Vaš nalog je suspendovan ili ne postoji.' });
     }
 
     req.user = decoded;

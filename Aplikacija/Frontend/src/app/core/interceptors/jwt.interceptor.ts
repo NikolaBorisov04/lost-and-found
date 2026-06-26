@@ -1,6 +1,7 @@
 import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
+import { Router } from '@angular/router';
 import { BehaviorSubject, throwError, Observable } from 'rxjs';
 import { catchError, filter, take, switchMap } from 'rxjs/operators';
 
@@ -9,6 +10,7 @@ const refreshTokenSubject: BehaviorSubject<boolean | null> = new BehaviorSubject
 
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
+  const router = inject(Router);
 
   // Dodajemo credentials za svaki zahtev
   const clonedRequest = req.clone({
@@ -17,12 +19,23 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(clonedRequest).pipe(
     catchError((error) => {
-      if (
-        error instanceof HttpErrorResponse &&
-        error.status === 401 &&
-        !isAuthEndpoint(req.url)
-      ) {
-        return handle401Error(clonedRequest, next, authService);
+      if (error instanceof HttpErrorResponse) {
+        if (
+          error.status === 403 &&
+          (error.error?.message?.toLowerCase().includes('suspendovan') ||
+           error.error?.message?.toLowerCase().includes('banovan') ||
+           error.error?.message?.toLowerCase().includes('banned'))
+        ) {
+          authService.logout();
+          router.navigate(['/login']);
+          return throwError(() => error);
+        }
+        if (
+          error.status === 401 &&
+          !isAuthEndpoint(req.url)
+        ) {
+          return handle401Error(clonedRequest, next, authService);
+        }
       }
       return throwError(() => error);
     })

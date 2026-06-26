@@ -411,6 +411,12 @@ const refreshUserToken = async (req, res) => {
             return res.status(401).json({ message: 'Refresh token nije validan.' });
         }
 
+        if (user.isBanned) {
+            res.clearCookie('accessToken');
+            res.clearCookie('refreshToken');
+            return res.status(403).json({ message: 'Vaš nalog je trajno suspendovan od strane administratora.' });
+        }
+
         const newAccessToken = user.generateAccessToken();
         const newRefreshToken = user.generateRefreshToken();
 
@@ -573,6 +579,7 @@ const banUser = async (req, res) => {
         }
 
         user.isBanned = true;
+        user.refreshToken = [];
         await user.save();
 
         res.status(200).json({
