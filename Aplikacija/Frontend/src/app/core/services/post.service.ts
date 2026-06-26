@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from "@angular/core";
 import { environment } from "../../../environments/environment";
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable, tap } from "rxjs";
 
 export interface Post {
@@ -9,7 +9,7 @@ export interface Post {
     description: string;
     imageUrl?: string;
     itemFound: boolean;
-    userID: string;
+    userID: any; // Promenjeno u any jer backend sada vraća ceo populisan objekat korisnika
     createdAt?: string;
     updatedAt?: string;
 }
@@ -36,19 +36,26 @@ export class PostService {
     }
 
     createPost(title: string, description: string, userID: string): Observable<any> {
-        return this.http.post(`${this.apiUrl}/create`, { title, description, userID }, { withCredentials: true }).pipe(
-            tap(() => this.refreshPosts())
-        );
+        return this.http.post(`${this.apiUrl}/create`, { title, description, userID }, { withCredentials: true });
     }
 
-    getAllPosts(): Observable<{ message: string, posts: Post[] }> {
-        return this.http.get<{ message: string, posts: Post[] }>(`${this.apiUrl}/getall`, { withCredentials: true }).pipe(
-            tap(res => this._posts.set(res.posts))
-        );
-    }
+    getAllPosts(page: number = 1, limit: number = 10, search: string = '', sort: string = 'newest', hideFound: boolean = false): Observable<{ message: string, posts: Post[], hasMore: boolean }> {
+        const params = new HttpParams()
+            .set('page', page.toString())
+            .set('limit', limit.toString())
+            .set('search', search)
+            .set('sort', sort)
+            .set('hideFound', hideFound.toString());
 
-    private refreshPosts(): void {
-        this.getAllPosts().subscribe();
+        return this.http.get<{ message: string, posts: Post[], hasMore: boolean }>(`${this.apiUrl}/getall`, { params, withCredentials: true }).pipe(
+            tap(res => {
+                if (page === 1) {
+                    this._posts.set(res.posts);
+                } else {
+                    this._posts.update(current => [...current, ...res.posts]);
+                }
+            })
+        );
     }
 
     getUserPosts(userID: string): Observable<{ message: string, posts: Post[] }> {

@@ -49,8 +49,6 @@ const createPost = async (req, res) => {
     }
 }
 
-// ova realno da se promeni samo u editPost da bude jedna fja za title description i imageUrl, umesto da ima tri zasebne fje
-
 const editPost = async (req, res) => {
     try {
         const {postID, title, description} = req.body;
@@ -147,13 +145,58 @@ const deletePost = async (req, res) => {
 
 const getAllPosts = async (req, res) => {
     try {
-        const posts = await Post.find();
+        const { page = 1, limit = 10, search = '', sort = 'newest', hideFound = 'false' } = req.query;
+        const skip = (parseInt(page) - 1) * parseInt(limit);
 
-        if (!posts) {
-            return res.status(400).json({ message: 'Nema postova.' });
+        const currentUser = await User.findById(req.user._id);
+        if (!currentUser) {
+            return res.status(404).json({ message: 'Korisnik nije pronađen.' });
         }
 
-        res.status(200).json({ message: 'Postovi:', posts: posts });
+        let query = {};
+
+        if (currentUser.rank !== 'admin') {
+            const matchingUsers = await User.find({ facultyID: currentUser.facultyID }).select('_id');
+            const matchingUserIds = matchingUsers.map(u => u._id);
+            query.userID = { $in: matchingUserIds };
+        }
+
+        if (search) {
+            query.$or = [
+                { title: { $regex: search, $options: 'i' } },
+                { description: { $regex: search, $options: 'i' } }
+            ];
+        }
+
+        if (hideFound === 'true') {
+            query.itemFound = false;
+        }
+
+        let sortOptions = {};
+        if (sort === 'A-Z') {
+            sortOptions = { title: 1 };
+        } else if (sort === 'Z-A') {
+            sortOptions = { title: -1 };
+        } else if (sort === 'oldest') {
+            sortOptions = { createdAt: 1 };
+        } else if (sort === 'newest') {
+            sortOptions = { itemFound: 1, createdAt: -1 };
+        }
+
+        const posts = await Post.find(query)
+            .populate('userID')
+            .sort(sortOptions)
+            .skip(skip)
+            .limit(parseInt(limit));
+
+        const totalPosts = await Post.countDocuments(query);
+        const hasMore = skip + posts.length < totalPosts;
+
+        res.status(200).json({
+            message: 'Postovi uspešno dobavljeni.',
+            posts: posts,
+            hasMore: hasMore
+        });
     }
     catch (error) {
         res.status(500).json({ message: 'Greska prilikom dobavljanja postova. ', error: error.message });
@@ -212,7 +255,7 @@ const toggleItemFound = async (req, res) => {
         res.status(200).json({ message: 'Postavljena vrednost "found".', post: post });
     }
     catch (error) {
-        res.status(500).json({ message: 'Greska prilikom postavljanja vrednosti "found". ', error: error.message });
+        res.status(500).json({ message: 'Greska prilikom postavljana vrednosti "found". ', error: error.message });
     }
 }
 

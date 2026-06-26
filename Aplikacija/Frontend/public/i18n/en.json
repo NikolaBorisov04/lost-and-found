@@ -165,5 +165,7 @@
     "newest": "newest first",
     "hide-found": "Hide found",
     "found-badge": "Found",
-    "new-content": "New content"
+    "new-content": "New content",
+    "no-posts-home": "No more posts",
+    "loading-home": "Loading..."
 }

@@ -71,7 +71,15 @@
             </div>
           </div>
         } @empty {
-          <p class="no-posts">{{ "no-posts" | translate }}</p>
+          @if (!isLoading()) {
+            <p class="no-posts">{{ "no-posts-home" | translate }}</p>
+          }
+        }
+
+        @if (isLoading()) {
+          <div class="loading-indicator">
+            <p>{{ "loading-home" | translate }}...</p>
+            </div>
         }
       </div>
     </div>
