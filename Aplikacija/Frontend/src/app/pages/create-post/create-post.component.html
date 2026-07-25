@@ -1,0 +1,114 @@
+<div class="background-image"></div>
+<div class="home-container">
+  <app-header></app-header>
+
+  <div class="main-content">
+    <app-sidebar></app-sidebar>
+
+    <div class="content">
+      <div class="create-post-container">
+      <div class="create-post-card">
+        <div class="card-header">
+          <h2>{{ "create-new-post" | translate }}</h2>
+          <p class="subtitle">{{ "create-post-desc" | translate }}</p>
+        </div>
+
+        <form [formGroup]="postForm" (ngSubmit)="onSubmit()" class="post-form">
+          @if (errorMessage) {
+            <div class="alert alert-danger">
+              <span class="icon">⚠️</span> {{ errorMessage | translate }}
+            </div>
+          }
+          @if (authService.isTimedOut()) {
+            <div class="alert alert-danger">
+              <span class="icon">🚫</span>{{ "timeout-warning" | translate }} {{ authService.user()?.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}.
+            </div>
+          }
+
+          <div class="form-group">
+            <label for="title">{{ "item-name" | translate }}</label>
+            <div class="input-wrapper">
+              <input
+                id="title"
+                type="text"
+                formControlName="title"
+                placeholder="{{'title-eg' | translate}}"
+                [class.invalid]="postForm.get('title')?.touched && postForm.get('title')?.invalid"
+              />
+            </div>
+            @if (postForm.get('title')?.touched && postForm.get('title')?.hasError('required')) {
+              <small class="error-text">{{ "mandatory-title" | translate }}</small>
+            }
+            @if (postForm.get('title')?.touched && postForm.get('title')?.hasError('minlength')) {
+              <small class="error-text">{{ "min-title" | translate }}</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="description">{{ "item-desc" | translate }}</label>
+            <div class="input-wrapper">
+              <textarea
+                id="description"
+                formControlName="description"
+                rows="5"
+                placeholder="{{'item-desc-eg' | translate}}"
+                [class.invalid]="postForm.get('description')?.touched && postForm.get('description')?.invalid"
+              ></textarea>
+            </div>
+            @if (postForm.get('description')?.touched && postForm.get('description')?.hasError('required')) {
+              <small class="error-text">{{ "mandatory-desc" | translate }}</small>
+            }
+            @if (postForm.get('description')?.touched && postForm.get('description')?.hasError('minlength')) {
+              <small class="error-text">{{ "min-desc" | translate }}</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>{{ "item-img" | translate }}</label>
+            <div 
+              class="upload-dropzone" 
+              (click)="triggerFileInput(fileInput)"
+              [class.has-image]="imagePreview()"
+            >
+              <input 
+                #fileInput 
+                type="file" 
+                accept="image/*" 
+                style="display: none;" 
+                (change)="onFileSelected($event)"
+              />
+              
+              @if (!imagePreview()) {
+                <div class="upload-placeholder">
+                  <span class="upload-icon">📸</span>
+                  <p class="upload-text">{{ "click-box-text" | translate }}</p>
+                  <p class="upload-hint">{{ "img-formats" | translate }} JPG, PNG, WEBP</p>
+                </div>
+              } @else {
+                <div class="image-preview-container">
+                  <img [src]="imagePreview()" alt="Preview" class="image-preview" />
+                  <button type="button" class="btn-remove" (click)="removeImage($event)">
+                    &times;
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a routerLink="/home" class="btn btn-secondary">{{ "cancel" | translate }}</a>
+            <button type="submit" class="btn btn-primary" [disabled]="postForm.invalid || isLoading || authService.isTimedOut()">
+              @if (isLoading) {
+                <span class="spinner"></span>{{ "posting" | translate }}
+              } @else {
+                {{ "post-it" | translate }}
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  </div>
+  <app-footer></app-footer>
+</div>

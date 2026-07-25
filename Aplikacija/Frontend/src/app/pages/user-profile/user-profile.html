@@ -1,0 +1,174 @@
+<div class="background-image"></div>
+<div class="main-container">
+    <app-header></app-header>
+
+    <div class="main-content">
+        <app-sidebar></app-sidebar>
+
+        <div class="content-area">
+        @if(user()) {
+            <div class="user-div">
+                <div class="details-buttons">
+                    <div class="details">
+                        <div class="pfp-username">
+                            <div class="pfp-placeholder">
+                                <img class="pfp" [src]="user()?.profilePicture" alt="pfp"/>
+                            </div>
+                            <h2 class="username">{{ user()?.username }}</h2>   
+                        </div>
+                        <div class="email-rank-faculty">
+                            <div class="email">
+                                <p class="email-title">Email:</p>
+                                <p class="email-value">{{ user()?.email }}</p>
+                            </div>
+                            <div class="rank">
+                                <p class="rank-title">{{ "rank" | translate}}</p>
+                                <p class="rank-value">{{ user()?.rank }}</p>
+                                @if (me()?.rank === 'admin' && me()?._id !== user()?._id && user()?.rank !== 'admin') {
+                                    <button class="set-rank-btn" (click)="toggleSetRank()">{{ "change-rank" | translate }}</button>
+                                }
+                            </div>
+                            <div class="faculty">
+                                <p class="faculty-title">{{ "faculty-name" | translate }}</p>
+                                <p class="faculty-value">{{ faculty()?.name }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    @if (user()?._id === me()?._id) {
+                            <div class="buttons">
+                            <button class="edit-profile" (click)="toggleEditProfile()">✎</button>
+                            <button class="change-password" (click)="toggleChangePassword()">ꄗ</button>
+                            <button class="delete-profile" (click)="toggleDeleteProfile()">⃠</button>
+                        </div>
+                    }
+                </div>
+                <div class="posts-container">
+                    <h4 class="posts-container-title">{{ "user-posts" | translate }}</h4>
+                    <div class="posts">
+                        @if(posts().length === 0) {
+                            <p class="no-posts">{{ "no-posts" | translate }}</p>
+                        } @else {
+                            @for(post of posts(); track post._id) {
+                                <div class="post" [class.found]="post.itemFound" routerLink="/post-details" (click)="selectPost(post)">
+                                    <div class="title-date">
+                                        <p class="post-title">{{ post.title }}</p>
+                                        @if (post.itemFound) {
+                                            <span class="found-badge">Pronađeno</span>
+                                        }
+                                        <p class="edited-comment">{{ isEditedPost(post) ? 'Editovan' : '' }}</p>
+                                        <p class="post-date">{{ post.updatedAt?.slice(0,10) }}</p>
+                                        <p class="post-time">{{ post.updatedAt?.slice(11,16) }}</p>
+                                    </div>
+                                    <div class="image-description">
+                                        @if (post.imageUrl) {
+                                            <div class="image-placeholder">
+                                                <img class="image" [src]="post.imageUrl" alt="<img>">
+                                            </div>
+                                        }
+                                        <p class="description">{{ post.description }}</p>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }@else {
+            <div class="no-user">
+                <p>{{ "no-user" | translate }}</p>
+            </div>
+        }
+        </div>
+    </div>
+    <app-footer></app-footer>
+</div>
+
+@if (showEditProfile()) {
+    <div class="overlay">
+        <!-- <form> -->
+            <div class="overlay-dialog">
+                <div class="input-fields">
+                    <div class="drop-zone" 
+                        [class.drop-zone--hover]="isHovered()"
+                        (dragover)="onDragOver($event)"
+                        (dragleave)="onDragLeave()"placeholder
+                        (drop)="onDrop($event)"
+                        (click)="fileInput.click()">
+
+                        @if (!imagePreview()) {
+                            <span class="drop-text">{{ "drop-box-text" | translate }}</span>
+                        } @else {
+                            <img [src]="imagePreview()" alt="Pregled slike" class="image-preview">
+                        }
+
+                        <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" style="display: none;">
+                    </div>
+                    <input name="username" class="username-input" type="text" placeholder="{{'new-username' | translate }}" [(ngModel)]="newUsername"/>
+                    @if (errorMessage().length > 0) {<p class="error-message">{{ errorMessage() | translate}}</p>}
+                </div>
+                <div class="button-field">
+                    <button class="cancel" (click)="toggleEditProfile(); errorMessage.set('')">{{ "cancel" | translate }}</button>
+                    <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updateUserProfile()" [disabled]="!editFormValid()">{{isLoading() ? ('confirming...' | translate) : 'confirm' | translate }}</button>
+                </div>
+            </div>
+        <!-- </form> -->
+    </div>
+}
+
+@if (showChangePassword()) {
+    <div class="overlay">
+        <form>
+            <div class="overlay-dialog">
+                <div class="input-fields">
+                    <input name="oldPassword" class="password-input" type="password" placeholder="{{'old-pas' | translate}}" [(ngModel)]="oldPassword" required />
+                    <input name="newPassword1" class="password-input" type="password" placeholder="{{'new-pas' | translate}}" [(ngModel)]="newPassword1" required />
+                    <input name="newPassword2" class="password-input" type="password" placeholder="{{'confirm-pass' | translate}}" [(ngModel)]="newPassword2" required />
+                    @if(newPassword1().length>0 && newPassword2().length>0 && !passwordsMatch()) {
+                        <p class="error">{{ "password-match-error" | translate }}</p>
+                    }
+                    @if (newPassword1().length > 0 && newPassword1().length < 6) {
+                        <p class="error">{{ "min-password" | translate }}</p>
+                    }
+                    @if (errorMessage().length > 0) { <p class="error-message">{{ errorMessage() | translate }}</p> }
+                </div>
+                <div class="button-field">
+                    <button class="cancel" (click)="toggleChangePassword(); errorMessage.set('')">{{ "cancel" | translate }}</button>
+                    <button type="submit" [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="updatePassword()" [disabled]="!passwordFormValid()">{{isLoading() ? ("confirming" | translate) : "confirm" | translate }}</button>
+                </div>
+            </div>
+        </form>
+    </div>
+}
+
+@if (showDeleteProfile()) {
+    <div class="overlay">
+        <form>
+            <div class="overlay-dialog">
+                <input name="password" class="delete-password-input" type="password" placeholder="{{'password' | translate}}" [(ngModel)]="deletePassword">
+                @if (errorMessage().length > 0) { <p class="error">{{ errorMessage() | translate }}</p> }
+                <div class="button-field">
+                    <button class="cancel" (click)="toggleDeleteProfile(); errorMessage.set(''); deletePassword.set('')">{{ "cancel" | translate }}</button>
+                    <button [ngClass]="isLoading() ? 'loading' : 'confirm'" (click)="deleteProfile()" [disabled]="deletePassword().length === 0">{{ isLoading() ? ("confirming" | translate) : "confirm" | translate }}</button>
+                </div>
+            </div>
+        </form>
+    </div>
+}
+
+@if (showSetRank()) {
+    <div class="overlay">
+        <div class="overlay-dialog-rank">
+            <div class="option" [class.selected]="rankOption() === 'user'" (click)="setRankOption('user')">
+                <p class="option-title">User</p>
+            </div>
+            <div class="option" [class.selected]="rankOption() === 'moderator'" (click)="setRankOption('moderator')">
+                <p class="option-title">Moderator</p>
+            </div>
+            <div class="option" [class.selected]="rankOption() === 'admin'" (click)="setRankOption('admin')">
+                <p class="option-title">Admin</p>
+            </div>
+            <button [ngClass]="isLoading() ? 'loading-rank' : 'confirm-rank'" (click)="setRank()" [disabled]="isLoading()">{{ isLoading()? ("confirming" | translate) : "confirm" | translate }}</button>
+            <button class="cancel-rank" (click)="toggleSetRank()" [disabled]="isLoading()">{{ "cancel" | translate }}</button>
+        </div>
+    </div>
+}

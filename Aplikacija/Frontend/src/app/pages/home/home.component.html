@@ -1,0 +1,88 @@
+<div class="background-image"></div>
+<div class="home-container">
+  <app-header></app-header>
+
+  <div class="main-content">
+    <app-sidebar></app-sidebar>
+
+    <div class="content">
+      <div class="filter-search">
+        <div class="search-container">
+          <form class="search-form">
+            <input
+              name="searchTerm"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="searchTerm.set($event)"
+              class="searchbar"
+              placeholder="{{'search-bar' | translate}}"
+            />
+          </form>
+        </div>
+        <div class="filter-container">
+          <button class="dropbtn" (click)="toggleFilterOptions()">{{ chosenFilter() | translate }}</button>
+            <div [class.hidden]="!showFilterOptions()" class="dropdown-content">
+              <label (click)="setSort('A-Z')">A-Z</label>
+              <label (click)="setSort('Z-A')">Z-A</label>
+              <label (click)="setSort('newest')">{{ "date-new-first" | translate }}</label>
+              <label (click)="setSort('oldest')">{{ "date-old-first" | translate }}</label>
+            </div>
+        </div>
+        <div class="toggle-container">
+          <label class="switch">
+            <input type="checkbox" [checked]="hideFound()" (change)="hideFound.set($any($event.target).checked)">
+            <span class="slider round"></span>
+          </label>
+          <span class="toggle-label" (click)="hideFound.set(!hideFound())">{{'hide-found' | translate}}</span>
+        </div>
+      </div>
+
+      <div class="post-list-container">
+        @for(post of filteredAndSortedPosts(); track post._id) {
+          <div class="post-container" [class.found]="post.itemFound" routerLink="/post-details" (click)="selectPost(post)">
+            <div class="title-user-found">
+              <p class="post-title">{{ post.title }}</p>
+              <div class="user-div" routerLink="/user-profile/other" (click)="selectUser(mapPostUser().get(post._id))">
+                <div class="pfp-placeholder">
+                  <img class="pfp" [src]="mapPostUser().get(post._id)?.profilePicture || defaultPfp" alt="pfp"/>
+                </div>
+                <p class="user">{{ mapPostUser().get(post._id)?.username }}</p>
+              </div>
+              @if(post.itemFound) {
+                <span class="found-badge">{{'found-badge' | translate}}</span>
+              }
+              <div class="date-div">
+                <p class="date">{{ "created" | translate }} {{ post.createdAt?.slice(0,10) }} {{ post.createdAt?.slice(11,16) }}</p>
+                @if (post.createdAt !== post.updatedAt) {
+                  <p class="date">{{ "last-edited" | translate }} {{ post.updatedAt?.slice(0,10) }} {{ post.updatedAt?.slice(11,16) }}</p>
+                }
+              </div>
+            </div>
+            <div class="image-description-date">
+              @if (post.imageUrl) {
+                <div class="image-placeholder">
+                  <img [src]="post.imageUrl" (error)="onImageError($event)" alt="<img>">
+                </div>
+              }
+              <div class="description-date">
+                <div class="description-div">
+                  <p>{{ post.description }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        } @empty {
+          @if (!isLoading()) {
+            <p class="no-posts">{{ "no-posts-home" | translate }}</p>
+          }
+        }
+
+        @if (isLoading()) {
+          <div class="loading-indicator">
+            <p>{{ "loading-home" | translate }}...</p>
+            </div>
+        }
+      </div>
+    </div>
+  </div>
+  <app-footer></app-footer>
+</div>

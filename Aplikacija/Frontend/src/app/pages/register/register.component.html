@@ -1,0 +1,101 @@
+<div class="background-image"></div>
+<div class="register-container">
+  <button class="lang" (click)="toggleLanguage()">Sr/En</button>
+  <div class="register-box">
+    <h2>{{ "signup" | translate }}</h2>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username">{{ "register-username" | translate }}</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="{{'enter-username' | translate}}"
+        />
+        @if (registerForm.get('username')?.touched && registerForm.get('username')?.invalid) {
+          <div class="error">
+            @if (registerForm.get('username')?.hasError('required')) {
+              <span>{{ "mandatory-username" | translate }}</span>
+            }
+            @if (registerForm.get('username')?.hasError('minlength')) {
+              <span>{{ "min-username" | translate }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="{{'enter-email' | translate}}"
+        />
+        @if (registerForm.get('email')?.touched && registerForm.get('email')?.invalid) {
+          <div class="error">
+            @if (registerForm.get('email')?.hasError('required')) {
+              <span>{{ "mandatory-email" | translate }}</span>
+            }
+            @if (registerForm.get('email')?.hasError('email')) {
+              <span>{{ "invalid-email" | translate }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">{{ "register-password" | translate }}</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="{{'enter-password' | translate}}"
+        />
+        @if (registerForm.get('password')?.touched && registerForm.get('password')?.invalid) {
+          <div class="error">
+            @if (registerForm.get('password')?.hasError('required')) {
+              <span>{{ "mandatory-password" | translate }}</span>
+            }
+            @if (registerForm.get('password')?.hasError('minlength')) {
+              <span>{{ "min-password" | translate }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">{{ "confirm-password" | translate }}</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="{{'confirm-pass' | translate}}"
+        />
+        @if (registerForm.get('confirmPassword')?.touched && (registerForm.get('confirmPassword')?.invalid || registerForm.errors?.['passwordMismatch'])) {
+          <div class="error">
+            @if (registerForm.get('confirmPassword')?.hasError('required')) {
+              <span>{{ "pls-confirm-password" | translate }}</span>
+            }
+            @if (registerForm.errors?.['passwordMismatch'] && registerForm.get('confirmPassword')?.value.length > 0) {
+              <span>{{ "password-match-error" | translate }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <span class="error-message">{{ errorMessage | translate }}</span>
+      }
+
+      <button type="submit" [disabled]="!registerForm.valid || isLoading" class="btn-register">
+        {{ isLoading ? ("registering" | translate) : "register" | translate }}
+      </button>
+    </form>
+
+    <p class="login-link">
+      {{ "already-registered" | translate }} <a routerLink="/login">{{ "login-here" | translate }}</a>
+    </p>
+  </div>
+</div>

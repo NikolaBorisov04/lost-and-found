@@ -1,0 +1,72 @@
+<div class="background-image"></div>
+<div class="welcome-container">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <button class="lang" (click)="toggleLanguage()">Sr/En</button>
+    <h1>Lost & Found</h1>
+    <p class="subtitle">{{ 'welcome-welcome' | translate }}</p>
+    <p class="description">{{ "welcome-desc" | translate }}</p>
+
+    <div class="actions">
+      <a routerLink="/login" class="btn btn-primary">{{ "login" | translate }}</a>
+      <a routerLink="/register" class="btn btn-secondary">{{ "signup" | translate }}</a>
+    </div>
+
+    <div class="scroll-indicator">
+      <span>{{ "learn-more" | translate }}</span>
+      <div class="arrow"></div>
+    </div>
+  </section>
+
+  <!-- Workflow Section -->
+  <section class="workflow-section">
+    <h2 class="section-title reveal">{{ "how-it-works" | translate }}</h2>
+    
+    <div class="steps-container">
+      <!-- Step 1 -->
+      <div class="step-card reveal">
+        <div class="step-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+          </svg>
+        </div>
+        <div class="step-content">
+          <h3>{{ "step-1" | translate }}</h3>
+          <p>{{ "step-1-desc" | translate }}</p>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-card reveal">
+        <div class="step-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379L12 21l3.12-3.614a48.008 48.008 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+          </svg>
+        </div>
+        <div class="step-content">
+          <h3>{{ "step-2" | translate }}</h3>
+          <p>{{ "step-2-desc" | translate }}</p>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-card reveal">
+        <div class="step-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+        </div>
+        <div class="step-content">
+          <h3>{{ "step-3" | translate }}</h3>
+          <p>{{ "step-3-desc" | translate }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="register-promo reveal">
+      <h3>{{ "ready" | translate }}</h3>
+      <p>{{ "ready-desc" | translate }}</p>
+      <a routerLink="/register" class="btn btn-secondary promo-btn">{{ "create-acc" | translate }}</a>
+    </div>
+  </section>
+</div>

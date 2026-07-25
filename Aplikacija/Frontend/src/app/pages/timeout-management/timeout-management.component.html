@@ -1,0 +1,171 @@
+<div class="background-image"></div>
+<div class="home-container">
+  <app-header></app-header>
+
+  <div class="main-content">
+    <app-sidebar></app-sidebar>
+    
+    <div class="content">
+      <div class="management-container">
+        <h2>{{ "timeout-title" | translate }}</h2>
+        <p class="subtitle">{{ "timeout-desc" | translate }}</p>
+
+        @if (successMessage()) {
+          <div class="alert alert-success">
+            ✓ {{ successMessage() }}
+          </div>
+        }
+
+        @if (errorMessage()) {
+          <div class="alert alert-danger">
+            ⚠️ {{ errorMessage() | translate }}
+          </div>
+        }
+
+        <div class="management-grid">
+          <!-- User selection column -->
+          <div class="user-selection-col">
+            <input 
+              type="text" 
+              [ngModel]="searchTerm()" 
+              (ngModelChange)="searchTerm.set($event)"
+              placeholder="{{ 'search-user' | translate }}" 
+              class="search-input"
+            />
+
+            <div class="user-list" (scroll)="onScroll($event)">
+              @for (user of filteredUsers(); track user._id) {
+                <div 
+                  (click)="selectUser(user)" 
+                  [class.selected]="selectedUser()?._id === user._id"
+                  class="user-item"
+                >
+                  <div class="user-item-content">
+                    <div class="user-info">
+                      <strong class="username">{{ user.username }}</strong>
+                      <div class="user-email">{{ user.email }}</div>
+                    </div>
+                    <div class="badge-container">
+                      @if (user.isBanned) {
+                        <span class="badge badge-ban">BAN</span>
+                      }
+                      @if (isUserTimedOut(user)) {
+                        <span class="badge badge-timeout">TIMEOUT</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+              } @empty {
+                @if (!usersLoading()) {
+                  <p class="no-users">{{ "no-users" | translate }}</p>
+                }
+              }
+              @if (usersLoading()) {
+                <div class="loading-spinner-container">
+                  <div class="loading-spinner"></div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Restriction details & forms column -->
+          <div class="details-col">
+            @if (selectedUser(); as user) {
+              <div class="user-details-card">
+                <h3 class="details-header">{{ "user" | translate }} {{ user.username }}</h3>
+                <div class="user-meta">
+                  <p><strong>Email:</strong> {{ user.email }}</p>
+                  <p><strong>{{ "rank" | translate }}</strong> <span class="role-badge">{{ user.rank }}</span></p>
+                </div>
+
+                <hr class="divider" />
+
+                <!-- Ban Status -->
+                <div class="restriction-section">
+                  <h4>{{ "permanent-ban" | translate }}</h4>
+                  <p class="section-desc">
+                    {{ "ban-desc" | translate }}
+                  </p>
+                  <div class="action-row">
+                    <span [class.banned-text]="user.isBanned" [class.active-text]="!user.isBanned" class="status-text">
+                      Status: {{ user.isBanned ? 'TRAJNO BANOVAN' : 'AKTIVAN NALOG' }}
+                    </span>
+                    <button 
+                      (click)="toggleBan()" 
+                      [class.btn-unban]="user.isBanned"
+                      [class.btn-ban]="!user.isBanned"
+                      class="btn"
+                      [disabled]="isLoading()"
+                    >
+                      {{ user.isBanned ? 'Odbanuj Korisnika' : 'Banuj Korisnika' }}
+                    </button>
+                  </div>
+                </div>
+
+                <hr class="divider" />
+
+                <!-- Timeout Status & Form -->
+                <div class="restriction-section">
+                  <h4>{{ "timeout" | translate }}</h4>
+                  @if (isUserTimedOut(user)) {
+                    <div class="timeout-alert">
+                      <p class="timeout-header">{{ "timeout-set" | translate }}</p>
+                      <p><strong>{{ "expires" | translate }}</strong> {{ user.timeoutExpires | date:'dd.MM.yyyy HH:mm' }}</p>
+                      <p><strong>{{ "reason" | translate }}</strong> {{ user.timeoutReason }}</p>
+                      <button 
+                        (click)="liftTimeout()" 
+                        class="btn btn-lift-timeout"
+                        [disabled]="isLoading()"
+                      >
+                        {{ "remove-timeout" | translate }}
+                      </button>
+                    </div>
+                  } @else {
+                    <p class="active-text text-bold">{{ "no-timeouts" | translate }}</p>
+                  }
+
+                  <form [formGroup]="timeoutForm" (ngSubmit)="onTimeoutSubmit()" class="timeout-form">
+                    <div class="form-group">
+                      <label for="duration"><strong>{{ "timeout-span" | translate }}</strong></label>
+                      <input 
+                        id="duration" 
+                        type="number" 
+                        formControlName="durationInHours" 
+                        class="duration-input"
+                      />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="reason"><strong>{{ "timeout-reason" | translate }}</strong></label>
+                      <textarea 
+                        id="reason" 
+                        formControlName="reason" 
+                        rows="3" 
+                        placeholder="{{'to-reason' | translate}}"
+                        class="reason-textarea"
+                      ></textarea>
+                    </div>
+
+                    <button 
+                      type="submit" 
+                      [disabled]="timeoutForm.invalid || isLoading()" 
+                      class="btn btn-submit-timeout"
+                    >
+                      {{ "set-timeout" | translate }}
+                    </button>
+                  </form>
+                </div>
+
+              </div>
+            } @else {
+              <div class="placeholder-box">
+                {{ "choose-user" | translate }}
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <app-footer></app-footer>
+</div>
