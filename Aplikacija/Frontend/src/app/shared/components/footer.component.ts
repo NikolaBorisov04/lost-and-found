@@ -20,12 +20,10 @@ import { TranslatePipe } from '@ngx-translate/core';
         <div class="names">
           <p class="devname">Aleksa Milivojević</p>
           <p class="devname">Nikola Borisov</p>
-          <p class="devname">Iva Milosavljević</p>
         </div>
         <div class="contact">
           <p class="devcontact">{{ "contact" | translate }} aleksa.milivojevic&#64;elfak.rs</p>
           <p class="devcontact">{{ "contact" | translate }} nikolaborisov&#64;elfak.rs</p>
-          <p class="devcontact">{{ "contact" | translate }} iva.milosavljevic&#64;elfak.rs</p>
         </div>
       </div>
     </div>
